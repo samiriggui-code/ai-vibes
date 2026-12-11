@@ -4,6 +4,10 @@ This document follows one real change from start to finish: building the [ai-vib
 
 ![The top of the page: its own card, review pending](../images/en-hero.png)
 
+## 0. The idea, and the prompts
+
+It all starts with quick messages from someone with an idea. The page shows a conversation reconstructed from the real one (spelling fixed, language softened), with what the AI made of each message: [`site/lib/prompts.js`](../../site/lib/prompts.js). Real prompts stay out of the repository, as the spec asks.
+
 ## 1. A branch, never `main`
 
 The AI creates its own branch. `main` always stays a working version. For the page: `claude/project-thread-574sn1`.

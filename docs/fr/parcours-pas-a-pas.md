@@ -4,6 +4,10 @@ Ce document suit un vrai changement du début à la fin : la construction de la 
 
 ![La page, en haut : sa propre fiche, relecture en attente](../images/fr-hero.png)
 
+## 0. L'idée, et les prompts
+
+Tout part de messages écrits vite, par quelqu'un qui a une idée. La page montre une conversation reconstituée d'après la vraie (orthographe corrigée, langage adouci), avec ce que l'IA a fait de chaque message : [`site/lib/prompts.js`](../../site/lib/prompts.js). Les vrais prompts restent hors du dépôt, comme le demande la spec.
+
 ## 1. Une branche, jamais `main`
 
 L'IA crée sa propre branche. `main` reste toujours une version qui fonctionne.

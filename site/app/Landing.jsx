@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { T } from "../lib/content";
+import { PROMPTS } from "../lib/prompts";
 import { siteCards, validation, build, reviewState, GITHUB } from "../lib/card";
 
 export default function Landing({ lang }) {
@@ -36,8 +37,8 @@ export default function Landing({ lang }) {
         </nav>
       </header>
 
-      <section className="hero band">
-        <div className="copy">
+      <section className="hero">
+        <div className="copy band">
           <h1>{t.hero.title}</h1>
           <p className="lead">{t.hero.lead}</p>
           <p className="ctas">
@@ -45,6 +46,7 @@ export default function Landing({ lang }) {
             <a className="btn ghost" href="#faire">{t.hero.cta[1]}</a>
           </p>
         </div>
+        <div className="field">
         <figure className="ticket" aria-label={t.hero.cardLabel}>
           <figcaption>{t.hero.cardLabel}</figcaption>
           {card ? (
@@ -65,6 +67,7 @@ export default function Landing({ lang }) {
           ) : <p>{t.proof.noCard}</p>}
           <span className="file">.aivibes/fiches/{main?.file}</span>
         </figure>
+        </div>
       </section>
 
       <section className="manifesto band">
@@ -72,6 +75,24 @@ export default function Landing({ lang }) {
         <div className="three">
           {t.manifesto.items.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
         </div>
+      </section>
+
+      <section id="prompts" className="prompts band">
+        <h2>{t.prompts.title}</h2>
+        <p className="lead">{t.prompts.lead}</p>
+        <ol className="chat">
+          {PROMPTS.map((m, i) => (
+            <li key={i}>
+              <time>{m.time}</time>
+              <blockquote lang="fr">
+                <span className="who">{t.prompts.me}</span>
+                {m.text}
+              </blockquote>
+              <p className="did"><span className="who">{t.prompts.ai}</span>{m.did[lang]}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="small note">{t.prompts.note}</p>
       </section>
 
       <section id="histoire" className="story band">
@@ -126,7 +147,7 @@ export default function Landing({ lang }) {
         </p>
       </section>
 
-      <section className="who band">
+      <section className="for band">
         <h2>{t.who.title}</h2>
         <div className="three">
           {t.who.items.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}

@@ -4,6 +4,7 @@ export const T = {
     lang: "fr",
     other: { href: "/en/", label: "English" },
     nav: [
+      ["#prompts", "Les prompts"],
       ["#histoire", "L'histoire"],
       ["#parcours", "Le parcours"],
       ["#faire", "Ce qu'il faut faire"],
@@ -34,6 +35,15 @@ export const T = {
         ["Ce qui manquait, c'est la crédibilité", "Le jour où un client, un associé ou un développeur demande « qui a écrit ça, et c'est fiable ? », il faut une réponse. Pas un « l'IA l'a fait, ça marche »."],
         ["La fiche, c'est cette réponse", "Elle te permet de défendre ton code, d'en discuter d'égal à égal avec un développeur, et de lui montrer exactement où regarder. Tu restes aux commandes de ton projet."],
       ],
+    },
+    prompts: {
+      title: "Comment cette idée est née, en une conversation",
+      lead:
+        "samir, le créateur d'ai-vibes, n'a pas écrit de cahier des charges. Il a écrit des messages à Claude, vite, depuis son téléphone. En face de chacun, ce que l'IA en a fait.",
+      me: "samir",
+      ai: "Ce que l'IA en a fait",
+      note:
+        "Conversation reconstituée d'après la vraie : mêmes étapes, mêmes idées, orthographe corrigée et langage adouci. La spécification demande de garder les vrais prompts hors du dépôt, et c'est ce que nous avons fait.",
     },
     story: {
       title: "Mardi, 23 h 40. La boutique ne répond plus.",
@@ -152,6 +162,7 @@ export const T = {
     lang: "en",
     other: { href: "/", label: "Français" },
     nav: [
+      ["#prompts", "The prompts"],
       ["#histoire", "The story"],
       ["#parcours", "The journey"],
       ["#faire", "What to do"],
@@ -182,6 +193,15 @@ export const T = {
         ["What was missing is credibility", "The day a client, a partner or a developer asks \"who wrote this, and can we trust it?\", you need an answer. Not \"the AI did it, it works\"."],
         ["The card is that answer", "It lets you defend your code, discuss it as an equal with a developer, and show them exactly where to look. You stay in charge of your project."],
       ],
+    },
+    prompts: {
+      title: "How this idea was born, in one conversation",
+      lead:
+        "samir, who created ai-vibes, did not write a specification. He wrote messages to Claude, quickly, from his phone, in French. Next to each one, what the AI made of it.",
+      me: "samir",
+      ai: "What the AI made of it",
+      note:
+        "Conversation reconstructed from the real one: same steps, same ideas, spelling fixed and language softened. The specification says to keep real prompts out of the repository, and that is what we did.",
     },
     story: {
       title: "Tuesday, 11:40 pm. The shop is down.",

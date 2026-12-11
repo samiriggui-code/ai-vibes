@@ -16,6 +16,7 @@ scope:
     - site/lib/card.js
     - site/lib/content.js
     - site/lib/fonts.js
+    - site/lib/prompts.js
     - site/tests/test_site.py
     - .github/workflows/site.yml
 origin:
@@ -37,12 +38,16 @@ how: >-
   built HTML. Rejected: a plain HTML page (samir wanted Next.js), loading the
   card at runtime in the browser (would add a network call), GitHub Pages.
   shell is true only because vercel.json and the CI workflow run build
-  commands; the page itself runs none.
+  commands; the page itself runs none. The conversation shown on the page
+  is reconstructed from samir's real messages (spelling fixed, rough language
+  removed, at his request) and labelled as such; real prompts stay out of the
+  repository, per SPEC rule 4.
 capabilities:
   network: false
   filesystem: read
   shell: true
 risks:
+  - Readers could take the reconstructed conversation for a verbatim log if they skip its label
   - If the validator report is missing at build time, the page says so but still deploys
   - The page could show an outdated card if Vercel builds without the files outside site/
   - The French and English texts can drift apart, since they are maintained by hand
