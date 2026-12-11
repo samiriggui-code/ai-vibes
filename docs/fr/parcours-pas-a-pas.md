@@ -4,9 +4,9 @@ Ce document suit un vrai changement du début à la fin : la construction de la 
 
 ![La page, en haut : sa propre fiche, relecture en attente](../images/fr-hero.png)
 
-## 0. L'idée, et les prompts
+## 0. L'idée
 
-Tout part de messages écrits vite, par quelqu'un qui a une idée. La page montre une conversation reconstituée d'après la vraie (orthographe corrigée, langage adouci), avec ce que l'IA a fait de chaque message : [`site/lib/prompts.js`](../../site/lib/prompts.js). Les vrais prompts restent hors du dépôt, comme le demande la spec.
+Tout part de messages écrits vite, par quelqu'un qui a une idée et ne code pas. Les vrais prompts restent hors du dépôt, comme le demande la spec. La page ne montre pas la conversation : elle montre le dépôt, le validateur ligne par ligne (extraits lus dans les fichiers au moment du build, voir [`site/lib/repo.js`](../../site/lib/repo.js)), quatre cas réels joués par [`site/tools/cas_validateur.py`](../../site/tools/cas_validateur.py) et des captures de GitHub.
 
 ## 1. Une branche, jamais `main`
 

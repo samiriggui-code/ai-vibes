@@ -18,7 +18,12 @@ scope:
     - site/components/Flux.tsx
     - site/lib/card.js
     - site/lib/content.js
-    - site/lib/prompts.js
+    - site/lib/repo.js
+    - site/tools/cas_validateur.py
+    - site/public/github/branches.png
+    - site/public/github/pr.png
+    - site/public/github/ci-etapes.png
+    - site/public/github/ci-journal.png
     - site/tests/test_site.py
     - .github/workflows/site.yml
 origin:
@@ -26,7 +31,7 @@ origin:
   model: claude-opus-5-5
   tool: Claude Code
   captured: false
-  date: "2026-12-11T15:00:00+01:00"
+  date: "2026-12-11T16:55:00+01:00"
 purpose: Bilingual landing page that explains ai-vibes and shows its own card and validation report
 why: >-
   samir asked for a landing page that presents itself and serves as a living
@@ -39,26 +44,31 @@ how: >-
   built HTML. Rejected: a plain HTML page (samir wanted Next.js), loading the
   card at runtime in the browser (would add a network call), GitHub Pages.
   shell is true only because vercel.json and the CI workflow run build
-  commands; the page itself runs none. The conversation shown on the page
-  is reconstructed from samir's real messages (spelling fixed, rough language
-  removed, at his request) and labelled as such; real prompts stay out of the
-  repository, per SPEC rule 4.
+  commands, and site/tools/cas_validateur.py runs git and the validator in
+  throwaway folders to record four real cases; the page itself runs none.
+  Code excerpts are read from the repository files at build time by line
+  markers (the build fails if a marker disappears) instead of being copied
+  into the page, so they cannot drift. GitHub screenshots were taken logged
+  out in a browser; the CI log image is the raw log text of run #10 rendered
+  as an image. The earlier reconstructed conversation was removed at samir's
+  request.
 capabilities:
   network: false
   filesystem: read
   shell: true
 risks:
-  - Readers could take the reconstructed conversation for a verbatim log if they skip its label
+  - The GitHub screenshots are a snapshot of 11 Dec 2026 and will age as the PR moves on
+  - If cas_validateur.py fails on the build machine (no git), the page shows no cases but still deploys
   - If the validator report is missing at build time, the page says so but still deploys
   - The page could show an outdated card if Vercel builds without the files outside site/
   - The French and English texts can drift apart, since they are maintained by hand
 checks:
-  tests: "11 pytest tests pass locally; GitHub CI runs them on every pull request"
+  tests: "19 pytest tests pass locally; GitHub CI runs them on every pull request"
   ai_review: "1 bug found by Claude code review (low effort) and fixed: a missing review block was shown as reviewed"
   coderabbit: "pending: installed and configured, but no automatic review while the repo has fewer than 10 stars; a human must ask for it (Trigger review box on the PR)"
   vercel: "not deployed yet (config ready in site/vercel.json)"
 not_checked:
-  - The Vercel build itself (python3 and pip availability on Vercel's build image)
+  - The Vercel build itself (python3, pip and git availability on Vercel's build image)
   - Rendering on real phones; only checked in a headless desktop and mobile browser
   - Accessibility with a screen reader
   - English wording by a native speaker

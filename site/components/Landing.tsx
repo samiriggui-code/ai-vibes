@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Flux from "./Flux";
 import { T } from "@/lib/content";
-import { PROMPTS } from "@/lib/prompts";
+import { extrait, taille, cas } from "@/lib/repo";
 import { siteCards, validation, build, reviewState, GITHUB } from "@/lib/card";
 
 type Lang = "fr" | "en";
@@ -9,6 +9,21 @@ type Etat = "ok" | "warn" | "todo";
 
 // État d'un contrôle noté à la main dans le champ `checks` de la fiche.
 const etatCheck = (v?: string): Etat => (!v ? "todo" : /^(not|pending|todo)/i.test(v) ? "todo" : "ok");
+
+type Ext = { file: string; start: number; end: number; lines: string[] };
+
+// A real excerpt of a repository file, with its line numbers and a link to it.
+function Extrait({ x, t }: { x: Ext; t: any }) {
+  return (
+    <figure className="extrait">
+      <figcaption>
+        <code>{x.file}</code>
+        <a href={`${GITHUB}/blob/main/${x.file}#L${x.start}-L${x.end}`}>{t.validator.lines} {x.start}–{x.end} →</a>
+      </figcaption>
+      <pre><code>{x.lines.map((l, i) => <span key={i} className="ligne"><i>{x.start + i}</i>{l + "\n"}</span>)}</code></pre>
+    </figure>
+  );
+}
 
 export default function Landing({ lang }: { lang: Lang }) {
   const t = T[lang];
@@ -48,6 +63,17 @@ export default function Landing({ lang }: { lang: Lang }) {
   ];
   const rows = t.checks.rows as Record<string, string[]>;
   const [titre, accent] = t.hero.title.split(/(?<=\.) /);
+  const cardPath = `.aivibes/fiches/${main?.file}`;
+  const extraits = [
+    [extrait("AGENTS.md", "## Every change gets a card", "never fill them yourself")],
+    [extrait(cardPath, "^origin:", "^purpose:"), extrait(cardPath, "^capabilities:", "shell:")],
+    [extrait(".github/workflows/site.yml", "# Strict", "validate_fiches.py")],
+    [extrait("scripts/validate_fiches.py", "NETWORK_PATTERNS = [", "]"), extrait("scripts/validate_fiches.py", 'caps = card["capabilities"]', "code runs commands")],
+    [extrait("scripts/validate_fiches.py", "if args.base:", "not covered by any card"), extrait("scripts/validate_fiches.py", "def changed_files", "return [f")],
+    [extrait("scripts/validate_fiches.py", 'if "TODO" in', "validated without reading")],
+  ];
+  const signature = extrait(cardPath, "^review:", "depth:");
+  const lesCas = cas() as { key: string; code: string; card: string | null; command: string; output: string; exit: number }[];
 
   return (
     <main>
@@ -165,19 +191,78 @@ export default function Landing({ lang }: { lang: Lang }) {
         </ol>
       </section>
 
-      <section id="conversation" className="section">
-        <h2>{t.prompts.title}</h2>
-        <p className="intro">{t.prompts.lead}</p>
-        <ol className="fil">
-          {PROMPTS.map((m, i) => (
-            <li key={i}>
-              <time>{m.time}</time>
-              <blockquote lang="fr"><span className="qui">{t.prompts.me}</span>{m.text}</blockquote>
-              <p className="ia"><span className="qui">{t.prompts.ai}</span>{m.did[lang]}</p>
+      <section id="depot" className="section">
+        <h2>{t.repo.title}</h2>
+        <p className="intro">{t.repo.lead}</p>
+        <ul className="arbo">
+          {t.repo.items.map(([f, d]: string[]) => {
+            const n = taille(f);
+            return (
+              <li key={f}>
+                <a href={`${GITHUB}/${n?.dir ? "tree" : "blob"}/main/${f.replace(/\/$/, "")}`}><code>{f}</code></a>
+                {n && <span className="compte">{n.n} {n.dir ? t.repo.entries : t.repo.lines}</span>}
+                <p>{d}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section id="validateur" className="section large">
+        <h2>{t.validator.title}</h2>
+        <p className="intro">{t.validator.lead}</p>
+        <ol className="mecanisme">
+          {t.validator.steps.map(([h, p]: string[], i: number) => (
+            <li key={h}>
+              <div className="explication">
+                <span className="num">{i + 1}</span>
+                <h3>{h}</h3>
+                <p>{p}</p>
+              </div>
+              <div className="extraits">
+                {extraits[i].map((x) => <Extrait key={x.file + x.start} x={x} t={t} />)}
+              </div>
             </li>
           ))}
         </ol>
-        <p className="note">{t.prompts.note}</p>
+        <p className="intro">{t.validator.cardLead}</p>
+        <Extrait x={signature} t={t} />
+
+        <h3 className="sous-titre-section" id="cas">{t.validator.cases.title}</h3>
+        <p className="intro">{t.validator.cases.lead}</p>
+        {lesCas.length ? (
+          <div className="cas">
+            {lesCas.map((c) => {
+              const [h, p] = (t.validator.cases.items as Record<string, string[]>)[c.key];
+              return (
+                <article key={c.key} className={`un-cas ${c.exit === 0 ? "oui" : "non"}`}>
+                  <h4>{h}</h4>
+                  <p>{p}</p>
+                  <details>
+                    <summary>{t.validator.cases.code} · {t.validator.cases.card}</summary>
+                    <pre><code>{c.code}</code></pre>
+                    <pre><code>{c.card || t.validator.cases.noCard}</code></pre>
+                  </details>
+                  <pre className="terminal" data-testid="cas"><code><span className="invite">$ {c.command}</span>{"\n" + c.output}</code></pre>
+                  <p className="sortie">{t.validator.cases.exit(c.exit)}</p>
+                </article>
+              );
+            })}
+          </div>
+        ) : <p className="note">{t.validator.cases.none}</p>}
+      </section>
+
+      <section id="github" className="section large">
+        <h2>{t.github.title}</h2>
+        <p className="intro">{t.github.lead}</p>
+        <div className="captures">
+          {t.github.shots.map(([f, h, p]: string[]) => (
+            <figure key={f} className="capture">
+              <a href={`/github/${f}`}><img src={`/github/${f}`} alt={h} loading="lazy" /></a>
+              <figcaption><h3>{h}</h3><p>{p}</p></figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
 
       <section className="section">

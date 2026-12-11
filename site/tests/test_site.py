@@ -40,7 +40,7 @@ def test_every_site_file_is_covered_by_a_card():
     for path in SITE.rglob("*"):
         rel = path.relative_to(SITE.parent).as_posix()
         if path.is_file() and not ignored & set(path.relative_to(SITE).parts):
-            if path.name in {"validation.txt", "tsconfig.tsbuildinfo"}:
+            if path.name in {"validation.txt", "cas-validateur.json", "tsconfig.tsbuildinfo"}:  # build outputs, not committed
                 continue
             assert rel in covered, f"{rel} is not listed in any card's scope.files"
 
@@ -75,3 +75,28 @@ def test_no_external_resources(html):
 def test_both_languages_link_to_each_other():
     assert 'href="/en/"' in PAGES["fr"].read_text()
     assert 'href="/"' in PAGES["en"].read_text()
+
+
+def test_conversation_section_is_gone(html):
+    assert 'id="conversation"' not in html
+
+
+def test_validator_code_is_quoted_from_the_repository(html):
+    source = (SITE.parent / "scripts" / "validate_fiches.py").read_text()
+    assert "NETWORK_PATTERNS = [" in source
+    assert "NETWORK_PATTERNS = [" in html
+    assert "changed but not covered by any card" in html
+
+
+def test_real_validator_cases_are_shown(html):
+    import json
+    cases = json.loads((SITE / "cas-validateur.json").read_text())
+    assert [c["exit"] for c in cases] == [1, 1, 1, 0]
+    assert html.count('data-testid="cas"') == 4
+    assert "declares network: false but code looks networked" in html
+
+
+def test_github_screenshots_exist(html):
+    for name in re.findall(r'src="/github/([\w-]+\.png)"', html):
+        assert (SITE / "public" / "github" / name).exists()
+    assert len(re.findall(r'src="/github/', html)) == 4

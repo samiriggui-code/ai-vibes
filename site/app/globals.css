@@ -197,15 +197,45 @@ h1 em {
 .etapes p { color: var(--muet); font-size: 0.93rem; margin-top: 0.3rem; }
 .etapes .reel { color: var(--texte); border-top: 1px dashed var(--ligne); margin-top: 0.8rem; padding-top: 0.7rem; font-size: 0.88rem; }
 
-/* ---------- Conversation ---------- */
-.fil { list-style: none; max-width: 60rem; margin: 0 auto; display: grid; gap: 1rem; text-align: left; }
-.fil li { display: grid; grid-template-columns: 4rem minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-.fil time { color: var(--ambre); font-size: 0.85rem; padding-top: 1rem; }
-.fil blockquote { background: rgba(11, 13, 22, 0.85); border: 1px solid var(--ligne); border-radius: 0.3rem 1.1rem 1.1rem 1.1rem; padding: 0.9rem 1.1rem; }
-.fil .qui { display: block; font-size: 0.75rem; color: var(--muet); margin-bottom: 0.2rem; letter-spacing: 0.05em; }
-.fil .ia { border-left: 2px solid var(--vermillon); padding: 0.9rem 0 0 1rem; font-size: 0.95rem; color: #c3c8d6; }
-.fil .ia .qui { color: var(--vermillon); }
-@media (max-width: 760px) { .fil li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; } .fil time { padding: 0; } .fil .ia { padding: 0.2rem 0 0.2rem 1rem; margin-left: 0.8rem; } }
+/* ---------- Le dépôt ---------- */
+.arbo { list-style: none; max-width: 52rem; margin: 0 auto; text-align: left; border-left: 1px solid var(--ligne); }
+.arbo li { position: relative; padding: 0.9rem 0 0.9rem 1.6rem; border-bottom: 1px solid var(--ligne); }
+.arbo li::before { content: ""; position: absolute; left: 0; top: 1.55rem; width: 1rem; border-top: 1px solid var(--ligne); }
+.arbo a { color: var(--ambre); text-decoration: none; font-weight: 600; word-break: break-all; }
+.arbo a:hover { text-decoration: underline; }
+.arbo .compte { margin-left: 0.7rem; font-size: 0.78rem; color: var(--muet); white-space: nowrap; }
+.arbo p { color: #c3c8d6; font-size: 0.93rem; margin-top: 0.2rem; }
+
+/* ---------- Le validateur ---------- */
+.mecanisme { list-style: none; display: grid; gap: 2.2rem; text-align: left; margin-bottom: 2.5rem; }
+.mecanisme li { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 1.6rem; align-items: start; }
+.mecanisme .num { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; margin-bottom: 0.8rem; font-weight: 700; color: var(--noir); background: radial-gradient(circle at 30% 30%, #ffe0c2, var(--ambre) 55%, var(--vermillon)); }
+.mecanisme p { color: #c3c8d6; font-size: 0.95rem; margin-top: 0.4rem; }
+.extraits { display: grid; gap: 0.8rem; }
+.extrait { text-align: left; max-width: 100%; }
+.extrait figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; font-size: 0.78rem; padding: 0 0.3rem 0.35rem; color: var(--muet); }
+.extrait figcaption a { color: var(--ambre); text-decoration: none; }
+.extrait pre { margin: 0; max-height: none; white-space: pre; }
+.ligne i { display: inline-block; width: 2.4rem; margin-right: 0.8rem; text-align: right; font-style: normal; color: #4d5468; user-select: none; }
+#validateur > .extrait { max-width: 40rem; margin: 0 auto 1rem; }
+.cas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.2rem; text-align: left; }
+.un-cas { padding: 1.3rem; border-radius: 1rem; background: rgba(11, 13, 22, 0.85); border: 1px solid var(--ligne); border-top: 3px solid var(--vermillon); }
+.un-cas.oui { border-top-color: var(--vert); }
+.un-cas p { color: #c3c8d6; font-size: 0.92rem; margin: 0.3rem 0 0.8rem; }
+.un-cas details { margin-bottom: 0.8rem; font-size: 0.85rem; }
+.un-cas summary { cursor: pointer; color: var(--ambre); margin-bottom: 0.5rem; }
+.terminal { background: #000; border-color: #1c2030; margin: 0; white-space: pre-wrap; word-break: break-word; }
+.terminal .invite { color: var(--vert); }
+.un-cas .sortie { font-weight: 600; margin: 0.6rem 0 0; color: var(--vermillon); }
+.un-cas.oui .sortie { color: var(--vert); }
+@media (max-width: 760px) { .mecanisme li { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; } .ligne i { width: 1.6rem; margin-right: 0.5rem; } }
+
+/* ---------- Captures GitHub ---------- */
+.captures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.6rem; text-align: left; }
+.capture { margin: 0; border-radius: 1rem; overflow: hidden; background: rgba(11, 13, 22, 0.85); border: 1px solid var(--ligne); }
+.capture img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--ligne); }
+.capture figcaption { padding: 1rem 1.2rem 1.2rem; }
+.capture p { color: #c3c8d6; font-size: 0.92rem; margin-top: 0.3rem; }
 
 /* ---------- Adopter, preuve, limites ---------- */
 .liens-or { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem 1.8rem; margin-top: 2rem; }

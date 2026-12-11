@@ -5,3 +5,4 @@ validation.txt
 .pytest_cache/
 __pycache__/
 *.tsbuildinfo
+cas-validateur.json

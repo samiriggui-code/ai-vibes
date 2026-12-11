@@ -4,9 +4,9 @@ This document follows one real change from start to finish: building the [ai-vib
 
 ![The top of the page: its own card, review pending](../images/en-hero.png)
 
-## 0. The idea, and the prompts
+## 0. The idea
 
-It all starts with quick messages from someone with an idea. The page shows a conversation reconstructed from the real one (spelling fixed, language softened), with what the AI made of each message: [`site/lib/prompts.js`](../../site/lib/prompts.js). Real prompts stay out of the repository, as the spec asks.
+It all starts with quick messages from someone who has an idea and does not code. Real prompts stay out of the repository, as the spec asks. The page does not show the conversation: it shows the repository, the validator line by line (excerpts read from the files at build time, see [`site/lib/repo.js`](../../site/lib/repo.js)), four real cases played by [`site/tools/cas_validateur.py`](../../site/tools/cas_validateur.py) and GitHub screenshots.
 
 ## 1. A branch, never `main`
 

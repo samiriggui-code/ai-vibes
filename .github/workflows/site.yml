@@ -34,6 +34,7 @@ jobs:
       - name: Build the site
         working-directory: site
         run: |
+          python tools/cas_validateur.py
           npm ci
           npm run build
 
