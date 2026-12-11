@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "python3 -m pip install --quiet pyyaml jsonschema && (cd .. && python3 scripts/validate_fiches.py --allow-pending-review) > validation.txt; npm run build",
+  "outputDirectory": "out"
+}

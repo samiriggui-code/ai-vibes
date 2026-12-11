@@ -1,0 +1,6 @@
+node_modules/
+.next/
+out/
+validation.txt
+.pytest_cache/
+__pycache__/

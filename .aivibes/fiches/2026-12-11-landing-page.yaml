@@ -1,0 +1,54 @@
+spec: "0.1"
+id: 2026-12-11-landing-page
+scope:
+  files:
+    - site/.gitignore
+    - site/package.json
+    - site/package-lock.json
+    - site/next.config.mjs
+    - site/vercel.json
+    - site/app/Landing.jsx
+    - site/app/globals.css
+    - site/app/(fr)/layout.jsx
+    - site/app/(fr)/page.jsx
+    - site/app/(en)/en/layout.jsx
+    - site/app/(en)/en/page.jsx
+    - site/lib/card.js
+    - site/lib/content.js
+    - site/lib/fonts.js
+    - site/tests/test_site.py
+    - .github/workflows/site.yml
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-11T15:00:00+01:00"
+purpose: Bilingual landing page that explains ai-vibes and shows its own card and validation report
+why: samir asked for a landing page that presents itself and serves as a living example of traceable, verifiable AI-written code
+how: >-
+  Next.js static export (as samir asked), deployed on Vercel. The card and the
+  validator report are read at build time, so the browser makes no request.
+  Fonts are self-hosted by next/font (downloaded once at build time, Google is
+  never contacted by visitors). Tests are in Python with pytest, against the
+  built HTML. Rejected: a plain HTML page (samir wanted Next.js), loading the
+  card at runtime in the browser (would add a network call), GitHub Pages.
+  shell is true only because vercel.json and the CI workflow run build
+  commands; the page itself runs none.
+capabilities:
+  network: false
+  filesystem: read
+  shell: true
+risks:
+  - If the validator report is missing at build time, the page says so but still deploys
+  - The page could show an outdated card if Vercel builds without the files outside site/
+  - The French and English texts can drift apart, since they are maintained by hand
+not_checked:
+  - The Vercel build itself (python3 and pip availability on Vercel's build image)
+  - Rendering on real phones; only checked in a headless desktop and mobile browser
+  - Accessibility with a screen reader
+  - English wording by a native speaker
+review:
+  by: TODO
+  date: TODO
+  depth: none

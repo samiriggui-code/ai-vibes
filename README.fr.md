@@ -34,6 +34,14 @@ Les noms de champs sont en anglais pour être lisibles partout. Format complet :
 2. Copie [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml), [`scripts/validate_fiches.py`](scripts/validate_fiches.py) et [`schema/`](schema/) pour valider les fiches dans la CI.
 3. Lis le [guide pratique](guide/fr/guide-pratique.md) : branches Git, code clair, travailler avec une IA sans risque, trier ses plugins et skills.
 
+## La page qui se présente elle-même
+
+Le dossier [`site/`](site/) contient la landing page d'ai-vibes, en Next.js. Elle a été écrite par une IA, et elle affiche sa propre fiche, le rapport du validateur et l'état de sa relecture humaine, même quand personne ne l'a encore relue.
+
+![La landing page d'ai-vibes et sa propre fiche](docs/images/fr-hero.png)
+
+Le [parcours pas à pas](docs/fr/parcours-pas-a-pas.md) suit sa construction : branche, code, tests en Python, fiche, pull request, CI, relecture, merge, mise en ligne sur Vercel.
+
 ## Statut
 
 v0.1, brouillon ouvert. Les retours sont bienvenus : voir [CONTRIBUTING.md](CONTRIBUTING.md).

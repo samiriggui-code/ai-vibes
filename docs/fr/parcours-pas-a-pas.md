@@ -1,0 +1,95 @@
+# Le parcours pas à pas : une IA qui code correctement
+
+Ce document suit un vrai changement du début à la fin : la construction de la [landing page d'ai-vibes](../../site/). La page a été écrite par une IA, et elle affiche sa propre fiche. Chaque étape ci-dessous dit ce qu'on attend de l'IA, puis ce qui s'est réellement passé.
+
+![La page, en haut : sa propre fiche, relecture en attente](../images/fr-hero.png)
+
+## 1. Une branche, jamais `main`
+
+L'IA crée sa propre branche. `main` reste toujours une version qui fonctionne.
+
+Pour la page : branche `claude/project-thread-574sn1`.
+
+```bash
+git switch -c claude/project-thread-574sn1
+```
+
+## 2. Un plan court
+
+Un seul objectif, relisible en un quart d'heure. Si le changement touche beaucoup de fichiers, l'IA propose le plan avant d'écrire.
+
+Pour la page : une landing page Next.js exportée en HTML statique, avec des tests en Python.
+
+## 3. Le code
+
+Noms clairs, aucun secret dans le code, aucune dépendance sans raison. Chaque dépendance ajoutée est justifiée dans le champ `how` de la fiche.
+
+Pour la page : `next`, `react`, `react-dom` et `yaml`, rien d'autre. La fiche et le rapport du validateur sont lus au moment du build, donc le navigateur du visiteur ne fait aucun appel réseau. Les polices sont hébergées par le site lui-même.
+
+## 4. Les tests
+
+Écrits avec le code. Ils n'ont pas besoin d'être dans le langage du site : les IA écrivent volontiers leurs tests en Python, et c'est très bien.
+
+Pour la page : [`site/tests/test_site.py`](../../site/tests/test_site.py) relit le HTML construit et vérifie que :
+
+- la page affiche sa fiche, son but et la liste `not_checked` ;
+- une relecture en attente est affichée telle quelle (`depth: none`), jamais cachée ;
+- aucun script, style, police ou image ne vient d'un autre site ;
+- chaque fichier de `site/` est couvert par une fiche.
+
+```bash
+cd site && npm ci && npm run build && cd ..
+python -m pytest -q site/tests
+```
+
+## 5. La fiche
+
+L'IA remplit la fiche dans `.aivibes/fiches/` : origine, pourquoi, comment, capacités, risques, et ce qu'elle n'a pas vérifié. Elle laisse la relecture vide.
+
+Pour la page : [`.aivibes/fiches/2026-12-11-landing-page.yaml`](../../.aivibes/fiches/2026-12-11-landing-page.yaml). Deux détails honnêtes :
+
+- `shell: true`, parce que la config Vercel et la CI lancent des commandes de build, même si la page elle-même n'en lance aucune ;
+- `not_checked` dit que le build Vercel, le rendu sur vrais téléphones et l'accessibilité n'ont pas été vérifiés.
+
+## 6. La pull request
+
+Le [modèle de PR](../../.github/PULL_REQUEST_TEMPLATE.md) rappelle les cases ai-vibes. La PR est assignée à son relecteur.
+
+## 7. La CI
+
+Le workflow [`site.yml`](../../.github/workflows/site.yml) construit le site, lance les tests Python, puis valide les fiches en mode strict. Tant qu'aucun humain n'a rempli `review.by` et `review.date`, la CI reste rouge. C'est voulu.
+
+```text
+WARNING  2026-12-11-landing-page.yaml: human review not filled in (review.by / review.date)
+1 card(s) checked, 0 error(s), 1 warning(s).
+```
+
+Si la fiche déclarait `network: false` alors que le code appelle le réseau, le validateur bloquerait aussi la PR.
+
+![Le parcours affiché sur la page, avec l'étape de relecture en attente](../images/fr-journey.png)
+
+## 8. La relecture humaine
+
+Un humain lit le diff, puis remplit lui-même la fiche, honnêtement :
+
+```yaml
+review:
+  by: samir
+  date: "2026-12-12"
+  depth: skimmed   # full, skimmed ou none : la vérité, pas la réponse attendue
+```
+
+L'IA ne remplit jamais ce bloc. Si l'humain met `depth: none`, la page l'affichera.
+
+## 9. Merge et mise en ligne
+
+Fusion dans `main`, suppression de la branche. Vercel reconstruit le site : le build lance le validateur, puis Next.js, et la page affiche le rapport de ce build précis.
+
+![La section « preuve » : la fiche complète et le rapport du validateur](../images/fr-proof.png)
+
+## Mettre la page en ligne sur Vercel
+
+1. Sur vercel.com, **Add New… → Project**, puis importer le dépôt `ai-vibes`.
+2. **Root Directory** : `site`. Laisser activée l'option qui inclut les fichiers hors de ce dossier pendant le build (la page lit `.aivibes/` et `scripts/` à la racine).
+3. Le reste vient de [`site/vercel.json`](../../site/vercel.json) : framework Next.js, commande de build, dossier `out`.
+4. Déployer. Chaque PR reçoit une URL d'aperçu, et `main` la version de production.

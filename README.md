@@ -68,6 +68,14 @@ Full format: [SPEC.md](SPEC.md) · JSON Schema: [schema/fiche.schema.json](schem
 | [scripts/](scripts/) | Card validator used in CI |
 | [ROADMAP.md](ROADMAP.md) | What comes next |
 
+## The page that presents itself
+
+[`site/`](site/) holds the ai-vibes landing page, in Next.js. An AI wrote it, and it shows its own card, the validator report and the state of its human review, even when nobody has reviewed it yet.
+
+![The ai-vibes landing page and its own card](docs/images/en-hero.png)
+
+The [step-by-step journey](docs/en/step-by-step.md) follows how it was built: branch, code, Python tests, card, pull request, CI, review, merge, deployment on Vercel.
+
 ## Status
 
 v0.1, an open draft. The format will change based on feedback. Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
