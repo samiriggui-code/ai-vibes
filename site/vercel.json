@@ -2,6 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm ci",
-  "buildCommand": "(python3 -m pip install --quiet pyyaml jsonschema && cd .. && python3 scripts/validate_fiches.py --allow-pending-review > site/validation.txt); python3 tools/cas_validateur.py; npm run build",
-  "outputDirectory": "out"
+  "buildCommand": "python3 -m venv /tmp/aiv && /tmp/aiv/bin/pip install -q pyyaml jsonschema; (cd .. && /tmp/aiv/bin/python scripts/validate_fiches.py --allow-pending-review > site/validation.txt); /tmp/aiv/bin/python tools/cas_validateur.py; npm run build"
 }
