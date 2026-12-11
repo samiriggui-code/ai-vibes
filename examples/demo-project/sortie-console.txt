@@ -1,0 +1,14 @@
+ERROR    [builtin/second-review] 2026-12-02-session.yaml: contre-expertise par un second développeur requise (fiche critique)
+WARNING  [builtin/pending-review] 2026-12-04-cart.yaml: revue humaine pas encore faite (review.by / review.date à TODO)
+WARNING  [builtin/pending-review] 2026-12-06-date-utils.yaml: revue humaine pas encore faite (review.by / review.date à TODO)
+WARNING  [builtin/copied-source] 2026-12-06-date-utils.yaml: code copié dont la source est inconnue
+WARNING  [builtin/pending-review] 2026-12-07-legacy.yaml: revue humaine pas encore faite (review.by / review.date à TODO)
+ERROR    [pas-de-eval] 2026-12-07-legacy.yaml lib/legacy.js: eval() exécute n'importe quel texte comme du code
+
+🟢 Relu par un humain       2  ██
+🟡 Vérifié par outils       2  ██
+🟠 Déclaré                  1  █
+🔴 Non vérifié              5  █████
+
+6 card(s) checked, 2 error(s), 4 warning(s).
+Report written to rapport.json

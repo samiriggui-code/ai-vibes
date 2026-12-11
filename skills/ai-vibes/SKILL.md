@@ -18,7 +18,7 @@ For every code change you make, create or update a card in `.aivibes/fiches/<id>
 ## Template
 
 ```yaml
-spec: "0.1"
+spec: "0.2"
 id: YYYY-MM-DD-short-slug
 scope:
   files: []

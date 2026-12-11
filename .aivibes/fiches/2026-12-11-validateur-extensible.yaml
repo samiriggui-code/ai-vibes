@@ -1,0 +1,46 @@
+spec: "0.2"
+id: 2026-12-11-validateur-extensible
+criticality: standard
+scope:
+  files:
+    - scripts/validate_fiches.py
+    - scripts/aivibes/__init__.py
+    - scripts/aivibes/core.py
+    - scripts/aivibes/builtin.py
+    - scripts/aivibes/engine.py
+    - schema/fiche.schema.json
+    - examples/demo-project/.aivibes/rules/tests_pour_critique.py
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+purpose: Validator split into extensible rules, with origins copied/unknown, computed trust levels, second reviewer for critical code, and a Markdown/JSON report
+why: samir wants others to copy the validator and add their own checks, and to see which code is verified and which is not, including copied code of unknown source
+how: >-
+  Rules are plain functions registered with a decorator; YAML rules are compiled into the same
+  shape so they run without executing code. Trust is computed from checkable evidence, never
+  declared. No new dependency (pyyaml, jsonschema as before; pytest only for tests). Rejected:
+  pluggy/entry points (too heavy to copy), line-level trust (cards only know files),
+  a trust field written by hand (contradicts rule 2 of the spec).
+capabilities:
+  network: false
+  filesystem: read
+  shell: true
+risks:
+  - Python rules in .aivibes/rules/ run in CI with full rights; a malicious pull request could add one (use --no-python-rules on untrusted forks)
+  - Pattern scans for network and shell use are simple regexes and miss indirect calls
+  - Trust uses the most recent card per file (by id); a badly named id can hide an older, stricter card
+  - Glob support is minimal (**, *, ?, {a,b})
+not_checked:
+  - Windows paths
+  - Very large repositories (performance)
+  - Python rules that raise exceptions (they stop the run)
+checks:
+  tests: "18 passed (pytest)"
+tests:
+  - tests/test_validator.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

@@ -1,0 +1,145 @@
+{
+  "cards": 6,
+  "rules": [
+    "builtin/pending-review",
+    "builtin/review-depth-none",
+    "builtin/second-review",
+    "builtin/stale",
+    "builtin/network-underdeclared",
+    "builtin/shell-underdeclared",
+    "builtin/copied-source",
+    "builtin/tests-exist",
+    "pas-de-eval",
+    "code-copie-avec-licence",
+    "tests-pour-critique"
+  ],
+  "summary": {
+    "unverified": 5,
+    "declared": 1,
+    "tool-checked": 2,
+    "human-reviewed": 2
+  },
+  "files": [
+    {
+      "file": "app/api/login/route.ts",
+      "origin": "ai",
+      "trust": "human-reviewed",
+      "reason": "relu en entier par 2 personnes, 1 test(s), à jour",
+      "card": "2026-12-01-login.yaml"
+    },
+    {
+      "file": "components/Header.tsx",
+      "origin": "ai",
+      "trust": "declared",
+      "reason": "pas de test listé",
+      "card": "2026-12-05-header.yaml"
+    },
+    {
+      "file": "lib/cart.ts",
+      "origin": "mixed",
+      "trust": "tool-checked",
+      "reason": "1 test(s) et scans, revue TODO",
+      "card": "2026-12-04-cart.yaml"
+    },
+    {
+      "file": "lib/date-utils.js",
+      "origin": "copied?",
+      "trust": "unverified",
+      "reason": "copié, source inconnue",
+      "card": "2026-12-06-date-utils.yaml"
+    },
+    {
+      "file": "lib/legacy.js",
+      "origin": "unknown",
+      "trust": "unverified",
+      "reason": "eval() exécute n'importe quel texte comme du code",
+      "card": "2026-12-07-legacy.yaml"
+    },
+    {
+      "file": "lib/session.ts",
+      "origin": "ai",
+      "trust": "unverified",
+      "reason": "contre-expertise par un second développeur requise (fiche critique)",
+      "card": "2026-12-02-session.yaml"
+    },
+    {
+      "file": "scripts/deploy.sh",
+      "origin": null,
+      "trust": "unverified",
+      "reason": "aucune fiche ne couvre ce fichier",
+      "card": ""
+    },
+    {
+      "file": "tests/cart.test.ts",
+      "origin": "mixed",
+      "trust": "tool-checked",
+      "reason": "1 test(s) et scans, revue TODO",
+      "card": "2026-12-04-cart.yaml"
+    },
+    {
+      "file": "tests/login.test.ts",
+      "origin": "ai",
+      "trust": "human-reviewed",
+      "reason": "relu en entier par 2 personnes, 1 test(s), à jour",
+      "card": "2026-12-01-login.yaml"
+    },
+    {
+      "file": "tests/session.test.ts",
+      "origin": "ai",
+      "trust": "unverified",
+      "reason": "contre-expertise par un second développeur requise (fiche critique)",
+      "card": "2026-12-02-session.yaml"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "error",
+      "message": "contre-expertise par un second développeur requise (fiche critique)",
+      "rule": "builtin/second-review",
+      "card": "2026-12-02-session.yaml",
+      "file": ""
+    },
+    {
+      "severity": "warning",
+      "message": "revue humaine pas encore faite (review.by / review.date à TODO)",
+      "rule": "builtin/pending-review",
+      "card": "2026-12-04-cart.yaml",
+      "file": ""
+    },
+    {
+      "severity": "warning",
+      "message": "revue humaine pas encore faite (review.by / review.date à TODO)",
+      "rule": "builtin/pending-review",
+      "card": "2026-12-06-date-utils.yaml",
+      "file": ""
+    },
+    {
+      "severity": "warning",
+      "message": "code copié dont la source est inconnue",
+      "rule": "builtin/copied-source",
+      "card": "2026-12-06-date-utils.yaml",
+      "file": ""
+    },
+    {
+      "severity": "info",
+      "message": "licence du code copié inconnue",
+      "rule": "builtin/copied-source",
+      "card": "2026-12-06-date-utils.yaml",
+      "file": ""
+    },
+    {
+      "severity": "warning",
+      "message": "revue humaine pas encore faite (review.by / review.date à TODO)",
+      "rule": "builtin/pending-review",
+      "card": "2026-12-07-legacy.yaml",
+      "file": ""
+    },
+    {
+      "severity": "error",
+      "message": "eval() exécute n'importe quel texte comme du code",
+      "rule": "pas-de-eval",
+      "card": "2026-12-07-legacy.yaml",
+      "file": "lib/legacy.js"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+spec: "0.2"
+id: 2026-12-02-session
+criticality: critical
+scope:
+  files: [lib/session.ts]
+origin: {type: ai, model: any-model-name, captured: false}
+purpose: Vérifie un mot de passe contre son empreinte bcrypt
+why: Nécessaire à la route de connexion
+how: bcryptjs (maintenu, pur JS) ; argon2 écarté car module natif
+capabilities: {network: false, filesystem: none, shell: false}
+data: [empreinte de mot de passe]
+risks: [Les utilisateurs sont en mémoire, perdus au redémarrage]
+not_checked: [Temps constant de la comparaison quand l'email n'existe pas]
+checks: {sast: "0 critique"}
+tests: [tests/session.test.ts]
+review: {by: alice-dev, date: "2026-12-03", depth: full}

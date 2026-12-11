@@ -31,12 +31,48 @@ Les noms de champs sont en anglais pour être lisibles partout. Format complet :
 ## Démarrage rapide
 
 1. Copie [`AGENTS.md`](AGENTS.md) à la racine de ton projet. La plupart des assistants de code le lisent et écriront une fiche dans `.aivibes/fiches/` à chaque changement.
-2. Copie [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml), [`scripts/validate_fiches.py`](scripts/validate_fiches.py) et [`schema/`](schema/) pour valider les fiches dans la CI.
+2. Copie [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml), [`scripts/`](scripts/) et [`schema/`](schema/) pour valider les fiches dans la CI.
 3. Lis le [guide pratique](guide/fr/guide-pratique.md) : branches Git, code clair, travailler avec une IA sans risque, trier ses plugins et skills.
+
+## Quel code est vérifié, et lequel ne l'est pas
+
+Le validateur donne à chaque fichier de code un niveau de confiance, calculé à partir de preuves qu'il contrôle lui-même (jamais déclaré à la main), et écrit un rapport :
+
+```
+python scripts/validate_fiches.py --report rapport.md
+```
+
+Sortie réelle sur le [projet de démo](examples/demo-project/) ([rapport complet](examples/demo-project/rapport.md)) :
+
+| Fichier | Origine | Niveau | Pourquoi |
+| --- | --- | --- | --- |
+| `app/api/login/route.ts` | IA | 🟢 Relu par un humain | relu en entier par 2 personnes, 1 test, à jour |
+| `lib/cart.ts` | Mixte | 🟡 Vérifié par outils | tests et scans, revue TODO |
+| `components/Header.tsx` | IA | 🟠 Déclaré | pas de test listé |
+| `lib/date-utils.js` | Copié (source inconnue) | 🔴 Non vérifié | copié, source inconnue |
+| `lib/session.ts` | IA | 🔴 Non vérifié | critique : contre-expertise par un second développeur requise |
+| `scripts/deploy.sh` | Aucune fiche | 🔴 Non vérifié | aucune fiche ne couvre ce fichier |
+
+Un niveau dit quelles vérifications ont eu lieu. Il ne certifie jamais que le code est sûr.
+
+## Ajoute tes propres règles
+
+Copie le dépôt, modifie-le, ajoute les vérifications qui collent à ta façon de travailler. Sans coder, dans `.aivibes/rules.yaml` :
+
+```yaml
+rules:
+  - id: pas-de-eval
+    message: "eval() exécute n'importe quel texte comme du code"
+    files: "**/*.{js,ts}"
+    forbid: "\\beval\\s*\\("
+    severity: error
+```
+
+Ou en Python, dans `.aivibes/rules/*.py` avec `from aivibes import rule, Finding`. Les règles de base se coupent ou s'adoucissent dans `.aivibes/config.yaml`. Un exemple de chaque est dans [examples/demo-project/.aivibes/](examples/demo-project/.aivibes/).
 
 ## Statut
 
-v0.1, brouillon ouvert. Les retours sont bienvenus : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+v0.2, brouillon ouvert. Les retours sont bienvenus : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

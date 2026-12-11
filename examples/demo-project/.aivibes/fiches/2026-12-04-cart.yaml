@@ -1,0 +1,13 @@
+spec: "0.2"
+id: 2026-12-04-cart
+scope:
+  files: [lib/cart.ts]
+origin: {type: mixed, model: any-model-name, captured: false}
+purpose: Calcule le total du panier
+why: Afficher le total avant paiement
+capabilities: {network: false, shell: false}
+risks: [Arrondis sur les prix décimaux]
+not_checked: [Prix négatifs, quantités non entières]
+checks: {sast: "0 trouvé"}
+tests: [tests/cart.test.ts]
+review: {by: TODO, date: TODO, depth: none}

@@ -1,0 +1,295 @@
+"""ai-vibes validator core: rule registry, findings, config, trust levels.
+
+A rule is a function `check(card, ctx)` that yields Findings. Rules come from
+three places, all run the same way:
+  - built-in rules (aivibes/builtin.py)
+  - declarative rules in .aivibes/rules.yaml (no code executed)
+  - Python plugins in .aivibes/rules/*.py (run with the same rights as CI tests)
+"""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import re
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Iterable, Iterator
+
+import yaml
+
+SEVERITIES = ("error", "warning", "info")
+
+CODE_SUFFIXES = {
+    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".py", ".go",
+    ".php", ".rb", ".rs", ".java", ".kt", ".cs", ".swift", ".sh", ".sql",
+}
+
+# Trust levels, weakest first. A level says which checks happened, never that code is safe.
+TRUST_LEVELS = ("unverified", "declared", "tool-checked", "human-reviewed")
+TRUST_LABELS = {
+    "unverified": "🔴 Non vérifié",
+    "declared": "🟠 Déclaré",
+    "tool-checked": "🟡 Vérifié par outils",
+    "human-reviewed": "🟢 Relu par un humain",
+}
+ORIGIN_LABELS = {
+    "human": "Humain", "ai": "IA", "mixed": "Mixte", "copied": "Copié",
+    "unknown": "Inconnue", None: "Aucune fiche",
+}
+
+
+# --------------------------------------------------------------------------- findings
+
+
+@dataclass
+class Finding:
+    severity: str
+    message: str
+    rule: str = ""
+    card: str = ""          # card file name, or "" for repository-level findings
+    file: str = ""          # code file concerned, when there is one
+
+    @classmethod
+    def error(cls, message: str, file: str = "") -> "Finding":
+        return cls("error", message, file=file)
+
+    @classmethod
+    def warning(cls, message: str, file: str = "") -> "Finding":
+        return cls("warning", message, file=file)
+
+    @classmethod
+    def info(cls, message: str, file: str = "") -> "Finding":
+        return cls("info", message, file=file)
+
+
+@dataclass
+class Rule:
+    id: str
+    description: str
+    check: Callable[[dict, "Context"], Iterable[Finding]]
+    severity: str | None = None   # None: keep the severity each finding sets
+    source: str = "builtin"
+
+
+_REGISTRY: list[Rule] = []
+
+
+def rule(rule_id: str, description: str = "", severity: str | None = None):
+    """Decorator to register a rule. Used by built-in rules and Python plugins."""
+    def wrap(fn):
+        _REGISTRY.append(Rule(rule_id, description or (fn.__doc__ or "").strip(), fn, severity))
+        return fn
+    return wrap
+
+
+# --------------------------------------------------------------------------- context
+
+
+@dataclass
+class Context:
+    root: Path
+    config: dict = field(default_factory=dict)
+    allow_pending_review: bool = False
+
+    def path(self, rel: str) -> Path:
+        return self.root / rel
+
+    def read(self, rel: str) -> str | None:
+        p = self.root / rel
+        return p.read_text(errors="ignore") if p.is_file() else None
+
+    def files_hash(self, paths: list[str]) -> str:
+        digest = hashlib.sha256()
+        for rel in sorted(paths):
+            p = self.root / rel
+            digest.update(rel.encode())
+            digest.update(p.read_bytes() if p.exists() else b"<missing>")
+        return "sha256:" + digest.hexdigest()
+
+    def second_review_required(self, card: dict) -> str | None:
+        """Why a counter-review by a second developer is required, or None."""
+        cfg = self.config.get("second_review") or {}
+        if str(cfg.get("project_criticality", "standard")) == "critical":
+            return "projet déclaré critique"
+        if card.get("criticality") == "critical":
+            return "fiche critique"
+        limit = int(cfg.get("large_change_files", 10))
+        if len(card.get("scope", {}).get("files", [])) > limit:
+            return f"gros changement (plus de {limit} fichiers)"
+        return None
+
+
+def load_config(root: Path) -> dict:
+    p = root / ".aivibes" / "config.yaml"
+    if not p.is_file():
+        return {}
+    return yaml.safe_load(p.read_text()) or {}
+
+
+# --------------------------------------------------------------------------- helpers
+
+
+def get_path(data: dict, dotted: str):
+    """Read 'origin.copied_from' style paths. Returns None when absent."""
+    cur = data
+    for part in dotted.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
+
+
+def glob_to_regex(pattern: str) -> re.Pattern:
+    """Glob with ** and {a,b}. '**/*.js' also matches 'a.js' at the root."""
+    out, i = "", 0
+    while i < len(pattern):
+        c = pattern[i]
+        if pattern.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+            continue
+        if pattern.startswith("**", i):
+            out += ".*"
+            i += 2
+            continue
+        if c == "*":
+            out += "[^/]*"
+        elif c == "?":
+            out += "[^/]"
+        elif c == "{":
+            end = pattern.index("}", i)
+            out += "(?:" + "|".join(re.escape(x) for x in pattern[i + 1:end].split(",")) + ")"
+            i = end
+        else:
+            out += re.escape(c)
+        i += 1
+    return re.compile(out + r"\Z")
+
+
+def code_files(root: Path) -> list[str]:
+    """Code files of the project (tracked or new), excluding .aivibes/ itself."""
+    proc = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        cwd=root, capture_output=True, text=True,
+    )
+    if proc.returncode == 0:
+        names = proc.stdout.splitlines()
+    else:
+        names = [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()]
+    return sorted(
+        n for n in set(names)
+        if Path(n).suffix in CODE_SUFFIXES and not n.startswith(".aivibes/")
+        and (root / n).is_file()
+    )
+
+
+# --------------------------------------------------------------------------- loading rules
+
+
+def builtin_rules() -> list[Rule]:
+    from . import builtin  # noqa: F401  (registers on import)
+    return [r for r in _REGISTRY if r.source == "builtin"]
+
+
+def yaml_rules(root: Path) -> list[Rule]:
+    p = root / ".aivibes" / "rules.yaml"
+    if not p.is_file():
+        return []
+    spec = yaml.safe_load(p.read_text()) or {}
+    return [_yaml_rule(r) for r in spec.get("rules", [])]
+
+
+def _yaml_rule(r: dict) -> Rule:
+    rid, message = r["id"], r.get("message", r["id"])
+    severity = r.get("severity", "error")
+    when = r.get("when") or {}
+    requires = r.get("require") or []
+    requires = [requires] if isinstance(requires, str) else requires
+    forbid = re.compile(r["forbid"]) if r.get("forbid") else None
+    files = glob_to_regex(r["files"]) if r.get("files") else None
+
+    def check(card: dict, ctx: Context) -> Iterator[Finding]:
+        for key, expected in when.items():
+            value = get_path(card, key)
+            if value != expected and not (isinstance(expected, list) and value in expected):
+                return
+        for key in requires:
+            if get_path(card, key) in (None, "", []):
+                yield Finding(severity, f"{message} ({key} manquant)")
+        if forbid:
+            for rel in card["scope"]["files"]:
+                if files and not files.match(rel):
+                    continue
+                text = ctx.read(rel)
+                if text and forbid.search(text):
+                    yield Finding(severity, message, file=rel)
+
+    return Rule(rid, message, check, severity, source="yaml")
+
+
+def python_rules(root: Path) -> list[Rule]:
+    folder = root / ".aivibes" / "rules"
+    if not folder.is_dir():
+        return []
+    rules: list[Rule] = []
+    for py in sorted(folder.glob("*.py")):
+        before = len(_REGISTRY)
+        spec = importlib.util.spec_from_file_location(f"aivibes_plugin_{py.stem}", py)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for r in _REGISTRY[before:]:
+            r.source = f"python:{py.name}"
+            rules.append(r)
+    return rules
+
+
+def apply_config(rules: list[Rule], config: dict) -> list[Rule]:
+    """config.rules maps a rule id to off | error | warning | info."""
+    overrides = config.get("rules") or {}
+    kept = []
+    for r in rules:
+        level = overrides.get(r.id)
+        if level is False or level == "off":
+            continue
+        if level in SEVERITIES:
+            r = Rule(r.id, r.description, r.check, level, r.source)
+        kept.append(r)
+    return kept
+
+
+# --------------------------------------------------------------------------- trust
+
+
+def card_trust(card: dict, findings: list[Finding], ctx: Context) -> tuple[str, str]:
+    """Trust level of one card, and the reason, from evidence the tool can check."""
+    if any(f.severity == "error" for f in findings):
+        first = next(f for f in findings if f.severity == "error")
+        return "unverified", first.message
+    origin = card["origin"]
+    if origin["type"] == "unknown":
+        return "unverified", "origine inconnue"
+    if origin["type"] == "copied" and origin.get("copied_from", "unknown") == "unknown":
+        return "unverified", "copié, source inconnue"
+
+    tests = card.get("tests") or []
+    missing = [t for t in tests if not ctx.path(t).is_file()]
+    if not tests:
+        return "declared", "pas de test listé"
+    if missing:
+        return "declared", f"test introuvable : {missing[0]}"
+    if not card.get("checks"):
+        return "declared", f"{len(tests)} test(s), mais pas de scan (checks vide)"
+
+    review = card["review"]
+    done = "TODO" not in (str(review["by"]), str(review["date"]))
+    if not done:
+        return "tool-checked", f"{len(tests)} test(s) et scans, revue TODO"
+    if review["depth"] != "full":
+        return "tool-checked", f"{len(tests)} test(s) et scans, relu ({review['depth']})"
+    reason = ctx.second_review_required(card)
+    second = review.get("second") or {}
+    if reason and not (second.get("by") and second.get("depth") == "full"):
+        return "tool-checked", f"relu par 1 personne, contre-expertise requise ({reason})"
+    who = "2 personnes" if second.get("by") else review["by"]
+    return "human-reviewed", f"relu en entier par {who}, {len(tests)} test(s), à jour"

@@ -1,0 +1,21 @@
+spec: "0.2"
+id: 2026-12-01-login
+criticality: critical
+scope:
+  files: [app/api/login/route.ts]
+  hash: "sha256:aeb7a2b76bd7005b1e8a59d43c82ffd1fc971e1815efbc083092fabf6a6511cf"
+origin: {type: ai, model: any-model-name, tool: any-editor, captured: false}
+purpose: Route de connexion email + mot de passe
+why: Les clients doivent se connecter pour voir leurs commandes
+how: Délègue la vérification à lib/session.ts ; pas de JWT (révocation difficile)
+capabilities: {network: false, filesystem: none, shell: false}
+data: [email, mot de passe en transit]
+risks: [Force brute sur le formulaire (pas encore de limite de tentatives)]
+not_checked: [Comportement sous forte charge]
+checks: {sast: "0 critique", secrets: "0 trouvé"}
+tests: [tests/login.test.ts]
+review:
+  by: alice-dev
+  date: "2026-12-02"
+  depth: full
+  second: {by: bob-dev, date: "2026-12-03", depth: full}

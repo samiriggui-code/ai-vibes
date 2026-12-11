@@ -1,0 +1,11 @@
+spec: "0.2"
+id: 2026-12-06-date-utils
+scope:
+  files: [lib/date-utils.js]
+origin: {type: copied, copied_from: unknown, license: unknown, captured: false}
+purpose: Nombre de jours entre deux dates
+why: Afficher le délai de livraison
+capabilities: {network: false, shell: false}
+risks: [Changement d'heure (heure d'été) non géré]
+not_checked: ["Tout : code copié sans relecture"]
+review: {by: TODO, date: TODO, depth: none}
