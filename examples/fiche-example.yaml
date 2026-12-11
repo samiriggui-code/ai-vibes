@@ -1,0 +1,39 @@
+spec: "0.1"
+id: 2026-12-11-auth-login
+scope:
+  files:
+    - app/api/login/route.ts
+    - lib/session.ts
+origin:
+  type: ai
+  model: any-model-name
+  tool: any-editor
+  captured: true
+  date: "2026-12-11T13:40:00+01:00"
+prompt:
+  hash: "sha256:41ab0000000000000000000000000000000000000000000000000000000000"
+  ref: prompt-vault/2026-12-11-auth-login
+purpose: Email and password login with a session cookie
+why: Client request, ticket #42
+how: bcrypt for hashing, httpOnly session cookie; JWT rejected because revocation is hard
+capabilities:
+  network: false
+  filesystem: none
+  database: read users
+  secrets: [SESSION_SECRET]
+  shell: false
+data: [email, password hash]
+risks:
+  - Brute force on the login form (rate limiting still to add)
+not_checked:
+  - Behaviour under heavy traffic
+checks:
+  sast: "0 critical, 1 medium"
+  secrets: "0 found"
+  dependencies: "0 known vulnerabilities"
+tests:
+  - tests/login.test.ts
+review:
+  by: lead-dev
+  date: "2026-12-11"
+  depth: skimmed

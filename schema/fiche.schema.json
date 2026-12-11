@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ai-vibes card",
+  "type": "object",
+  "required": ["spec", "id", "scope", "origin", "purpose", "why", "capabilities", "risks", "not_checked", "review"],
+  "properties": {
+    "spec": { "type": "string", "const": "0.1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "scope": {
+      "type": "object",
+      "required": ["files"],
+      "properties": {
+        "files": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "hash": { "type": "string", "pattern": "^sha256:" }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "required": ["type", "captured"],
+      "properties": {
+        "type": { "enum": ["human", "ai", "mixed"] },
+        "model": { "type": "string" },
+        "tool": { "type": "string" },
+        "captured": { "type": "boolean" },
+        "date": { "type": "string" }
+      },
+      "if": { "properties": { "type": { "enum": ["ai", "mixed"] } } },
+      "then": { "required": ["type", "captured", "model"] }
+    },
+    "prompt": {
+      "type": "object",
+      "properties": {
+        "hash": { "type": "string", "pattern": "^sha256:" },
+        "ref": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "purpose": { "type": "string", "minLength": 3 },
+    "why": { "type": "string", "minLength": 3 },
+    "how": { "type": "string" },
+    "capabilities": {
+      "type": "object",
+      "required": ["network", "shell"],
+      "properties": {
+        "network": { "type": "boolean" },
+        "filesystem": { "enum": ["none", "read", "write"] },
+        "database": { "type": "string" },
+        "secrets": { "type": "array", "items": { "type": "string" } },
+        "shell": { "type": "boolean" }
+      }
+    },
+    "data": { "type": "array", "items": { "type": "string" } },
+    "risks": { "type": "array", "items": { "type": "string" } },
+    "not_checked": { "type": "array", "items": { "type": "string" } },
+    "checks": { "type": "object" },
+    "tests": { "type": "array", "items": { "type": "string" } },
+    "review": {
+      "type": "object",
+      "required": ["by", "date", "depth"],
+      "properties": {
+        "by": { "type": "string" },
+        "date": { "type": "string" },
+        "depth": { "enum": ["full", "skimmed", "none"] }
+      }
+    }
+  }
+}
