@@ -73,7 +73,7 @@ Si la fiche déclarait `network: false` alors que le code appelle le réseau, le
 
 Premier bug trouvé grâce à la méthode : en ajoutant les captures d'écran à une fiche, le validateur a affirmé que des images PNG « lançaient des commandes ». Il lisait les octets des images comme du texte. Correction dans `scripts/validate_fiches.py`, avec sa propre fiche : [`2026-12-11-validator-skip-binary.yaml`](../../.aivibes/fiches/2026-12-11-validator-skip-binary.yaml).
 
-![Le parcours affiché sur la page, avec l'étape de relecture en attente](../images/fr-journey.png)
+![La page compare le vibe coding sans méthode et la méthode ai-vibes](../images/fr-compare.png)
 
 ## 8. La relecture humaine
 
@@ -92,7 +92,13 @@ L'IA ne remplit jamais ce bloc. Si l'humain met `depth: none`, la page l'affiche
 
 Fusion dans `main`, suppression de la branche. Vercel reconstruit le site : le build lance le validateur, puis Next.js, et la page affiche le rapport de ce build précis.
 
-![La section « preuve » : la fiche complète et le rapport du validateur](../images/fr-proof.png)
+![Le tableau des vérifications de la page : ce qui est fait, et ce qui ne l'est pas encore](../images/fr-checks.png)
+
+## Brancher CodeRabbit
+
+1. Sur coderabbit.ai, se connecter avec GitHub et autoriser l'application sur le dépôt `ai-vibes`.
+2. La configuration est déjà dans [`.coderabbit.yaml`](../../.coderabbit.yaml) : revue en français, et des consignes pour vérifier que chaque fiche dit la vérité sur le code.
+3. À la prochaine pull request, CodeRabbit commente. Son résultat va dans le champ `checks` de la fiche, jamais dans `review`, qui reste réservé à un humain.
 
 ## Mettre la page en ligne sur Vercel
 

@@ -40,7 +40,7 @@ def test_every_site_file_is_covered_by_a_card():
     for path in SITE.rglob("*"):
         rel = path.relative_to(SITE.parent).as_posix()
         if path.is_file() and not ignored & set(path.relative_to(SITE).parts):
-            if path.name in {"validation.txt", "next-env.d.ts"}:
+            if path.name in {"validation.txt", "tsconfig.tsbuildinfo"}:
                 continue
             assert rel in covered, f"{rel} is not listed in any card's scope.files"
 

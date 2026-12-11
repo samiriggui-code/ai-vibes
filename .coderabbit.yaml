@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings for ai-vibes. CodeRabbit is a first filter:
+# its findings go into a card's `checks`, never into its `review` block.
+language: fr-FR
+reviews:
+  profile: chill
+  high_level_summary: true
+  request_changes_workflow: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: ".aivibes/fiches/**"
+      instructions: |
+        Ces fichiers sont des fiches ai-vibes (voir SPEC.md).
+        Vérifie que chaque fiche décrit honnêtement les fichiers de scope.files :
+        - capabilities (network, shell, filesystem, secrets) correspond au code réel ;
+        - not_checked n'est pas vide sans raison, et liste des points concrets ;
+        - aucune valeur de secret, aucune donnée personnelle, aucun prompt complet ;
+        - le bloc review n'a pas été rempli par une IA (by: TODO tant qu'aucun humain n'a relu).
+    - path: "site/**"
+      instructions: |
+        Landing page Next.js exportée en statique. Signale tout appel réseau
+        au runtime, toute ressource chargée depuis un autre domaine, et tout
+        texte qui affirme une vérification que la fiche ne montre pas.
+    - path: "scripts/**"
+      instructions: |
+        Validateur des fiches. Signale les cas où une fiche fausse passerait
+        sans erreur (faux négatifs), et les messages d'erreur peu clairs.
+chat:
+  auto_reply: true

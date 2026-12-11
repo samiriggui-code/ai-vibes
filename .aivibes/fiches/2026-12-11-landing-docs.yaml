@@ -3,23 +3,24 @@ id: 2026-12-11-landing-docs
 scope:
   files:
     - README.md
+    - .coderabbit.yaml
     - README.fr.md
     - docs/fr/parcours-pas-a-pas.md
     - docs/en/step-by-step.md
     - docs/images/fr-hero.png
-    - docs/images/fr-journey.png
-    - docs/images/fr-proof.png
+    - docs/images/fr-compare.png
+    - docs/images/fr-checks.png
     - docs/images/fr-mobile.png
     - docs/images/en-hero.png
-    - docs/images/en-journey.png
-    - docs/images/en-proof.png
+    - docs/images/en-compare.png
+    - docs/images/en-checks.png
 origin:
   type: ai
   model: claude-opus-5-5
   tool: Claude Code
   captured: false
   date: "2026-12-11T15:30:00+01:00"
-purpose: Step-by-step documentation of how the landing page was built, with screenshots in the README
+purpose: Step-by-step documentation of how the landing page was built, screenshots in the README, and the CodeRabbit review settings
 why: samir wants the GitHub repository to work as a demo for people adopting the method
 how: Screenshots taken with headless Chromium from the local static build; one guide per language
 capabilities:
@@ -31,6 +32,7 @@ risks:
 not_checked:
   - The Vercel steps were written from Vercel's usual project setup, not tested on samir's account
   - Links render correctly on GitHub (checked only as relative paths)
+  - .coderabbit.yaml against CodeRabbit's current schema (CodeRabbit is not installed on the repository yet)
 review:
   by: TODO
   date: TODO

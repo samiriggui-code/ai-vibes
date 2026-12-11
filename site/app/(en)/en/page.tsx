@@ -1,4 +1,4 @@
-import Landing from "../../Landing";
+import Landing from "@/components/Landing";
 
 export default function Page() {
   return <Landing lang="en" />;

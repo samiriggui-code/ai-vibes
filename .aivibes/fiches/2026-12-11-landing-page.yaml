@@ -6,16 +6,18 @@ scope:
     - site/package.json
     - site/package-lock.json
     - site/next.config.mjs
+    - site/next-env.d.ts
+    - site/tsconfig.json
     - site/vercel.json
-    - site/app/Landing.jsx
     - site/app/globals.css
-    - site/app/(fr)/layout.jsx
-    - site/app/(fr)/page.jsx
-    - site/app/(en)/en/layout.jsx
-    - site/app/(en)/en/page.jsx
+    - site/app/(fr)/layout.tsx
+    - site/app/(fr)/page.tsx
+    - site/app/(en)/en/layout.tsx
+    - site/app/(en)/en/page.tsx
+    - site/components/Landing.tsx
+    - site/components/Flux.tsx
     - site/lib/card.js
     - site/lib/content.js
-    - site/lib/fonts.js
     - site/lib/prompts.js
     - site/tests/test_site.py
     - .github/workflows/site.yml
@@ -31,10 +33,9 @@ why: >-
   example of traceable, verifiable AI-written code, and that encourages people
   who don't code to build their ideas with AI rather than discouraging them.
 how: >-
-  Next.js static export (as samir asked), deployed on Vercel. The card and the
+  Next.js 16 + TypeScript static export, in the style of samir's other landing pages (full-screen animated hero, serif titles, no external fonts), deployed on Vercel. The card and the
   validator report are read at build time, so the browser makes no request.
-  Fonts are self-hosted by next/font (downloaded once at build time, Google is
-  never contacted by visitors). Tests are in Python with pytest, against the
+  System fonts only, nothing loaded from another site. Tests are in Python with pytest, against the
   built HTML. Rejected: a plain HTML page (samir wanted Next.js), loading the
   card at runtime in the browser (would add a network call), GitHub Pages.
   shell is true only because vercel.json and the CI workflow run build
@@ -51,6 +52,10 @@ risks:
   - If the validator report is missing at build time, the page says so but still deploys
   - The page could show an outdated card if Vercel builds without the files outside site/
   - The French and English texts can drift apart, since they are maintained by hand
+checks:
+  tests: "11 pytest tests pass locally; GitHub CI runs them on every pull request"
+  coderabbit: "not installed yet (config ready in .coderabbit.yaml)"
+  vercel: "not deployed yet (config ready in site/vercel.json)"
 not_checked:
   - The Vercel build itself (python3 and pip availability on Vercel's build image)
   - Rendering on real phones; only checked in a headless desktop and mobile browser

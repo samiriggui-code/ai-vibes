@@ -4,3 +4,4 @@ out/
 validation.txt
 .pytest_cache/
 __pycache__/
+*.tsbuildinfo

@@ -1,0 +1,235 @@
+import Link from "next/link";
+import Flux from "./Flux";
+import { T } from "@/lib/content";
+import { PROMPTS } from "@/lib/prompts";
+import { siteCards, validation, build, reviewState, GITHUB } from "@/lib/card";
+
+type Lang = "fr" | "en";
+type Etat = "ok" | "warn" | "todo";
+
+// État d'un contrôle noté à la main dans le champ `checks` de la fiche.
+const etatCheck = (v?: string): Etat => (!v ? "todo" : /^(not|pending|todo)/i.test(v) ? "todo" : "ok");
+
+export default function Landing({ lang }: { lang: Lang }) {
+  const t = T[lang];
+  const cards = siteCards();
+  const main = cards[0];
+  const card = main?.card;
+  const review = reviewState(card);
+  const v = validation();
+  const b = build();
+  const depth = (t.hero.depth as Record<string, string>)[review.depth] || review.depth;
+  const ciOk = v.ran && v.errors === 0;
+  const checks: Record<string, string> = card?.checks || {};
+  const origine = card ? `${card.origin.type} · ${card.origin.model} · ${card.origin.tool}` : "";
+  const reponses: Record<string, string> = card ? { origin: origine, why: card.why, how: card.how, purpose: card.purpose } : {};
+  const niveau = review.pending ? "none" : review.depth;
+
+  const tableau: [string, Etat, string | undefined][] = [
+    ["validator", v.ran ? (ciOk ? "ok" : "warn") : "todo", v.ran ? (ciOk ? t.method.ci.ok(v) : t.method.ci.ko(v)) : t.checks.noReport],
+    ["tests", etatCheck(checks.tests), checks.tests],
+    ["coderabbit", etatCheck(checks.coderabbit), checks.coderabbit],
+    ["vercel", b.deployed ? "ok" : etatCheck(checks.vercel), b.deployed ? t.method.deploy.yes : checks.vercel],
+    ["review", review.pending ? "todo" : "ok", review.pending ? t.checks.reviewPending : t.method.review.done(review, depth)],
+  ];
+
+  const etapes = [
+    ...Array(6).fill(card ? "done" : "todo"),
+    ciOk ? "done" : "now",
+    review.pending ? "now" : "done",
+    b.deployed ? "done" : "todo",
+  ] as ("done" | "now" | "todo")[];
+  const reel = [
+    ...t.method.steps.slice(0, 6).map((s: string[]) => s[2]),
+    !v.ran ? t.method.ci.none : ciOk ? t.method.ci.ok(v) : t.method.ci.ko(v),
+    review.pending ? t.method.review.pending : t.method.review.done(review, depth),
+    b.deployed ? t.method.deploy.yes : t.method.deploy.no,
+  ];
+  const rows = t.checks.rows as Record<string, string[]>;
+  const [titre, accent] = t.hero.title.split(/(?<=\.) /);
+
+  return (
+    <main>
+      <nav className="barre">
+        <Link href={lang === "fr" ? "/" : "/en/"} className="marque-mini">ai-vibes</Link>
+        <div className="liens scroll">
+          {t.nav.map(([h, l]: string[]) => <a key={h} href={h}>{l}</a>)}
+        </div>
+        <Link href={t.other.href} hrefLang={lang === "fr" ? "en" : "fr"} className="langue">{t.other.label}</Link>
+      </nav>
+
+      <header className="heros">
+        <Flux />
+        <div className="heros-contenu">
+          <p className="marque">AI-VIBES</p>
+          <h1>{titre} <em>{accent}</em></h1>
+          <p className="sous-titre">{t.hero.lead}</p>
+          <p className="preuve-ligne">{t.hero.proof}</p>
+          <div className="boutons">
+            <a href="#verifications" className="bouton">{t.hero.cta[0]}</a>
+            <a href="#adopter" className="bouton fantome">{t.hero.cta[1]}</a>
+          </div>
+          <ul className="puces" aria-label={t.checks.title}>
+            {tableau.map(([k, s]) => <li key={k} className={s}><i />{rows[k][0]}</li>)}
+          </ul>
+        </div>
+        <span className="defile" aria-hidden="true">↓</span>
+      </header>
+
+      <section className="section">
+        <h2>{t.hero.cardLabel}</h2>
+        <figure className="ticket">
+          <figcaption><code>.aivibes/fiches/{main?.file}</code></figcaption>
+          {card ? (
+            <dl>
+              <dt>{t.hero.fields.origin}</dt><dd>{origine}</dd>
+              <dt>{t.hero.fields.purpose}</dt><dd>{card.purpose}</dd>
+              <dt>{t.hero.fields.network}</dt><dd>{card.capabilities.network ? t.hero.yes : t.hero.no}</dd>
+              <dt>{t.hero.fields.notChecked}</dt>
+              <dd><ul>{card.not_checked.map((n: string) => <li key={n}>{n}</li>)}</ul></dd>
+              <dt>{t.hero.fields.review}</dt>
+              <dd><span className="tampon">{review.pending ? `${t.hero.pending} · depth: ${review.depth}` : `${review.by} · ${depth}`}</span></dd>
+            </dl>
+          ) : <p>{t.proof.noCard}</p>}
+        </figure>
+      </section>
+
+      <section id="comparaison" className="section large">
+        <h2>{t.compare.title}</h2>
+        <p className="intro">{t.compare.lead}</p>
+        <div className="duel">
+          <div className="colonne brut">
+            <h3>{t.compare.classic}</h3>
+            <ul>{t.compare.rows.map(([k, a]: string[]) => <li key={k}><span>{k}</span>{a}</li>)}</ul>
+          </div>
+          <div className="colonne methode">
+            <h3>{t.compare.method}</h3>
+            <ul>{t.compare.rows.map(([k, , c]: string[]) => <li key={k}><span>{k}</span>{c}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <h2>{t.questions.title}</h2>
+        <p className="intro">{t.questions.lead}</p>
+        <div className="grille">
+          {t.questions.items.map(([q, f]: string[]) => (
+            <article key={f} className="carte"><h3>{q}</h3><p>{reponses[f]}</p><code>{f}</code></article>
+          ))}
+        </div>
+        <h3 className="sous-titre-section">{t.questions.tiersTitle}</h3>
+        <ol className="paliers">
+          {t.questions.tiers.map(([k, h, p]: string[]) => (
+            <li key={k} className={`${k}${k === niveau ? " ici" : ""}`}>
+              {k === niveau && <span className="drapeau">{t.questions.here}</span>}
+              <code>review.depth: {k}</code>
+              <h4>{h}</h4>
+              <p>{p}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="citation">{t.questions.quote}</p>
+      </section>
+
+      <section id="verifications" className="section">
+        <h2>{t.checks.title}</h2>
+        <p className="intro">{t.checks.lead}</p>
+        <ul className="controles">
+          {tableau.map(([k, s, detail]) => (
+            <li key={k} className={s}>
+              <span className={`pastille ${s}`}>{(t.checks.state as Record<string, string>)[s]}</span>
+              <div>
+                <h3>{rows[k][0]}</h3>
+                <p>{rows[k][1]}</p>
+                {detail && <p className="detail">{detail}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="methode" className="section large">
+        <h2>{t.method.title}</h2>
+        <p className="intro">{t.method.lead}</p>
+        <ol className="etapes">
+          {t.method.steps.map(([h, p]: string[], i: number) => (
+            <li key={h} className={etapes[i]}>
+              <span className="num">{i + 1}</span>
+              <h3>{h}</h3>
+              <span className="etat-etape">{(t.method.states as Record<string, string>)[etapes[i]]}</span>
+              <p>{p}</p>
+              {reel[i] && <p className="reel">{reel[i]}</p>}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="conversation" className="section">
+        <h2>{t.prompts.title}</h2>
+        <p className="intro">{t.prompts.lead}</p>
+        <ol className="fil">
+          {PROMPTS.map((m, i) => (
+            <li key={i}>
+              <time>{m.time}</time>
+              <blockquote lang="fr"><span className="qui">{t.prompts.me}</span>{m.text}</blockquote>
+              <p className="ia"><span className="qui">{t.prompts.ai}</span>{m.did[lang]}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="note">{t.prompts.note}</p>
+      </section>
+
+      <section className="section">
+        <h2>{t.tools.title}</h2>
+        <p className="intro">{t.tools.lead}</p>
+        <div className="grille">
+          {t.tools.items.map(([h, a, plus]: string[]) => (
+            <article key={h} className="carte"><h3>{h}</h3><p>{a}</p><p className="plus">{plus}</p></article>
+          ))}
+        </div>
+      </section>
+
+      <section id="adopter" className="section">
+        <h2>{t.adopt.title}</h2>
+        <ol className="grille numerotee">
+          {t.adopt.steps.map(([h, p]: string[]) => <li key={h} className="carte"><h3>{h}</h3><p>{p}</p></li>)}
+        </ol>
+        <p className="liens-or">{t.adopt.links.map(([l, h]: string[]) => <a key={h} href={GITHUB + h}>{l} →</a>)}</p>
+        <h3 className="sous-titre-section">{t.adopt.contribTitle}</h3>
+        <ul className="contrib">{t.adopt.contrib.map((c: string) => <li key={c}>{c}</li>)}</ul>
+      </section>
+
+      <section id="fiche" className="section large">
+        <h2>{t.proof.title}</h2>
+        <p className="intro">{t.proof.lead}</p>
+        <div className="deux">
+          <div>
+            <h3>{t.proof.card}</h3>
+            {cards.length ? cards.map((c) => (
+              <div key={c.file}>
+                <pre data-testid="card"><code>{c.raw}</code></pre>
+                <a className="lien-or" href={`${GITHUB}/blob/main/.aivibes/fiches/${c.file}`}>{t.proof.source} →</a>
+              </div>
+            )) : <p>{t.proof.noCard}</p>}
+          </div>
+          <div>
+            <h3>{t.proof.report}</h3>
+            <pre data-testid="report"><code>{v.ran ? v.text : t.proof.noReport}</code></pre>
+            {b.sha && <p className="note">{t.proof.commit} <a href={`${GITHUB}/commit/${b.sha}`}>{b.sha}</a></p>}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <h2>{t.limits.title}</h2>
+        <ul className="limites">{t.limits.items.map((l: string) => <li key={l}>{l}</li>)}</ul>
+        <a className="bouton" href={GITHUB}>{t.limits.cta}</a>
+      </section>
+
+      <footer className="pied">
+        <p>{lang === "fr" ? "Réalisé par Claude, vérifié avec ai-vibes" : "Made by Claude, checked with ai-vibes"}</p>
+        <p className="petit">{t.footer}</p>
+      </footer>
+    </main>
+  );
+}

@@ -43,7 +43,7 @@ The [PR template](../../.github/PULL_REQUEST_TEMPLATE.md) lists the ai-vibes box
 
 First bug found thanks to the method: once the screenshots were listed in a card, the validator claimed PNG images "run commands", because it read image bytes as text. Fixed in `scripts/validate_fiches.py`, with its own card: [`2026-12-11-validator-skip-binary.yaml`](../../.aivibes/fiches/2026-12-11-validator-skip-binary.yaml).
 
-![The journey as shown on the page](../images/en-journey.png)
+![The page compares vibe coding with no method and the ai-vibes method](../images/en-compare.png)
 
 ## 8. Human review
 
@@ -53,7 +53,13 @@ A human reads the diff, then fills in the review block honestly (`full`, `skimme
 
 Merge into `main`, delete the branch. Vercel rebuilds: the build runs the validator, then Next.js, and the page shows that build's report.
 
-![The proof section: the full card and the validator report](../images/en-proof.png)
+![The page's checks: what is done, and what is not yet](../images/en-checks.png)
+
+## Connecting CodeRabbit
+
+1. On coderabbit.ai, sign in with GitHub and allow the app on the `ai-vibes` repository.
+2. The configuration is already in [`.coderabbit.yaml`](../../.coderabbit.yaml): reviews in French, with instructions to check that every card tells the truth about the code.
+3. On the next pull request, CodeRabbit comments. Its result goes into the card's `checks` field, never into `review`, which stays reserved for a human.
 
 ## Deploying on Vercel
 
