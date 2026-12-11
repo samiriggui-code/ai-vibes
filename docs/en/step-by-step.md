@@ -37,6 +37,8 @@ The [PR template](../../.github/PULL_REQUEST_TEMPLATE.md) lists the ai-vibes box
 
 [`site.yml`](../../.github/workflows/site.yml) builds the site, runs the Python tests, then validates the cards strictly. CI stays red until a human fills in `review.by` and `review.date`. That is on purpose.
 
+First bug found thanks to the method: once the screenshots were listed in a card, the validator claimed PNG images "run commands", because it read image bytes as text. Fixed in `scripts/validate_fiches.py`, with its own card: [`2026-12-11-validator-skip-binary.yaml`](../../.aivibes/fiches/2026-12-11-validator-skip-binary.yaml).
+
 ![The journey as shown on the page](../images/en-journey.png)
 
 ## 8. Human review

@@ -61,10 +61,13 @@ Le workflow [`site.yml`](../../.github/workflows/site.yml) construit le site, la
 
 ```text
 WARNING  2026-12-11-landing-page.yaml: human review not filled in (review.by / review.date)
-1 card(s) checked, 0 error(s), 1 warning(s).
+...
+3 card(s) checked, 0 error(s), 3 warning(s).
 ```
 
 Si la fiche déclarait `network: false` alors que le code appelle le réseau, le validateur bloquerait aussi la PR.
+
+Premier bug trouvé grâce à la méthode : en ajoutant les captures d'écran à une fiche, le validateur a affirmé que des images PNG « lançaient des commandes ». Il lisait les octets des images comme du texte. Correction dans `scripts/validate_fiches.py`, avec sa propre fiche : [`2026-12-11-validator-skip-binary.yaml`](../../.aivibes/fiches/2026-12-11-validator-skip-binary.yaml).
 
 ![Le parcours affiché sur la page, avec l'étape de relecture en attente](../images/fr-journey.png)
 

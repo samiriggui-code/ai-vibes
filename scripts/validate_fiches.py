@@ -63,7 +63,10 @@ def scan(paths: list[str], patterns: list[str]) -> list[str]:
         p = ROOT / rel
         if not p.is_file():
             continue
-        text = p.read_text(errors="ignore")
+        data = p.read_bytes()
+        if b"\0" in data[:8192]:
+            continue  # binary file (image, font...): patterns would match random bytes
+        text = data.decode(errors="ignore")
         for pat in patterns:
             if re.search(pat, text):
                 hits.append(f"{rel} ({pat})")
