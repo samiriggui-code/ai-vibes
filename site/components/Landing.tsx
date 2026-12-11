@@ -28,6 +28,7 @@ export default function Landing({ lang }: { lang: Lang }) {
   const tableau: [string, Etat, string | undefined][] = [
     ["validator", v.ran ? (ciOk ? "ok" : "warn") : "todo", v.ran ? (ciOk ? t.method.ci.ok(v) : t.method.ci.ko(v)) : t.checks.noReport],
     ["tests", etatCheck(checks.tests), checks.tests],
+    ["ai_review", etatCheck(checks.ai_review), checks.ai_review],
     ["coderabbit", etatCheck(checks.coderabbit), checks.coderabbit],
     ["vercel", b.deployed ? "ok" : etatCheck(checks.vercel), b.deployed ? t.method.deploy.yes : checks.vercel],
     ["review", review.pending ? "todo" : "ok", review.pending ? t.checks.reviewPending : t.method.review.done(review, depth)],

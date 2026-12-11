@@ -67,6 +67,7 @@ export const T = {
       rows: {
         validator: ["Validateur ai-vibes", "La fiche existe, respecte le format, ne ment pas sur le réseau ni les commandes."],
         tests: ["Tests Python (pytest)", "La page affiche sa fiche et sa relecture telles quelles, ne charge rien d'extérieur."],
+        ai_review: ["Revue IA (Claude)", "Une IA relit le diff et cherche des bugs, avant la relecture humaine."],
         coderabbit: ["CodeRabbit", "Revue automatique de chaque pull request par une IA."],
         vercel: ["Vercel", "Aperçu de chaque pull request, puis mise en ligne."],
         review: ["Relecture humaine", "Quelqu'un lit le code et dit honnêtement à quel point."],
@@ -219,6 +220,7 @@ export const T = {
       rows: {
         validator: ["ai-vibes validator", "The card exists, follows the format, and does not lie about network or commands."],
         tests: ["Python tests (pytest)", "The page shows its card and review as they are, and loads nothing from elsewhere."],
+        ai_review: ["AI review (Claude)", "An AI reads the diff and looks for bugs, before the human review."],
         coderabbit: ["CodeRabbit", "AI review of every pull request."],
         vercel: ["Vercel", "A preview of every pull request, then production."],
         review: ["Human review", "Someone reads the code and says honestly how closely."],

@@ -40,6 +40,7 @@ export function build() {
 
 export function reviewState(card) {
   const r = card?.review || {};
-  const pending = [r.by, r.date].some((v) => String(v) === "TODO");
+  // Missing, empty or TODO all mean nobody has reviewed yet.
+  const pending = [r.by, r.date].some((v) => v == null || v === "" || String(v) === "TODO");
   return { pending, by: r.by, date: r.date, depth: r.depth };
 }
