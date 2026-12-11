@@ -55,7 +55,7 @@ risks:
 checks:
   tests: "11 pytest tests pass locally; GitHub CI runs them on every pull request"
   ai_review: "1 bug found by Claude code review (low effort) and fixed: a missing review block was shown as reviewed"
-  coderabbit: "pending: installed, first run skipped because the PR base is not main; config now reviews any base"
+  coderabbit: "pending: installed and configured, but no automatic review while the repo has fewer than 10 stars; a human must ask for it (Trigger review box on the PR)"
   vercel: "not deployed yet (config ready in site/vercel.json)"
 not_checked:
   - The Vercel build itself (python3 and pip availability on Vercel's build image)
