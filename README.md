@@ -2,6 +2,8 @@
 
 **Every line of AI-written code deserves a paper trail.**
 
+**Live page:** [ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) (preview of pull request #2, built by Vercel)
+
 [Lire en français](README.fr.md)
 
 Most new code is now written by AI. It ships because it works, and often nobody can say who wrote a block, why, from which prompt, or what risks it carries. ai-vibes is an open, language-agnostic convention that attaches a short, human-readable **card** (*fiche*) to every change, filled in by the AI and checked against the real code.

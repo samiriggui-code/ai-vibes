@@ -2,6 +2,8 @@
 
 **Chaque ligne de code écrite par IA mérite une trace.**
 
+**La page en ligne :** [ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) (aperçu de la pull request n°2, construit par Vercel)
+
 [Read in English](README.md)
 
 Une grande partie du nouveau code est aujourd'hui écrite par IA. Il est livré parce qu'il fonctionne, et souvent personne ne peut dire qui a écrit un bloc, pourquoi, avec quel prompt, ni quels risques il comporte. ai-vibes est une convention ouverte, indépendante du langage, qui attache à chaque changement une courte **fiche** lisible par un humain, remplie par l'IA et vérifiée contre le code réel.
