@@ -37,9 +37,11 @@ how: >-
   on this branch rather than on init/v0.1, which this session may not push to.
   Rejected: date format checks in the schema (would need a FormatChecker and
   stricter dates than v0.1 asks for).
+  network and filesystem write are declared because the two workflows in scope
+  download packages and write files on the CI runner (CodeRabbit, PR 2).
 capabilities:
-  network: false
-  filesystem: read
+  network: true
+  filesystem: write
   shell: true
 risks:
   - Rejecting unknown keys can make existing cards with extra fields fail; ai-vibes v0.1 has no users yet besides this repository

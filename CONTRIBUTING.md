@@ -24,7 +24,7 @@ python scripts/validate_fiches.py --allow-pending-review   # this repository's o
 1. Work on a branch and keep the pull request small: one purpose, reviewable in fifteen minutes.
 2. If you change code, add or update its card in `.aivibes/fiches/`. This repository applies its own rule. AI-assisted contributions are welcome; the card says so.
 3. If you change the validator, add a test in `tests/test_validator.py` that builds a small project where your rule fires, and one where it must not.
-4. Leave the `review` block of your card as `TODO`: a maintainer fills it after reading your change.
+4. Leave the review of your card pending, exactly as `by: TODO`, `date: TODO`, `depth: none` (other values fail the schema): a maintainer fills it after reading your change.
 
 ## Rules
 
@@ -36,4 +36,4 @@ python scripts/validate_fiches.py --allow-pending-review   # this repository's o
 
 ## Contribuer
 
-Les contributions sont bienvenues, de développeurs comme de non-développeurs : retours sur le format (issue `spec:`), fiches de vrais projets anonymisées, contrôles pour ton langage avec un test, traductions. Travaille sur une branche, garde la pull request petite, ajoute la fiche de ton changement dans `.aivibes/fiches/` en laissant le bloc `review` à `TODO`, et lance les tests avec les commandes ci-dessus. Les contributions écrites avec une IA sont bienvenues : la fiche le dit.
+Les contributions sont bienvenues, de développeurs comme de non-développeurs : retours sur le format (issue `spec:`), fiches de vrais projets anonymisées, contrôles pour ton langage avec un test, traductions. Travaille sur une branche, garde la pull request petite, ajoute la fiche de ton changement dans `.aivibes/fiches/` en laissant la relecture en attente (`by: TODO`, `date: TODO`, `depth: none`), et lance les tests avec les commandes ci-dessus. Les contributions écrites avec une IA sont bienvenues : la fiche le dit.

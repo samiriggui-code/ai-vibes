@@ -8,17 +8,21 @@ type Lang = "fr" | "en";
 type Etat = "ok" | "warn" | "todo";
 
 // État d'un contrôle noté à la main dans le champ `checks` de la fiche.
-const etatCheck = (v?: string): Etat => (!v ? "todo" : /^(not|pending|todo)/i.test(v) ? "todo" : "ok");
+// Only an explicit success counts as done: "failed", "error"... are shown as problems.
+const etatCheck = (v?: string): Etat =>
+  !v || /^(not|pending|todo|en attente)/i.test(v) ? "todo"
+  : /^(fail|error|ko|broken|échec|échoué|refus)/i.test(v) ? "warn"
+  : "ok";
 
 type Ext = { file: string; start: number; end: number; lines: string[] };
 
 // A real excerpt of a repository file, with its line numbers and a link to it.
-function Extrait({ x, t }: { x: Ext; t: any }) {
+function Extrait({ x, t, gitRef }: { x: Ext; t: any; gitRef: string }) {
   return (
     <figure className="extrait">
       <figcaption>
         <code>{x.file}</code>
-        <a href={`${GITHUB}/blob/main/${x.file}#L${x.start}-L${x.end}`}>{t.validator.lines} {x.start}–{x.end} →</a>
+        <a href={`${GITHUB}/blob/${gitRef}/${x.file}#L${x.start}-L${x.end}`}>{t.validator.lines} {x.start}–{x.end} →</a>
       </figcaption>
       <pre><code>{x.lines.map((l, i) => <span key={i} className="ligne"><i>{x.start + i}</i>{l + "\n"}</span>)}</code></pre>
     </figure>
@@ -34,14 +38,17 @@ export default function Landing({ lang }: { lang: Lang }) {
   const v = validation();
   const b = build();
   const depth = (t.hero.depth as Record<string, string>)[review.depth] || review.depth;
-  const ciOk = v.ran && v.errors === 0;
+  // The page's report runs with --allow-pending-review: pending reviews are warnings
+  // here but errors in the strict CI check, so only a report with no warning is "done".
+  const ciOk = v.ran && v.errors === 0 && v.warnings === 0;
+  const ciTexte = !v.ran ? t.checks.noReport : v.errors ? t.method.ci.ko(v) : t.method.ci.ok(v) + (v.warnings ? " " + t.method.ci.permissive : "");
   const checks: Record<string, string> = card?.checks || {};
   const origine = card ? `${card.origin.type} · ${card.origin.model} · ${card.origin.tool}` : "";
   const reponses: Record<string, string> = card ? { origin: origine, why: card.why, how: card.how, purpose: card.purpose } : {};
   const niveau = review.pending ? "none" : review.depth;
 
   const tableau: [string, Etat, string | undefined][] = [
-    ["validator", v.ran ? (ciOk ? "ok" : "warn") : "todo", v.ran ? (ciOk ? t.method.ci.ok(v) : t.method.ci.ko(v)) : t.checks.noReport],
+    ["validator", v.ran ? (ciOk ? "ok" : "warn") : "todo", ciTexte],
     ["tests", etatCheck(checks.tests), checks.tests],
     ["ai_review", etatCheck(checks.ai_review), checks.ai_review],
     ["coderabbit", etatCheck(checks.coderabbit), checks.coderabbit],
@@ -57,22 +64,24 @@ export default function Landing({ lang }: { lang: Lang }) {
   ] as ("done" | "now" | "todo")[];
   const reel = [
     ...t.method.steps.slice(0, 6).map((s: string[]) => s[2]),
-    !v.ran ? t.method.ci.none : ciOk ? t.method.ci.ok(v) : t.method.ci.ko(v),
+    !v.ran ? t.method.ci.none : ciTexte,
     review.pending ? t.method.review.pending : t.method.review.done(review, depth),
     b.deployed ? t.method.deploy.yes : t.method.deploy.no,
   ];
   const rows = t.checks.rows as Record<string, string[]>;
   const [titre, accent] = t.hero.title.split(/(?<=\.) /);
   const cardPath = `.aivibes/fiches/${main?.file}`;
+  // The card excerpts only exist when a card covers the site; the others must always resolve.
   const extraits = [
     [extrait("AGENTS.md", "## Every change gets a card", "never fill them yourself")],
-    [extrait(cardPath, "^origin:", "^purpose:"), extrait(cardPath, "^capabilities:", "shell:")],
+    main ? [extrait(cardPath, "^origin:", "^purpose:"), extrait(cardPath, "^capabilities:", "shell:")] : [],
     [extrait(".github/workflows/site.yml", "# Strict", "validate_fiches.py")],
     [extrait("scripts/validate_fiches.py", "NETWORK_PATTERNS = [", "]"), extrait("scripts/validate_fiches.py", 'caps = card["capabilities"]', "code runs commands")],
     [extrait("scripts/validate_fiches.py", "if args.base:", "not covered by any card"), extrait("scripts/validate_fiches.py", "def changed_files", "return [f")],
     [extrait("scripts/validate_fiches.py", 'if "TODO" in', "validated without reading")],
   ];
-  const signature = extrait(cardPath, "^review:", "depth:");
+  const signature = main ? extrait(cardPath, "^review:", "depth:") : null;
+  const ref = b.ref;
   const lesCas = cas() as { key: string; code: string; card: string | null; command: string; output: string; exit: number }[];
 
   return (
@@ -199,7 +208,7 @@ export default function Landing({ lang }: { lang: Lang }) {
             const n = taille(f);
             return (
               <li key={f}>
-                <a href={`${GITHUB}/${n?.dir ? "tree" : "blob"}/main/${f.replace(/\/$/, "")}`}><code>{f}</code></a>
+                <a href={`${GITHUB}/${n?.dir ? "tree" : "blob"}/${ref}/${f.replace(/\/$/, "")}`}><code>{f}</code></a>
                 {n && <span className="compte">{n.n} {n.dir ? t.repo.entries : t.repo.lines}</span>}
                 <p>{d}</p>
               </li>
@@ -220,13 +229,15 @@ export default function Landing({ lang }: { lang: Lang }) {
                 <p>{p}</p>
               </div>
               <div className="extraits">
-                {extraits[i].map((x) => <Extrait key={x.file + x.start} x={x} t={t} />)}
+                {extraits[i].map((x) => <Extrait key={x.file + x.start} x={x} t={t} gitRef={ref} />)}
               </div>
             </li>
           ))}
         </ol>
-        <p className="intro">{t.validator.cardLead}</p>
-        <Extrait x={signature} t={t} />
+        {signature && <>
+          <p className="intro">{t.validator.cardLead}</p>
+          <Extrait x={signature} t={t} gitRef={ref} />
+        </>}
 
         <h3 className="sous-titre-section" id="cas">{t.validator.cases.title}</h3>
         <p className="intro">{t.validator.cases.lead}</p>
@@ -294,7 +305,7 @@ export default function Landing({ lang }: { lang: Lang }) {
             {cards.length ? cards.map((c) => (
               <div key={c.file}>
                 <pre data-testid="card"><code>{c.raw}</code></pre>
-                <a className="lien-or" href={`${GITHUB}/blob/main/.aivibes/fiches/${c.file}`}>{t.proof.source} →</a>
+                <a className="lien-or" href={`${GITHUB}/blob/${ref}/.aivibes/fiches/${c.file}`}>{t.proof.source} →</a>
               </div>
             )) : <p>{t.proof.noCard}</p>}
           </div>

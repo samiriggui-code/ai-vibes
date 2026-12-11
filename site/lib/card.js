@@ -34,6 +34,9 @@ export function build() {
   const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "";
   return {
     sha: sha.slice(0, 7),
+    // Links to repository files point at the commit this page was built from,
+    // so quoted line numbers always match; local builds without a SHA use main.
+    ref: sha || "main",
     deployed: process.env.VERCEL_ENV === "production",
   };
 }

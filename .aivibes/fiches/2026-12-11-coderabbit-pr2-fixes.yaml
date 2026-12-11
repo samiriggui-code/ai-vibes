@@ -1,0 +1,77 @@
+spec: "0.1"
+id: 2026-12-11-coderabbit-pr2-fixes
+scope:
+  files:
+    - scripts/validate_fiches.py
+    - scripts/install.py
+    - schema/fiche.schema.json
+    - tests/test_validator.py
+    - site/components/Landing.tsx
+    - site/lib/card.js
+    - site/lib/content.js
+    - site/tools/cas_validateur.py
+    - site/tools/vercel_build.sh
+    - site/vercel.json
+    - site/tests/test_site.py
+    - README.md
+    - README.fr.md
+    - docs/en/getting-started.md
+    - docs/en/validator.md
+    - docs/en/faq.md
+    - docs/en/step-by-step.md
+    - docs/fr/demarrer.md
+    - docs/fr/validateur.md
+    - docs/fr/faq.md
+    - docs/fr/parcours-pas-a-pas.md
+    - guide/en/practical-guide.md
+    - guide/fr/guide-pratique.md
+    - CONTRIBUTING.md
+    - SECURITY.md
+    - CHANGELOG.md
+    - .github/ISSUE_TEMPLATE/config.yml
+origin:
+  type: mixed
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-11T21:15:00+01:00"
+purpose: Fix the 32 findings of CodeRabbit's review of pull request 2
+why: >-
+  The review is part of the ai-vibes method on this repository. Each finding
+  was checked against the code before fixing; all 32 were real.
+how: >-
+  Validator: date conversion memoised by object so YAML alias bombs and cycles
+  stay cheap; code files with a NUL byte are scanned; capability scans skip
+  only prose (.md, .rst, .txt...), so HTML is scanned; suffixes compared in
+  lower case, .mts and .cts added; git diff read as bytes so a CR in a name
+  survives. Schema: empty review.by or review.date refused. Installer: writes a
+  card for the copied validator so the first pull request is covered, skips
+  symbolic links even with --force, prints cd and virtual environment steps.
+  Page: repository links pinned to the build commit, a permissive validator
+  report is labelled as such, failed checks are not shown as done, depth full
+  no longer implies passing tests, the simulated signature of the demo case is
+  said to be simulated, no crash when no card covers the site, the Vercel build
+  stops if the four cases do not give their expected answers (new
+  tools/vercel_build.sh). Docs: virtual environment, exact limits (extensions,
+  scope.hash optional, prose not scanned), coverage check after the commit,
+  strict CI output in the journey, build steps for the site tests. Cards: the
+  two workflow-bearing cards now declare network and filesystem write. Labels
+  spec and validator created on GitHub. Each validator and installer fix has a
+  test (7 new). Rejected: exempting the copied validator from coverage
+  (CodeRabbit advised against it, and it would contradict the method).
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - Scanning HTML and config files may raise new false positives in projects that adopt this version
+  - The install card makes the first pull request red until someone signs it, which may surprise a newcomer (the docs and the installer say so)
+  - Pinning links to the build commit gives 404s if that commit is later removed by a force push
+not_checked:
+  - Private vulnerability reporting is still disabled; SECURITY.md gives a fallback, enabling it needs samir in the repository settings
+  - The page's links pinned to the commit, on the deployed Vercel build (checked on a local build only)
+  - The GitLab CI snippet and the pre-push hook in the docs (written, not run)
+review:
+  by: TODO
+  date: TODO
+  depth: none

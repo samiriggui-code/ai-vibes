@@ -16,7 +16,7 @@ Une fiche fait une vingtaine de lignes et c'est l'IA qui l'écrit. Le validateur
 
 ### Quelqu'un peut-il simplement mentir dans la fiche ?
 
-On peut y écrire n'importe quoi, mais certains mensonges sont attrapés : une fiche qui dit `network: false` sur du code qui appelle `fetch(` est refusée, comme du code sans fiche. Le reste repose sur l'humain qui signe, et sur le fait que sa signature reste dans l'historique Git, avec son nom.
+On peut y écrire n'importe quoi, mais certains mensonges sont attrapés : une fiche qui dit `network: false` sur un fichier couvert qui appelle `fetch(` est refusée, comme un fichier de code modifié sans fiche quand la CI tourne avec `--base`. Les appels que les motifs ne connaissent pas, ou construits en morceaux, ne sont pas vus : voir [ce que le validateur ne fait pas](validateur.md#ce-quil-ne-fait-pas). Le reste repose sur l'humain qui signe, et sur le fait que sa signature reste dans l'historique Git, avec son nom.
 
 ### Détecte-t-il le code écrit par une IA ?
 

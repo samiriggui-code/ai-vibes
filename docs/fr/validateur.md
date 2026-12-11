@@ -25,13 +25,13 @@ Pour chaque fiche :
 1. **Aucun secret dans la fiche.** Motifs pour les clés de type OpenAI (`sk-…`), les jetons GitHub (`ghp_…`), les clés AWS (`AKIA…`), les blocs de clé privée et les jetons Slack. → erreur.
 2. **YAML valide** et **conforme au [schéma](../../schema/fiche.schema.json)** : champs obligatoires, valeurs permises, aucune clé inconnue (une faute comme `capabilites` est attrapée), `origin.model` obligatoire pour `ai` et `mixed`, au moins un risque pour `ai` et `mixed`. Une date sans guillemets (`date: 2026-12-11`) est acceptée. → erreur.
 3. **Chaque fichier de `scope.files` existe.** → erreur.
-4. **Aucun secret dans les fichiers couverts**, mêmes motifs qu'à l'étape 1. Les fichiers binaires sont ignorés. → erreur.
-5. **Relecture humaine.** `review.by` ou `review.date` encore à `TODO` → erreur (avertissement avec `--allow-pending-review`). `review.depth: none` → avertissement : permis, mais affiché.
+4. **Aucun secret dans les fichiers couverts**, mêmes motifs qu'à l'étape 1. Les fichiers binaires (images, polices) sont ignorés, sauf les fichiers de code, toujours lus. → erreur.
+5. **Relecture humaine.** `review.by` ou `review.date` encore à `TODO` (une valeur vide échoue déjà au schéma, étape 2) → erreur (avertissement avec `--allow-pending-review`). `review.depth: none` → avertissement : permis, mais affiché.
 6. **Pas périmée.** Si la fiche a un `scope.hash`, il est recalculé ; s'il ne correspond plus, le code a changé après la relecture. → erreur.
-7. **Réseau.** Si `capabilities.network` vaut `false`, les fichiers de code couverts (selon leur extension, voir plus bas) sont fouillés à la recherche d'appels réseau courants : `fetch(`, `axios`, `requests.get/post/…`, `urllib`, `httpx`, `http.Get/Post/NewRequest` en Go, `curl_exec` en PHP, `Net::HTTP` en Ruby, `WebSocket(`. → erreur.
+7. **Réseau.** Si `capabilities.network` vaut `false`, tous les fichiers couverts sauf le texte (`.md`, `.markdown`, `.rst`, `.txt`, `.adoc`) sont fouillés, HTML et fichiers de configuration compris, à la recherche d'appels réseau courants : `fetch(`, `axios`, `requests.get/post/…`, `urllib`, `httpx`, `http.Get/Post/NewRequest` en Go, `curl_exec` en PHP, `Net::HTTP` en Ruby, `WebSocket(`. → erreur.
 8. **Commandes.** Si `capabilities.shell` vaut `false`, même chose pour les commandes : `child_process`, `execSync`, `subprocess`, `os.system`, `exec.Command` en Go, `shell_exec` et `proc_open` en PHP, substitutions shell entre accents graves. → erreur.
 
-Ensuite, avec `--base` : chaque fichier modifié entre la base et `HEAD` (ajouté, copié, modifié ou renommé) dont l'extension est une extension de code (`.js .jsx .ts .tsx .mjs .cjs .vue .svelte .py .go .php .rb .rs .java .kt .cs .swift .sh .sql`) doit apparaître dans le `scope.files` d'une fiche. → erreur. Les noms de fichiers avec accents ou espaces sont gérés.
+Ensuite, avec `--base` : chaque fichier modifié entre la base et `HEAD` (ajouté, copié, modifié ou renommé) dont l'extension est une extension de code (`.js .jsx .ts .tsx .mjs .cjs .mts .cts .vue .svelte .py .go .php .rb .rs .java .kt .cs .swift .sh .sql`, en majuscules ou minuscules) doit apparaître dans le `scope.files` d'une fiche. → erreur. Les noms de fichiers avec accents, espaces ou autres caractères inhabituels sont comparés exactement. Un fichier d'une autre extension (HTML, YAML…) n'est pas obligé d'avoir une fiche, même si une fiche peut le couvrir.
 
 ## Lire la sortie
 
@@ -62,6 +62,7 @@ Le dire clairement fait partie de la méthode.
 - **Une recherche de motifs n'est pas une preuve.** Elle attrape un oubli, pas quelqu'un qui veut tricher : un appel réseau construit en morceaux, ou caché dans une dépendance, n'est pas vu. Lis un passage au vert comme « la fiche est cohérente avec le code », pas comme « le code est sûr ».
 - **Il ne sait pas si le code a été écrit par une IA.** `origin` est déclaré. Personne ne sait détecter de façon fiable du code écrit par IA, et ai-vibes n'essaie pas.
 - **Il ne juge pas la qualité du code.** C'est le rôle des tests, des linters, de la relecture et d'outils comme CodeRabbit.
+- **Sans `scope.hash`, pas de contrôle de péremption.** Ajoute-le en signant une fiche si tu veux que la CI repère les modifications ultérieures.
 - **Il n'applique pas les niveaux de criticité** (Light, Standard, Critical dans [SPEC.md](../../SPEC.md)). Ce sont les relecteurs qui le font.
 
 ## L'adapter

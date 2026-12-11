@@ -16,7 +16,7 @@ A card is about twenty lines and the AI writes it. The validator runs in a secon
 
 ### Can someone just lie in the card?
 
-They can write anything, but some lies are caught: a card that says `network: false` on code that calls `fetch(` is refused, and so is code with no card. The rest relies on the human who signs, and on the fact that the signature stays in Git history with their name.
+They can write anything, but some lies are caught: a card that says `network: false` on a covered file that calls `fetch(` is refused, and so is a changed code file with no card when CI runs with `--base`. Calls the patterns do not know, or that are built in pieces, are not caught: see [what the validator does not do](validator.md#what-it-does-not-do). The rest relies on the human who signs, and on the fact that the signature stays in Git history with their name.
 
 ### Does it detect AI-written code?
 

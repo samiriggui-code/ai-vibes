@@ -25,13 +25,13 @@ For each card:
 1. **No secret in the card.** Patterns for OpenAI-style keys (`sk-…`), GitHub tokens (`ghp_…`), AWS keys (`AKIA…`), private key blocks and Slack tokens. → error.
 2. **Valid YAML** and **valid against [the schema](../../schema/fiche.schema.json)**: required fields, allowed values, no unknown key (a typo such as `capabilites` is caught), `origin.model` required for `ai` and `mixed`, at least one risk for `ai` and `mixed`. An unquoted date (`date: 2026-12-11`) is accepted. → error.
 3. **Every file in `scope.files` exists.** → error.
-4. **No secret in the covered files**, same patterns as step 1. Binary files are skipped. → error.
-5. **Human review.** `review.by` or `review.date` still `TODO` → error (warning with `--allow-pending-review`). `review.depth: none` → warning: allowed, but shown.
+4. **No secret in the covered files**, same patterns as step 1. Binary files (images, fonts) are skipped, except code files, which are always read. → error.
+5. **Human review.** `review.by` or `review.date` still `TODO` (an empty value fails the schema at step 2) → error (warning with `--allow-pending-review`). `review.depth: none` → warning: allowed, but shown.
 6. **Not stale.** If the card has a `scope.hash`, it is recomputed; a mismatch means the code changed after the review. → error.
-7. **Network.** If `capabilities.network` is `false`, the covered code files (by extension, see below) are searched for common network calls: `fetch(`, `axios`, `requests.get/post/…`, `urllib`, `httpx`, Go `http.Get/Post/NewRequest`, PHP `curl_exec`, Ruby `Net::HTTP`, `WebSocket(`. → error.
+7. **Network.** If `capabilities.network` is `false`, every covered file except prose (`.md`, `.markdown`, `.rst`, `.txt`, `.adoc`) is searched for common network calls, HTML and config files included: `fetch(`, `axios`, `requests.get/post/…`, `urllib`, `httpx`, Go `http.Get/Post/NewRequest`, PHP `curl_exec`, Ruby `Net::HTTP`, `WebSocket(`. → error.
 8. **Shell.** If `capabilities.shell` is `false`, same for commands: `child_process`, `execSync`, `subprocess`, `os.system`, Go `exec.Command`, PHP `shell_exec` and `proc_open`, shell substitutions in backticks. → error.
 
-Then, with `--base`: every file changed between the base and `HEAD` (added, copied, modified or renamed) whose extension is a code extension (`.js .jsx .ts .tsx .mjs .cjs .vue .svelte .py .go .php .rb .rs .java .kt .cs .swift .sh .sql`) must appear in some card's `scope.files`. → error. File names with accents or spaces are handled.
+Then, with `--base`: every file changed between the base and `HEAD` (added, copied, modified or renamed) whose extension is a code extension (`.js .jsx .ts .tsx .mjs .cjs .mts .cts .vue .svelte .py .go .php .rb .rs .java .kt .cs .swift .sh .sql`, upper or lower case) must appear in some card's `scope.files`. → error. File names with accents, spaces or other unusual characters are matched exactly. A file with another extension (HTML, YAML…) is not required to have a card, though cards may cover it.
 
 ## Reading the output
 
@@ -62,6 +62,7 @@ Being clear about this is part of the method.
 - **Pattern searches are not proofs.** They catch an oversight, not someone who wants to cheat: a network call built from pieces, or hidden in a dependency, is not seen. Treat a green run as "the card is consistent with the code", not as "the code is safe".
 - **It does not know if code was written by AI.** `origin` is declared. Nobody can reliably detect AI-written code, and ai-vibes does not try.
 - **It does not check the quality of the code.** That is the job of tests, linters, code review and tools like CodeRabbit.
+- **A missing `scope.hash` means no staleness check.** Add one when you sign a card if you want CI to catch later edits.
 - **It does not enforce criticality levels** (Light, Standard, Critical in [SPEC.md](../../SPEC.md)). Reviewers do.
 
 ## Adapting it

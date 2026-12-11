@@ -25,13 +25,14 @@ Clear names, no secrets in code, no dependency without a reason (stated in the c
 Written with the code, in any language: AIs like writing tests in Python, and that is fine. [`site/tests/test_site.py`](../../site/tests/test_site.py) reads the built HTML and checks that the card, its purpose and its `not_checked` list are shown, that a pending review is shown as is, that nothing loads from another site, and that every file in `site/` is covered by a card.
 
 ```bash
-cd site && npm ci && npm run build && cd ..
+pip install -r scripts/requirements.txt pytest
+cd site && npm ci && python tools/cas_validateur.py && npm run build && cd ..
 python -m pytest -q site/tests
 ```
 
 ## 5. The card
 
-The AI fills in [`.aivibes/fiches/2026-12-11-landing-page.yaml`](../../.aivibes/fiches/2026-12-11-landing-page.yaml) and leaves the review empty. It declares `shell: true` because the Vercel config and CI run build commands, and lists in `not_checked` what it did not verify.
+The AI fills in [`.aivibes/fiches/2026-12-11-landing-page.yaml`](../../.aivibes/fiches/2026-12-11-landing-page.yaml) and leaves the review empty. It declares `shell: true`, `network: true` and `filesystem: write` because the build (Vercel script and CI) runs commands, downloads packages and writes files, even though the page itself does none of that in the browser. It lists in `not_checked` what it did not verify: rendering on real phones, screen readers, English wording by a native speaker.
 
 ## 6. The pull request
 

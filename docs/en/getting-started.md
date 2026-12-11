@@ -18,7 +18,7 @@ python ai-vibes/scripts/install.py path/to/your-project --dry-run   # see what w
 python ai-vibes/scripts/install.py path/to/your-project             # copy
 ```
 
-The installer only copies text files and creates `.aivibes/fiches/`. It does not run any command, does not use the network, and skips any file that already exists (use `--force` to overwrite). If your project already has an `AGENTS.md`, it is kept: copy the "Every change gets a card" section from [ai-vibes' AGENTS.md](../../AGENTS.md) into yours by hand.
+The installer only copies text files, creates `.aivibes/fiches/` and writes a first card, `<date>-install-ai-vibes.yaml`, for the copied validator: code copied from elsewhere gets a card too, and you sign it once you have read the script. It does not run any command, does not use the network, and skips any file that already exists (use `--force` to overwrite). If your project already has an `AGENTS.md`, it is kept: copy the "Every change gets a card" section from [ai-vibes' AGENTS.md](../../AGENTS.md) into yours by hand.
 
 Prefer to copy by hand? These are the files:
 
@@ -37,15 +37,23 @@ The validator looks for the schema in `../schema/` next to its own folder, so ke
 
 ```bash
 cd path/to/your-project
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r scripts/requirements-ai-vibes.txt
 python scripts/validate_fiches.py --allow-pending-review
 ```
 
-Expected output on a project with no card yet:
+A virtual environment keeps the two dependencies away from your system Python (some systems refuse `pip install` outside one). Add `.venv/` to your `.gitignore`.
+
+Expected output right after the installation:
 
 ```text
-0 card(s) checked, 0 error(s), 0 warning(s).
+WARNING  2026-12-11-install-ai-vibes.yaml: human review not filled in (review.by / review.date)
+
+1 card(s) checked, 0 error(s), 1 warning(s).
 ```
+
+Read `scripts/validate_fiches.py`, then sign that card (step 3 shows how). Commit the installation on a branch and open a first pull request: it is the first change checked by ai-vibes.
 
 ## 3. Your first card
 
@@ -59,9 +67,11 @@ git switch -c feat/cart-total
 
 The assistant reads `AGENTS.md`, writes the code, and adds a card such as `.aivibes/fiches/2026-12-11-cart-total.yaml`. It leaves the `review` block as `TODO`: that block is yours. No assistant? Copy [examples/fiche-example.yaml](../../examples/fiche-example.yaml) and fill it in yourself.
 
-Run the validator against your main branch, exactly as CI will:
+Commit on your branch, then run the validator against your main branch, exactly as CI will. The coverage check compares commits (`main...HEAD`), so a file that is not committed yet is not seen:
 
 ```bash
+git add src/ .aivibes/fiches/
+git commit -m "feat: cart total"
 python scripts/validate_fiches.py --base main
 ```
 
@@ -85,8 +95,9 @@ review:
 ## 4. The pull request
 
 ```bash
-git add src/ .aivibes/fiches/
-git commit -m "feat: cart total"
+git add .aivibes/fiches/
+git commit -m "review: cart total card signed"
+python scripts/validate_fiches.py --base main     # 0 error(s): ready
 git push -u origin feat/cart-total
 ```
 

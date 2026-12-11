@@ -47,7 +47,7 @@ how: >-
   reported as networked code; secrets are still searched in every covered
   file; a test covers it. The agent skill is not installed by default, to stay neutral
   between tools. tests/test_validator.py builds throwaway git repositories and
-  runs the real validator for 16 behaviours (coverage, non-ASCII names, network
+  runs the real validator for 16 behaviours (22 after the CodeRabbit fixes) (coverage, non-ASCII names, network
   and shell under-declaration, secrets in card and code, pending and none
   reviews, schema strictness, unquoted dates, missing scope file, stale hash)
   plus 2 installer tests; a new tests workflow runs them on Linux, macOS and
@@ -59,7 +59,7 @@ how: >-
   pip package or a curl-to-shell installer (more moving parts, network at
   install time), a docs website (Markdown on GitHub is enough for v0.1).
 capabilities:
-  network: false
+  network: true
   filesystem: write
   shell: true
 risks:

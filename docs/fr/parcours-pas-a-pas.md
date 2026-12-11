@@ -42,7 +42,8 @@ Pour la page : [`site/tests/test_site.py`](../../site/tests/test_site.py) relit 
 - chaque fichier de `site/` est couvert par une fiche.
 
 ```bash
-cd site && npm ci && npm run build && cd ..
+pip install -r scripts/requirements.txt pytest
+cd site && npm ci && python tools/cas_validateur.py && npm run build && cd ..
 python -m pytest -q site/tests
 ```
 
@@ -52,8 +53,8 @@ L'IA remplit la fiche dans `.aivibes/fiches/` : origine, pourquoi, comment, capa
 
 Pour la page : [`.aivibes/fiches/2026-12-11-landing-page.yaml`](../../.aivibes/fiches/2026-12-11-landing-page.yaml). Deux détails honnêtes :
 
-- `shell: true`, parce que la config Vercel et la CI lancent des commandes de build, même si la page elle-même n'en lance aucune ;
-- `not_checked` dit que le build Vercel, le rendu sur vrais téléphones et l'accessibilité n'ont pas été vérifiés.
+- `shell: true`, `network: true` et `filesystem: write`, parce que le build (script Vercel et CI) lance des commandes, télécharge des paquets et écrit des fichiers, même si la page elle-même ne fait rien de tout ça dans le navigateur ;
+- `checks` note ce qui a été vérifié (tests, revue IA, CodeRabbit, déploiement Vercel), et `not_checked` ce qui ne l'a pas été : le rendu sur vrais téléphones, les lecteurs d'écran, la formulation anglaise par un anglophone.
 
 ## 6. La pull request
 
@@ -64,10 +65,12 @@ Le [modèle de PR](../../.github/PULL_REQUEST_TEMPLATE.md) rappelle les cases ai
 Le workflow [`site.yml`](../../.github/workflows/site.yml) construit le site, lance les tests Python, puis valide les fiches en mode strict. Tant qu'aucun humain n'a rempli `review.by` et `review.date`, la CI reste rouge. C'est voulu.
 
 ```text
-WARNING  2026-12-11-landing-page.yaml: human review not filled in (review.by / review.date)
+ERROR    2026-12-11-landing-page.yaml: human review not filled in (review.by / review.date)
 ...
-3 card(s) checked, 0 error(s), 3 warning(s).
+5 card(s) checked, 5 error(s), 0 warning(s).
 ```
+
+En local, avec `--allow-pending-review`, ces mêmes lignes deviennent des avertissements (`WARNING`) et le code de sortie est 0 : pratique pour travailler, jamais pour fusionner.
 
 Si la fiche déclarait `network: false` alors que le code appelle le réseau, le validateur bloquerait aussi la PR.
 

@@ -18,7 +18,7 @@ python ai-vibes/scripts/install.py chemin/vers/ton-projet --dry-run   # voir ce 
 python ai-vibes/scripts/install.py chemin/vers/ton-projet             # copier
 ```
 
-L'installeur copie seulement des fichiers texte et crée `.aivibes/fiches/`. Il ne lance aucune commande, n'utilise pas le réseau, et saute tout fichier qui existe déjà (`--force` pour écraser). Si ton projet a déjà un `AGENTS.md`, il est gardé : recopie à la main la section « Every change gets a card » de l'[AGENTS.md d'ai-vibes](../../AGENTS.md) dans le tien.
+L'installeur copie seulement des fichiers texte, crée `.aivibes/fiches/` et écrit une première fiche, `<date>-install-ai-vibes.yaml`, pour le validateur copié : du code copié d'ailleurs a lui aussi sa fiche, et tu la signes une fois le script lu. Il ne lance aucune commande, n'utilise pas le réseau, et saute tout fichier qui existe déjà (`--force` pour écraser). Si ton projet a déjà un `AGENTS.md`, il est gardé : recopie à la main la section « Every change gets a card » de l'[AGENTS.md d'ai-vibes](../../AGENTS.md) dans le tien.
 
 Tu préfères copier à la main ? Voici les fichiers :
 
@@ -37,15 +37,23 @@ Le validateur cherche le schéma dans `../schema/` à côté de son propre dossi
 
 ```bash
 cd chemin/vers/ton-projet
+python -m venv .venv
+source .venv/bin/activate            # Windows : .venv\Scripts\activate
 pip install -r scripts/requirements-ai-vibes.txt
 python scripts/validate_fiches.py --allow-pending-review
 ```
 
-Sortie attendue sur un projet qui n'a encore aucune fiche :
+Un environnement virtuel garde les deux dépendances à l'écart du Python du système (certains systèmes refusent `pip install` en dehors). Ajoute `.venv/` à ton `.gitignore`.
+
+Sortie attendue juste après l'installation :
 
 ```text
-0 card(s) checked, 0 error(s), 0 warning(s).
+WARNING  2026-12-11-install-ai-vibes.yaml: human review not filled in (review.by / review.date)
+
+1 card(s) checked, 0 error(s), 1 warning(s).
 ```
+
+Lis `scripts/validate_fiches.py`, puis signe cette fiche (l'étape 3 montre comment). Commite l'installation sur une branche et ouvre une première pull request : c'est le premier changement vérifié par ai-vibes.
 
 ## 3. Ta première fiche
 
@@ -59,9 +67,11 @@ git switch -c feat/total-panier
 
 L'assistant lit `AGENTS.md`, écrit le code, et ajoute une fiche comme `.aivibes/fiches/2026-12-11-cart-total.yaml`. Il laisse le bloc `review` à `TODO` : ce bloc est à toi. Pas d'assistant ? Copie [examples/fiche-example.yaml](../../examples/fiche-example.yaml) et remplis-la toi-même.
 
-Lance le validateur contre ta branche principale, exactement comme la CI le fera :
+Commite sur ta branche, puis lance le validateur contre ta branche principale, exactement comme la CI le fera. Le contrôle de couverture compare des commits (`main...HEAD`) : un fichier pas encore commité n'est pas vu.
 
 ```bash
+git add src/ .aivibes/fiches/
+git commit -m "feat: total du panier"
 python scripts/validate_fiches.py --base main
 ```
 
@@ -85,8 +95,9 @@ review:
 ## 4. La pull request
 
 ```bash
-git add src/ .aivibes/fiches/
-git commit -m "feat: total du panier"
+git add .aivibes/fiches/
+git commit -m "review: fiche du total du panier signée"
+python scripts/validate_fiches.py --base main     # 0 error(s) : prêt
 git push -u origin feat/total-panier
 ```
 

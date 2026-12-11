@@ -130,6 +130,56 @@ def test_documentation_mentioning_network_calls_is_not_networked(project):
     assert code == 0, out
 
 
+def test_html_with_a_network_call_is_networked(project):
+    (project / "src").mkdir(exist_ok=True)
+    (project / "src" / "widget.html").write_text(f"<script>{NETWORK_CALL}'/api')</script>\n")
+    change(project, card_text=card(files="[src/cart.js, src/widget.html]"))
+    code, out = run(project)
+    assert code == 1
+    assert "src/widget.html" in out
+
+
+def test_code_file_with_a_nul_byte_is_still_scanned(project):
+    change(project, code=f"// \0 hidden\nawait {NETWORK_CALL}'/api');\n", card_text=card())
+    code, out = run(project)
+    assert code == 1
+    assert "looks networked" in out
+
+
+def test_upper_case_and_mts_extensions_are_covered(project):
+    change(project, name="src/Client.MTS")
+    code, out = run(project, "--base", "main")
+    assert code == 1
+    assert "src/Client.MTS: changed but not covered" in out
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows forbids CR in file names")
+def test_file_name_with_carriage_return_is_matched_exactly(project):
+    name = "src/line\rbreak.js"
+    change(project, name=name, card_text=card(files='["src/line\\rbreak.js"]'))
+    code, out = run(project, "--base", "main")
+    assert code == 0, out
+
+
+def test_empty_review_is_refused(project):
+    change(project, card_text=card(by='""', date='" "'))
+    code, out = run(project)
+    assert code == 1
+    assert "review" in out
+
+
+def test_yaml_alias_bomb_and_cycle_do_not_hang(project):
+    bomb = "checks:\n  a0: &a0 [x, x]\n" + "".join(
+        f"  a{i}: &a{i} [*a{i-1}, *a{i-1}]\n" for i in range(1, 30))
+    change(project, card_text=card(extra=bomb))
+    code, out = run(project)
+    assert code == 0, out
+    cards = project / ".aivibes" / "fiches" / "2026-12-11-cart-total.yaml"
+    cards.write_text(card(extra="checks: &loop {self: *loop}\n"), encoding="utf-8")
+    code, out = run(project)
+    assert "Traceback" not in out
+
+
 def test_card_that_hides_shell_is_refused(project):
     change(project, code=f"const cp = require('{SHELL_CALL}');\n", card_text=card())
     code, out = run(project)
@@ -213,10 +263,32 @@ def test_installer_copies_files_and_never_overwrites(tmp_path):
     for rel in ["scripts/validate_fiches.py", "schema/fiche.schema.json",
                 ".github/workflows/ai-vibes.yml", ".aivibes/fiches/.gitkeep"]:
         assert (target / rel).exists(), rel
-    git(target, "init", "-q")
-    out = subprocess.run([sys.executable, "scripts/validate_fiches.py"], cwd=target,
-                         capture_output=True, text=True)
-    assert out.returncode == 0, out.stdout
+    assert list((target / ".aivibes" / "fiches").glob("*-install-ai-vibes.yaml"))
+    # The copied validator gets its own card, so the first pull request is covered;
+    # it stays refused until a human signs that card.
+    git(target, "init", "-q", "-b", "main")
+    git(target, "commit", "-q", "--allow-empty", "-m", "base")
+    git(target, "checkout", "-q", "-b", "install")
+    git(target, "add", ".")
+    git(target, "commit", "-q", "-m", "install ai-vibes")
+    strict = subprocess.run([sys.executable, "scripts/validate_fiches.py", "--base", "main"],
+                            cwd=target, capture_output=True, text=True)
+    assert strict.returncode == 1 and "human review not filled in" in strict.stdout, strict.stdout
+    assert "not covered" not in strict.stdout
+    pending = subprocess.run([sys.executable, "scripts/validate_fiches.py", "--base", "main",
+                              "--allow-pending-review"], cwd=target, capture_output=True, text=True)
+    assert pending.returncode == 0, pending.stdout
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need extra rights on Windows")
+def test_installer_never_writes_through_a_dangling_symlink(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    outside = tmp_path / "outside.md"
+    (target / "AGENTS.md").symlink_to(outside)
+    subprocess.run([sys.executable, str(REPO / "scripts" / "install.py"), str(target), "--force"],
+                   capture_output=True, text=True, check=True)
+    assert not outside.exists()
 
 
 def test_installer_dry_run_changes_nothing(tmp_path):
@@ -224,4 +296,5 @@ def test_installer_dry_run_changes_nothing(tmp_path):
                           capture_output=True, text=True)
     assert proc.returncode == 0
     assert "[dry run] copy" in proc.stdout
+    assert "[dry run] create" in proc.stdout
     assert list(tmp_path.iterdir()) == []

@@ -61,8 +61,8 @@
       "type": "object",
       "required": ["by", "date", "depth"],
       "properties": {
-        "by": { "type": "string" },
-        "date": { "type": "string" },
+        "by": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "date": { "type": "string", "minLength": 1, "pattern": "\\S" },
         "depth": { "enum": ["full", "skimmed", "none"] }
       },
       "additionalProperties": false

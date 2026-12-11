@@ -108,11 +108,28 @@ def play(key: str, code: str, card_text: str | None) -> dict:
         }
 
 
+# What each case must produce. If a run gives anything else (a missing dependency,
+# a crash...), nothing is published: the page then says the cases are unavailable
+# instead of showing fixed conclusions next to a broken run.
+EXPECTED = {
+    "sans-fiche": (1, "changed but not covered by any card"),
+    "fiche-qui-ment": (1, "declares network: false but code looks networked"),
+    "relecture-manquante": (1, "human review not filled in"),
+    "relue": (0, "0 error(s), 0 warning(s)"),
+}
+
+
 def main() -> int:
     results = [play(*c) for c in CASES]
-    OUT.write_text(json.dumps(results, indent=2, ensure_ascii=False))
     for r in results:
         print(f"{r['key']}: exit {r['exit']}")
+    wrong = [r["key"] for r in results
+             if (r["exit"], True) != (EXPECTED[r["key"]][0], EXPECTED[r["key"]][1] in r["output"])]
+    if wrong:
+        OUT.write_text("[]")
+        print(f"unexpected result for: {', '.join(wrong)}; no case published", file=sys.stderr)
+        return 1
+    OUT.write_text(json.dumps(results, indent=2, ensure_ascii=False))
     return 0
 
 

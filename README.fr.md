@@ -72,14 +72,14 @@ Ensuite, à chaque pull request, le validateur répond oui ou non. Ces quatre r�
 
 | Contrôle | Résultat s'il échoue |
 | --- | --- |
-| Chaque fichier de code modifié est couvert par une fiche (`--base <branche>`) | ❌ erreur |
+| Chaque fichier de code modifié est couvert par une fiche (`--base <branche>`). « Code » veut dire [ces extensions](docs/fr/validateur.md#ce-quil-vérifie-dans-lordre) : JS/TS (dont `.mts`), Python, Go, PHP, Ruby, Rust, Java, Kotlin, C#, Swift, shell, SQL, Vue, Svelte | ❌ erreur |
 | La fiche respecte le [schéma JSON](schema/fiche.schema.json) : champs obligatoires, aucune clé inconnue ou mal orthographiée, au moins un risque pour du code IA ou mixte | ❌ erreur |
-| `network: false` mais le code contient un appel réseau courant (`fetch(`, `axios`, `requests.get`…) | ❌ erreur |
+| `network: false` mais un fichier couvert contient un appel réseau courant (`fetch(`, `axios`, `requests.get`…). Les fichiers de texte (Markdown, texte) ne sont pas fouillés | ❌ erreur |
 | `shell: false` mais le code lance des commandes (`subprocess`, `child_process`, `exec.Command`…) | ❌ erreur |
 | Quelque chose qui ressemble à un secret (clé d'API, clé privée, jeton), dans la fiche ou dans les fichiers qu'elle couvre | ❌ erreur |
 | Un fichier listé dans la fiche n'existe pas | ❌ erreur |
-| Le code a changé après la relecture (`scope.hash` ne correspond plus) | ❌ erreur |
-| La relecture humaine n'est pas remplie | ❌ erreur (⚠️ avertissement avec `--allow-pending-review`) |
+| Le code a changé après la relecture : seulement pour les fiches qui portent un `scope.hash` ([comment le calculer](docs/fr/validateur.md#calculer-scopehash)) | ❌ erreur |
+| La relecture humaine n'est pas remplie (`TODO` ou vide) | ❌ erreur (⚠️ avertissement avec `--allow-pending-review`) |
 | L'humain a validé sans lire (`review.depth: none`) | ⚠️ avertissement, affiché tel quel |
 
 **Les limites, honnêtement.** Les contrôles de capacités sont des recherches de motifs : ils attrapent un oubli, pas quelqu'un qui veut tricher. Une fiche valide décrit le code ; elle ne prouve pas qu'il est sûr. Voir [la documentation du validateur](docs/fr/validateur.md).
@@ -93,7 +93,7 @@ git clone https://github.com/samiriggui-code/ai-vibes.git
 python ai-vibes/scripts/install.py chemin/vers/ton-projet
 ```
 
-L'installeur copie six fichiers texte dans ton projet et n'écrase jamais un fichier existant (`--dry-run` pour voir avant, `--force` pour écraser) :
+L'installeur copie six fichiers texte dans ton projet, n'écrase jamais un fichier existant (`--dry-run` pour voir avant, `--force` pour écraser), et crée une première fiche pour le validateur copié, parce que du code copié d'ailleurs a lui aussi sa fiche :
 
 ```text
 copy       AGENTS.md                            les règles que lit ton assistant de code
@@ -103,15 +103,20 @@ copy       schema/fiche.schema.json             le format de la fiche, pour les 
 copy       .github/workflows/ai-vibes.yml       lance le validateur à chaque pull request
 copy       .github/PULL_REQUEST_TEMPLATE.md     la liste de contrôle ai-vibes
 create     .aivibes/fiches/                     là où vivent les fiches
+create     .aivibes/fiches/<date>-install-ai-vibes.yaml   la fiche du validateur, à signer
 ```
 
 Ensuite :
 
 ```bash
 cd chemin/vers/ton-projet
+python -m venv .venv                 # garde les deux dépendances hors du Python du système
+source .venv/bin/activate            # Windows : .venv\Scripts\activate
 pip install -r scripts/requirements-ai-vibes.txt
 python scripts/validate_fiches.py --allow-pending-review
 ```
+
+Ajoute `.venv/` à ton `.gitignore`. Lis `scripts/validate_fiches.py`, puis signe sa fiche : la CI refuse les fiches non signées, à commencer par celle-là.
 
 À partir de là, demande un changement à ton assistant de code : il lit `AGENTS.md` et écrit la fiche avec le code. Le pas à pas complet, sans GitHub ou avec une autre CI : [Démarrer](docs/fr/demarrer.md).
 

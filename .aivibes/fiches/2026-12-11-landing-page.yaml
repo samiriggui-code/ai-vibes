@@ -20,6 +20,7 @@ scope:
     - site/lib/content.js
     - site/lib/repo.js
     - site/tools/cas_validateur.py
+    - site/tools/vercel_build.sh
     - site/public/github/branches.png
     - site/public/github/pr.png
     - site/public/github/ci-etapes.png
@@ -40,6 +41,11 @@ why: >-
 how: >-
   Next.js 16 + TypeScript static export, in the style of samir's other landing pages (full-screen animated hero, serif titles, no external fonts), deployed on Vercel. The card and the
   validator report are read at build time, so the browser makes no request.
+  network and filesystem write are true because of the build, not the page:
+  site/tools/vercel_build.sh and the CI workflow download packages, and
+  cas_validateur.py writes throwaway repositories and cas-validateur.json.
+  The Vercel build stops if the four cases do not give their expected answers.
+  Links to repository files point at the commit the page was built from.
   System fonts only, nothing loaded from another site. Tests are in Python with pytest, against the
   built HTML. Rejected: a plain HTML page (samir wanted Next.js), loading the
   card at runtime in the browser (would add a network call), GitHub Pages.
@@ -53,8 +59,8 @@ how: >-
   as an image. The earlier reconstructed conversation was removed at samir's
   request.
 capabilities:
-  network: false
-  filesystem: read
+  network: true
+  filesystem: write
   shell: true
 risks:
   - The GitHub screenshots are a snapshot of 11 Dec 2026 and will age as the PR moves on
@@ -63,9 +69,9 @@ risks:
   - The page could show an outdated card if Vercel builds without the files outside site/
   - The French and English texts can drift apart, since they are maintained by hand
 checks:
-  tests: "19 pytest tests pass locally; GitHub CI runs them on every pull request"
+  tests: "19 pytest tests pass locally; GitHub CI runs them on pull requests that touch site/, cards, scripts or schema"
   ai_review: "1 bug found by Claude code review (low effort) and fixed: a missing review block was shown as reviewed"
-  coderabbit: "pending for this page: free review limit reached, asked again after it resets. On PR 1 (the convention) it found 17 issues, all fixed (card 2026-12-11-coderabbit-fixes)"
+  coderabbit: "reviewed PR 2 on 11 Dec: 32 findings (7 major), all checked and fixed (card 2026-12-11-coderabbit-pr2-fixes). On PR 1 it found 17, all fixed (card 2026-12-11-coderabbit-fixes)"
   vercel: "preview deployed and public; the Vercel build runs the validator and the 4 real cases (1, 1, 1, 0). Two failed builds before that: pip blocked by PEP 668, then the output directory setting"
 not_checked:
   - Rendering on real phones; only checked in a headless desktop and mobile browser

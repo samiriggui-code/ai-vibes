@@ -70,14 +70,14 @@ Then on every pull request, the validator answers yes or no. These four answers 
 
 | Check | Result if it fails |
 | --- | --- |
-| Every changed code file is covered by a card (`--base <branch>`) | ❌ error |
+| Every changed code file is covered by a card (`--base <branch>`). Code means [these extensions](docs/en/validator.md#what-it-checks-in-order): JS/TS (incl. `.mts`), Python, Go, PHP, Ruby, Rust, Java, Kotlin, C#, Swift, shell, SQL, Vue, Svelte | ❌ error |
 | The card matches the [JSON Schema](schema/fiche.schema.json): required fields, no unknown or misspelled key, at least one risk for AI or mixed code | ❌ error |
-| `network: false` but the code contains a common network call (`fetch(`, `axios`, `requests.get`…) | ❌ error |
+| `network: false` but a covered file contains a common network call (`fetch(`, `axios`, `requests.get`…). Prose files (Markdown, text) are not scanned | ❌ error |
 | `shell: false` but the code runs commands (`subprocess`, `child_process`, `exec.Command`…) | ❌ error |
 | Something that looks like a secret (API keys, private keys, tokens), in the card or in the files it covers | ❌ error |
 | A file listed in the card does not exist | ❌ error |
-| The code changed after the review (`scope.hash` no longer matches) | ❌ error |
-| The human review is not filled in | ❌ error (⚠️ warning with `--allow-pending-review`) |
+| The code changed after the review: only for cards that carry a `scope.hash` ([how to compute it](docs/en/validator.md#computing-scopehash)) | ❌ error |
+| The human review is not filled in (`TODO` or empty) | ❌ error (⚠️ warning with `--allow-pending-review`) |
 | The human approved without reading (`review.depth: none`) | ⚠️ warning, shown as is |
 
 **Honest limits.** The capability checks are pattern searches: they catch an oversight, not someone who wants to cheat. A valid card describes the code; it does not prove the code is secure. See [the validator documentation](docs/en/validator.md).
@@ -91,7 +91,7 @@ git clone https://github.com/samiriggui-code/ai-vibes.git
 python ai-vibes/scripts/install.py path/to/your-project
 ```
 
-The installer copies six text files into your project and never overwrites an existing one (add `--dry-run` to see first, `--force` to overwrite):
+The installer copies six text files into your project, never overwrites an existing one (add `--dry-run` to see first, `--force` to overwrite), and creates a first card for the copied validator, because code copied from elsewhere gets a card too:
 
 ```text
 copy       AGENTS.md                            rules your coding assistant reads
@@ -101,15 +101,20 @@ copy       schema/fiche.schema.json             the card format, for machines
 copy       .github/workflows/ai-vibes.yml       runs the validator on every pull request
 copy       .github/PULL_REQUEST_TEMPLATE.md     the ai-vibes checklist
 create     .aivibes/fiches/                     where the cards live
+create     .aivibes/fiches/<date>-install-ai-vibes.yaml   the validator's own card, for you to sign
 ```
 
 Then:
 
 ```bash
 cd path/to/your-project
+python -m venv .venv                 # keeps the two dependencies out of your system Python
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r scripts/requirements-ai-vibes.txt
 python scripts/validate_fiches.py --allow-pending-review
 ```
+
+Add `.venv/` to your `.gitignore`. Read `scripts/validate_fiches.py`, then sign its card: CI refuses unsigned cards, starting with that one.
 
 From now on, ask your coding assistant to change something: it reads `AGENTS.md` and writes the card with the code. Full walkthrough, without GitHub and with other CI systems: [Getting started](docs/en/getting-started.md).
 

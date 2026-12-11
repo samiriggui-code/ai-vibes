@@ -4,7 +4,9 @@ ai-vibes is a set of text files and one Python script. It runs in your CI with t
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem. Use GitHub's private reporting instead: **Security** tab of this repository → **Report a vulnerability**. You will get an answer within seven days.
+Please do not open a public issue for a security problem. Use GitHub's private reporting: **Security** tab of this repository → **Report a vulnerability**. You will get an answer within seven days.
+
+If that button is not there, private reporting is not enabled yet: open an issue titled `security: private contact needed`, with no detail about the problem, and a maintainer will reach you privately.
 
 Useful things to report:
 

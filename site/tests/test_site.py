@@ -1,6 +1,7 @@
 """Tests for the landing page, run against the static export in site/out.
 
-Build first:  cd site && npm run build
+Build first, from the repository root (needs pyyaml, jsonschema and git):
+    (cd site && python tools/cas_validateur.py && npm run build)
 Then:         python -m pytest site/tests
 """
 from __future__ import annotations
