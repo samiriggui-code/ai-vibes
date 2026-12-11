@@ -9,6 +9,9 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    # Review pull requests whatever their base branch (PRs can stack on each other).
+    base_branches:
+      - ".*"
   path_instructions:
     - path: ".aivibes/fiches/**"
       instructions: |

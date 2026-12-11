@@ -32,7 +32,7 @@ risks:
 not_checked:
   - The Vercel steps were written from Vercel's usual project setup, not tested on samir's account
   - Links render correctly on GitHub (checked only as relative paths)
-  - .coderabbit.yaml against CodeRabbit's current schema (CodeRabbit is not installed on the repository yet)
+  - .coderabbit.yaml against CodeRabbit's full schema (CodeRabbit accepted the file but has not reviewed yet)
 review:
   by: TODO
   date: TODO
