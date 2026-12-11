@@ -1,0 +1,122 @@
+# Démarrer
+
+[English version](../en/getting-started.md) · [Documentation](README.md)
+
+Cette page t'emmène de zéro à une pull request vérifiée par ai-vibes. Compte une dizaine de minutes.
+
+## Ce qu'il faut
+
+- Un projet dans un dépôt Git (n'importe quel langage).
+- Python 3.10 ou plus récent, pour lancer le validateur. Vérifie avec `python --version` (ou `python3 --version`).
+- Un assistant de code si tu veux que l'IA écrive les fiches pour toi. Tout assistant qui lit un fichier `AGENTS.md` à la racine du projet convient.
+
+## 1. Installer
+
+```bash
+git clone https://github.com/samiriggui-code/ai-vibes.git
+python ai-vibes/scripts/install.py chemin/vers/ton-projet --dry-run   # voir ce qui sera copié
+python ai-vibes/scripts/install.py chemin/vers/ton-projet             # copier
+```
+
+L'installeur copie seulement des fichiers texte et crée `.aivibes/fiches/`. Il ne lance aucune commande, n'utilise pas le réseau, et saute tout fichier qui existe déjà (`--force` pour écraser). Si ton projet a déjà un `AGENTS.md`, il est gardé : recopie à la main la section « Every change gets a card » de l'[AGENTS.md d'ai-vibes](../../AGENTS.md) dans le tien.
+
+Tu préfères copier à la main ? Voici les fichiers :
+
+| Depuis le dépôt ai-vibes | Vers ton projet |
+| --- | --- |
+| `AGENTS.md` | `AGENTS.md` |
+| `scripts/validate_fiches.py` | `scripts/validate_fiches.py` |
+| `scripts/requirements.txt` | `scripts/requirements-ai-vibes.txt` |
+| `schema/fiche.schema.json` | `schema/fiche.schema.json` |
+| `templates/github/workflows/ai-vibes.yml` | `.github/workflows/ai-vibes.yml` |
+| `.github/PULL_REQUEST_TEMPLATE.md` | `.github/PULL_REQUEST_TEMPLATE.md` |
+
+Le validateur cherche le schéma dans `../schema/` à côté de son propre dossier : garde `scripts/` et `schema/` côte à côte.
+
+## 2. Vérifier que ça tourne
+
+```bash
+cd chemin/vers/ton-projet
+pip install -r scripts/requirements-ai-vibes.txt
+python scripts/validate_fiches.py --allow-pending-review
+```
+
+Sortie attendue sur un projet qui n'a encore aucune fiche :
+
+```text
+0 card(s) checked, 0 error(s), 0 warning(s).
+```
+
+## 3. Ta première fiche
+
+Travaille sur une branche, puis demande un changement à ton assistant, comme d'habitude :
+
+```bash
+git switch -c feat/total-panier
+```
+
+> Ajoute une fonction qui calcule le total du panier.
+
+L'assistant lit `AGENTS.md`, écrit le code, et ajoute une fiche comme `.aivibes/fiches/2026-12-11-cart-total.yaml`. Il laisse le bloc `review` à `TODO` : ce bloc est à toi. Pas d'assistant ? Copie [examples/fiche-example.yaml](../../examples/fiche-example.yaml) et remplis-la toi-même.
+
+Lance le validateur contre ta branche principale, exactement comme la CI le fera :
+
+```bash
+python scripts/validate_fiches.py --base main
+```
+
+```text
+ERROR    2026-12-11-cart-total.yaml: human review not filled in (review.by / review.date)
+
+1 card(s) checked, 1 error(s), 0 warning(s).
+```
+
+Cette erreur est normale. Lis le code, puis signe la fiche honnêtement :
+
+```yaml
+review:
+  by: ton-nom
+  date: "2026-12-11"
+  depth: full      # full : tout lu · skimmed : survolé · none : pas lu
+```
+
+`depth: none` est permis. Le validateur l'accepte avec un avertissement et la fiche l'affiche tel quel. Ce qu'ai-vibes refuse, c'est de faire semblant.
+
+## 4. La pull request
+
+```bash
+git add src/ .aivibes/fiches/
+git commit -m "feat: total du panier"
+git push -u origin feat/total-panier
+```
+
+Ouvre la pull request. Le workflow `ai-vibes` lance le validateur avec `--base` réglé sur la branche cible. Il passe au rouge si un fichier de code modifié n'a pas de fiche, si une fiche sous-déclare l'accès au réseau ou aux commandes, contient quelque chose qui ressemble à un secret, ou n'est pas signée par un humain.
+
+## Sans GitHub
+
+Le validateur est un simple script Python qui sort avec `0` (tout va bien) ou `1` (refusé). N'importe quelle CI peut le lancer :
+
+```yaml
+# GitLab CI
+ai-vibes:
+  image: python:3.12
+  script:
+    - pip install -r scripts/requirements-ai-vibes.txt
+    - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - python scripts/validate_fiches.py --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+```
+
+Pas de CI du tout ? Lance-le à la main avant de fusionner, ou dans un hook Git `pre-push` :
+
+```bash
+#!/bin/sh
+# .git/hooks/pre-push
+python scripts/validate_fiches.py --base origin/main --allow-pending-review
+```
+
+## Ensuite
+
+- Ce qui est vérifié exactement, et les limites : [le validateur](validateur.md).
+- Chaque champ de la fiche : [SPEC.md](../../SPEC.md).

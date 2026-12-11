@@ -1,0 +1,77 @@
+spec: "0.1"
+id: 2026-12-11-open-source-ready
+scope:
+  files:
+    - scripts/install.py
+    - scripts/validate_fiches.py
+    - scripts/requirements.txt
+    - tests/test_validator.py
+    - .github/workflows/tests.yml
+    - README.md
+    - README.fr.md
+    - docs/en/README.md
+    - docs/en/getting-started.md
+    - docs/en/validator.md
+    - docs/en/faq.md
+    - docs/fr/README.md
+    - docs/fr/demarrer.md
+    - docs/fr/validateur.md
+    - docs/fr/faq.md
+    - CONTRIBUTING.md
+    - CODE_OF_CONDUCT.md
+    - SECURITY.md
+    - CHANGELOG.md
+    - ROADMAP.md
+    - LICENSE
+    - .gitignore
+    - .github/ISSUE_TEMPLATE/bug.yml
+    - .github/ISSUE_TEMPLATE/spec.yml
+    - .github/ISSUE_TEMPLATE/rule.yml
+    - .github/ISSUE_TEMPLATE/config.yml
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-11T20:30:00+01:00"
+purpose: Make the repository usable by anyone who clones it, with a one-command installer, tests of the validator and full documentation
+why: >-
+  samir asked for a professional open source repository that anyone can fork,
+  clone and use: a README with screenshots and explanations, documentation in
+  place, careful work that brings a real solution.
+how: >-
+  scripts/install.py copies the six ai-vibes files into a target project with
+  the standard library only (shutil), never overwrites unless --force, and has
+  --dry-run. Validator: the network and shell scans now look only at code
+  files (by extension), because the new docs quote network calls and were
+  reported as networked code; secrets are still searched in every covered
+  file; a test covers it. The agent skill is not installed by default, to stay neutral
+  between tools. tests/test_validator.py builds throwaway git repositories and
+  runs the real validator for 16 behaviours (coverage, non-ASCII names, network
+  and shell under-declaration, secrets in card and code, pending and none
+  reviews, schema strictness, unquoted dates, missing scope file, stale hash)
+  plus 2 installer tests; a new tests workflow runs them on Linux, macOS and
+  Windows with Python 3.10 and 3.13. READMEs rewritten around the problem, the
+  solution, what the validator checks and its honest limits; screenshots taken
+  from the built landing page with a local headless browser. Docs EN/FR:
+  getting started (GitHub, GitLab CI, pre-push hook), the validator check by
+  check, FAQ. LICENSE now names site/ and tests/ as MIT code. Rejected: a
+  pip package or a curl-to-shell installer (more moving parts, network at
+  install time), a docs website (Markdown on GitHub is enough for v0.1).
+capabilities:
+  network: false
+  filesystem: write
+  shell: true
+risks:
+  - The tests run git and the validator in subprocesses; they have only run on Linux so far, macOS and Windows results depend on the new workflow
+  - The installer copies into whatever folder it is given; a wrong path writes files in the wrong project (mitigated by --dry-run and no overwrite)
+  - README links point to the main branch and the Vercel preview URL, which changes after the merge
+not_checked:
+  - The tests workflow on macOS and Windows runners (not run yet)
+  - The GitLab CI snippet and the pre-push hook in the docs (written, not run)
+  - SECURITY.md relies on GitHub private vulnerability reporting, which must be enabled in the repository settings
+  - English wording by a native speaker
+review:
+  by: TODO
+  date: TODO
+  depth: none

@@ -5,7 +5,7 @@ Checks every card in .aivibes/fiches/:
   1. matches the JSON Schema
   2. has a completed human review (unless --allow-pending-review)
   3. is not stale (scope.hash matches the files, when a hash is given)
-  4. does not under-declare network or shell capabilities (simple pattern scan)
+  4. does not under-declare network or shell capabilities (simple pattern scan of code files)
   5. contains nothing that looks like a secret, nor do the files it covers
 
 With --base <git ref>, also checks that every changed code file is covered by a card.
@@ -150,11 +150,13 @@ def main() -> int:
             errors.append(f"{name}: stale card, files changed since review (scope.hash mismatch)")
 
         caps = card["capabilities"]
+        # Capabilities describe code: a Markdown page that mentions a network call is not networked.
+        code_files = [f for f in files if Path(f).suffix in CODE_SUFFIXES]
         if not caps["network"]:
-            for hit in scan(files, NETWORK_PATTERNS):
+            for hit in scan(code_files, NETWORK_PATTERNS):
                 errors.append(f"{name}: declares network: false but code looks networked: {hit}")
         if not caps["shell"]:
-            for hit in scan(files, SHELL_PATTERNS):
+            for hit in scan(code_files, SHELL_PATTERNS):
                 errors.append(f"{name}: declares shell: false but code runs commands: {hit}")
 
     if args.base:

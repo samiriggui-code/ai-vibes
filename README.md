@@ -1,87 +1,174 @@
+<div align="center">
+
 # ai-vibes
 
-**Every line of AI-written code deserves a paper trail.**
+**Vibe code, yes. Without checking, no.**
 
-**Live page:** [ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) (preview of pull request #2, built by Vercel)
+Know which part of your code was written by AI, why it exists, what it is allowed to do,<br>
+and whether a human really read it. On every pull request, automatically.
 
-[Lire en français](README.fr.md)
+[![tests](https://github.com/samiriggui-code/ai-vibes/actions/workflows/tests.yml/badge.svg)](https://github.com/samiriggui-code/ai-vibes/actions/workflows/tests.yml)
+[![spec v0.1](https://img.shields.io/badge/spec-v0.1%20draft-orange)](SPEC.md)
+[![license: MIT + CC BY 4.0](https://img.shields.io/badge/license-MIT%20%2B%20CC%20BY%204.0-blue)](LICENSE)
+[![dependencies: PyYAML and jsonschema](https://img.shields.io/badge/deps-pyyaml%20%2B%20jsonschema-lightgrey)](scripts/requirements.txt)
 
-Most new code is now written by AI. It ships because it works, and often nobody can say who wrote a block, why, from which prompt, or what risks it carries. ai-vibes is an open, language-agnostic convention that attaches a short, human-readable **card** (*fiche*) to every change, filled in by the AI and checked against the real code.
+[**Live page**](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) · [Quick start](#quick-start-2-minutes) · [Documentation](docs/en/README.md) · [Card format](SPEC.md) · [Lire en français](README.fr.md)
 
-ai-vibes is not a new language and not tied to any AI vendor. It works with Next.js, Python, Go, PHP, Ruby or anything else that lives in Git, and with any coding assistant.
+<img src="docs/images/readme/en-landing.png" alt="The ai-vibes landing page" width="820">
 
-## What a card looks like
+</div>
+
+---
+
+## The problem
+
+AI now writes a large share of new code, and it is a good thing: people who could not code can finally build their ideas. But that code often reaches production with nobody able to answer four simple questions:
+
+| Question | What usually happens |
+| --- | --- |
+| **Where does this code come from?** | AI, a colleague, a copy-paste from a forum? Nobody remembers. |
+| **Why does it exist?** | The reason is lost in a closed chat window. |
+| **What is it allowed to do?** | Does it call the network, run commands, read secrets? Nobody checked. |
+| **Did a human read it?** | Maybe. Maybe not. Nobody can tell. |
+
+Code review tools such as CodeRabbit comment on the diff. Git records *who committed*. Neither records *who or what wrote the code, why, and how deeply a human verified it*, in a form that tooling can check.
+
+## The solution
+
+ai-vibes attaches a short YAML **card** (*fiche*) to every change. The AI writes it with the code; a small Python validator checks it against the real code in CI; a human signs it, honestly.
 
 ```yaml
+# .aivibes/fiches/2026-12-11-cart-total.yaml
 spec: "0.1"
-id: 2026-12-11-auth-login
+id: 2026-12-11-cart-total
 scope:
-  files: [app/api/login/route.ts, lib/session.ts]
+  files: [src/cart.js]
 origin:
-  type: ai            # human | ai | mixed
-  model: any-model-name
-  tool: any-editor
-  captured: true      # true = recorded at generation time, false = declared afterwards
-purpose: Email + password login with a session cookie
-why: Client request, ticket #42
-how: bcrypt hashing, httpOnly cookie; JWT rejected (hard to revoke)
+  type: ai                 # human | ai | mixed
+  model: unknown           # the model, as the tool reports it
+  captured: false          # declared afterwards, not recorded at generation time
+purpose: Cart total on the checkout page
+why: Ticket #42, the total was wrong with discounts
 capabilities:
-  network: false
-  database: read users
-  secrets: [SESSION_SECRET]
-  shell: false
-data: [email, password hash]
-risks:
-  - Brute force on the login form (rate limiting still to add)
-not_checked:
-  - Load behaviour under heavy traffic
+  network: false           # checked against the code by CI
+  shell: false             # checked against the code by CI
+risks: [Rounding of prices]
+not_checked: [Discount codes stacking]
 review:
-  by: lead-dev
+  by: samir                # only a human fills this block
   date: "2026-12-11"
-  depth: skimmed      # full | skimmed | none
+  depth: full              # full | skimmed | none, shown as is
 ```
 
-Full format: [SPEC.md](SPEC.md) · JSON Schema: [schema/fiche.schema.json](schema/fiche.schema.json)
+Then on every pull request, the validator answers yes or no. These four answers are real outputs, recorded while the [live page](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) was built:
 
-## Principles
+<img src="docs/images/readme/en-cas.png" alt="Four real runs of the validator: code with no card, a card that lies, a card not reviewed yet, an honest reviewed card" width="820">
 
-1. **Language-agnostic.** Works on files and Git history, not on a compiler.
-2. **Automatic.** The AI fills the card while it writes the code; a human validates.
-3. **Verifiable.** Declarations that can be checked are checked (a card saying "no network" is contradicted if the code calls an API). The check looks for common call patterns: it catches an oversight, it does not prove the absence of network access.
-4. **Low friction.** If it slows developers down, it will be bypassed.
-5. **Honest.** A card states what was *not* checked and how deeply a human really reviewed.
+## What the validator checks
 
-## Quick start
+[`scripts/validate_fiches.py`](scripts/validate_fiches.py), about 170 lines of Python, readable in ten minutes.
 
-1. Copy [`AGENTS.md`](AGENTS.md) to the root of your project. Most coding assistants read it and will write a card in `.aivibes/fiches/` with each change.
-2. To validate cards in CI, copy [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml) to `.github/workflows/ai-vibes.yml` in your project, and [`scripts/validate_fiches.py`](scripts/validate_fiches.py) and [`schema/`](schema/) to the root of your project, keeping their paths.
-3. Read the [practical guide](guide/en/practical-guide.md): Git branches, clean code, working safely with AI, choosing plugins and skills.
+| Check | Result if it fails |
+| --- | --- |
+| Every changed code file is covered by a card (`--base <branch>`) | ❌ error |
+| The card matches the [JSON Schema](schema/fiche.schema.json): required fields, no unknown or misspelled key, at least one risk for AI or mixed code | ❌ error |
+| `network: false` but the code contains a common network call (`fetch(`, `axios`, `requests.get`…) | ❌ error |
+| `shell: false` but the code runs commands (`subprocess`, `child_process`, `exec.Command`…) | ❌ error |
+| Something that looks like a secret (API keys, private keys, tokens), in the card or in the files it covers | ❌ error |
+| A file listed in the card does not exist | ❌ error |
+| The code changed after the review (`scope.hash` no longer matches) | ❌ error |
+| The human review is not filled in | ❌ error (⚠️ warning with `--allow-pending-review`) |
+| The human approved without reading (`review.depth: none`) | ⚠️ warning, shown as is |
 
-## What's in this repo
+**Honest limits.** The capability checks are pattern searches: they catch an oversight, not someone who wants to cheat. A valid card describes the code; it does not prove the code is secure. See [the validator documentation](docs/en/validator.md).
+
+## Quick start (2 minutes)
+
+You need Git and Python 3.10 or later. Nothing to install globally, no account, no service to pay.
+
+```bash
+git clone https://github.com/samiriggui-code/ai-vibes.git
+python ai-vibes/scripts/install.py path/to/your-project
+```
+
+The installer copies six text files into your project and never overwrites an existing one (add `--dry-run` to see first, `--force` to overwrite):
+
+```text
+copy       AGENTS.md                            rules your coding assistant reads
+copy       scripts/validate_fiches.py           the validator
+copy       scripts/requirements-ai-vibes.txt    its two dependencies
+copy       schema/fiche.schema.json             the card format, for machines
+copy       .github/workflows/ai-vibes.yml       runs the validator on every pull request
+copy       .github/PULL_REQUEST_TEMPLATE.md     the ai-vibes checklist
+create     .aivibes/fiches/                     where the cards live
+```
+
+Then:
+
+```bash
+cd path/to/your-project
+pip install -r scripts/requirements-ai-vibes.txt
+python scripts/validate_fiches.py --allow-pending-review
+```
+
+From now on, ask your coding assistant to change something: it reads `AGENTS.md` and writes the card with the code. Full walkthrough, without GitHub and with other CI systems: [Getting started](docs/en/getting-started.md).
+
+## How it fits with your tools
+
+ai-vibes does not replace anything. It fills the gap between them.
+
+| Tool | What it does | What ai-vibes adds |
+| --- | --- | --- |
+| Git / GitHub | Who committed, what changed | Who *wrote* it (human, AI, mixed), why, and how deeply a human read it |
+| CodeRabbit, AI reviewers | Comment on the diff | A durable record that stays in the repo after the pull request is closed |
+| Tests | Does it work? | What was *not* checked, written down |
+| Vercel, deployments | Ship it | The honest state of review, visible next to the code that ships |
+
+Works with any language that lives in Git (JS/TS, Python, Go, PHP, Ruby, Rust, Java…) and any coding assistant that reads `AGENTS.md` or an agent skill ([`skills/ai-vibes/SKILL.md`](skills/ai-vibes/SKILL.md)).
+
+## This repository practices what it preaches
+
+The [landing page](site/) was written by an AI. It shows its own card, the validator report and the state of its human review, **even while nobody has reviewed it yet**. Its pull request is red on purpose until a human signs.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/readme/en-verifications.png" alt="How this page was checked: every check and its real result"></td>
+<td width="50%"><img src="docs/images/readme/en-extrait.png" alt="The validator code, quoted from the repository at build time"></td>
+</tr>
+<tr>
+<td>Every check and its real result, including what is not done yet.</td>
+<td>Code excerpts are read from this repository at build time, so they cannot drift.</td>
+</tr>
+</table>
+
+The [step-by-step journey](docs/en/step-by-step.md) follows how it was built: branch, code, Python tests, card, pull request, CI, review, deployment.
+
+## Repository map
 
 | Path | What it is |
 | --- | --- |
-| [SPEC.md](SPEC.md) | The card format, v0.1 |
-| [schema/](schema/) | JSON Schema for validation |
-| [examples/](examples/) | Example cards |
-| [AGENTS.md](AGENTS.md) | Drop-in instructions for any coding assistant |
-| [skills/ai-vibes/](skills/ai-vibes/SKILL.md) | The same instructions packaged as an agent skill |
-| [guide/](guide/) | Practical guide for beginners (EN / FR) |
-| [scripts/](scripts/) | Card validator used in CI |
-| [ROADMAP.md](ROADMAP.md) | What comes next |
+| [`SPEC.md`](SPEC.md) | The card format, v0.1 |
+| [`schema/fiche.schema.json`](schema/fiche.schema.json) | The same format as a JSON Schema |
+| [`scripts/validate_fiches.py`](scripts/validate_fiches.py) | The validator |
+| [`scripts/install.py`](scripts/install.py) | Installs ai-vibes into a project |
+| [`tests/`](tests/) | Tests of the validator and the installer, run on Linux, macOS and Windows |
+| [`AGENTS.md`](AGENTS.md) | Drop-in rules for any coding assistant |
+| [`skills/ai-vibes/`](skills/ai-vibes/SKILL.md) | The same rules as an agent skill |
+| [`templates/github/`](templates/github/) | The GitHub Actions workflow to copy |
+| [`examples/`](examples/) | A complete, reviewed card |
+| [`docs/`](docs/en/README.md) | Documentation, EN and FR |
+| [`guide/`](guide/en/practical-guide.md) | Practical guide for beginners: Git, branches, working safely with AI |
+| [`site/`](site/) | The landing page (Next.js) and its Python tests |
+| [`.aivibes/fiches/`](.aivibes/fiches/) | The cards of this repository's own changes |
 
-## The page that presents itself
+## Roadmap
 
-[`site/`](site/) holds the ai-vibes landing page, in Next.js. An AI wrote it, and it shows its own card, the validator report and the state of its human review, even when nobody has reviewed it yet. Its message: not knowing how to code is not a flaw. An idea is gold, AI lets you build it yourself, and the card lets you stand behind it as an equal with any developer.
+v0.1 is an open draft. Next: finer origins (copied code of unknown source), computed trust levels, rules you can add yourself, a per-file report of what is verified and what is not. See [ROADMAP.md](ROADMAP.md).
 
-![The ai-vibes landing page and its own card](docs/images/en-hero.png)
+## Contributing
 
-The [step-by-step journey](docs/en/step-by-step.md) follows how it was built: branch, code, Python tests, card, pull request, CI, review, merge, deployment on Vercel.
-
-## Status
-
-v0.1, an open draft. The format will change based on feedback. Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Feedback on the format, real-world cards, better checks for your language, translations: all welcome. AI-assisted contributions too, as long as they come with their card. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Security issue? See [SECURITY.md](SECURITY.md).
 
 ## License
 
-Code: MIT. Documentation and specification: CC BY 4.0. See [LICENSE](LICENSE).
+Code (`scripts/`, `schema/`, `templates/`, `site/`, `tests/`): MIT. Documentation and specification: CC BY 4.0. See [LICENSE](LICENSE). Fork it, copy it, adapt it.
