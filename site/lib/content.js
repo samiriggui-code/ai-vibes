@@ -10,10 +10,9 @@ export const T = {
       ["#preuve", "La preuve"],
     ],
     hero: {
-      pendingTitle: "Cette page a été écrite par une IA. Personne ne l'a encore relue.",
-      doneTitle: "Cette page a été écrite par une IA. Voici qui l'a relue, et à quel point.",
+      title: "Ton idée vaut de l'or. Construis-la avec l'IA, et assume chaque ligne.",
       lead:
-        "Elle vous le dit, parce que c'est toute l'idée d'ai-vibes : chaque changement de code arrive avec une fiche courte qui dit qui l'a écrit, pourquoi, ce qu'il a le droit de faire, et surtout ce que personne n'a vérifié.",
+        "Avec ai-vibes, chaque changement de code arrive avec une fiche courte : qui l'a écrit, pourquoi, ce qu'il a le droit de faire, et ce que personne n'a encore vérifié. Cette page en est la preuve. Une IA l'a écrite, et elle te montre sa fiche, même quand personne ne l'a encore relue.",
       cta: ["Voir sa fiche complète", "Adopter ai-vibes"],
       cardLabel: "La fiche de cette page, lue au moment du build",
       fields: {
@@ -28,24 +27,32 @@ export const T = {
       pending: "en attente",
       depth: { none: "validée sans lire le code", skimmed: "survolée", full: "lue en entier" },
     },
+    manifesto: {
+      title: "Ne pas savoir coder n'est pas une tare.",
+      items: [
+        ["L'idée d'abord", "Beaucoup de gens ont eu la bonne idée. Jusqu'ici, il fallait la confier à un développeur, puis faire ce qu'il disait possible. Avec l'IA, celui qui a l'idée peut enfin la construire lui-même, la tester, et sortir des sentiers battus."],
+        ["Ce qui manquait, c'est la crédibilité", "Le jour où un client, un associé ou un développeur demande « qui a écrit ça, et c'est fiable ? », il faut une réponse. Pas un « l'IA l'a fait, ça marche »."],
+        ["La fiche, c'est cette réponse", "Elle te permet de défendre ton code, d'en discuter d'égal à égal avec un développeur, et de lui montrer exactement où regarder. Tu restes aux commandes de ton projet."],
+      ],
+    },
     story: {
-      title: "Mardi, 23 h 40. Le site du client ne répond plus.",
+      title: "Mardi, 23 h 40. La boutique ne répond plus.",
       lead:
-        "Un freelance a livré une boutique il y a trois semaines. Une bonne partie du code a été écrite avec une IA. Ce soir, les commandes ne passent plus. Deux façons de vivre la nuit qui suit.",
+        "Inès n'est pas développeuse. Elle a construit sa boutique en ligne avec une IA, et ça marche depuis trois semaines. Ce soir, les commandes ne passent plus. Elle appelle un développeur. Deux façons de vivre la nuit qui suit.",
       note: "Scénario illustratif.",
       without: "Sans fiche",
       with: "Avec une fiche ai-vibes",
       a: [
-        ["23:40", "Alerte : les commandes échouent."],
-        ["23:58", "Le fichier en cause fait 300 lignes. Personne ne se souvient de l'avoir écrit."],
-        ["00:35", "Il appelle une API externe. Pourquoi ? Aucune trace, aucun ticket."],
-        ["02:10", "On réécrit en urgence, à l'aveugle, en espérant ne rien casser d'autre."],
+        ["23:40", "Alerte : les commandes échouent."],
+        ["00:10", "Le développeur ouvre le code. 300 lignes, aucune trace de qui a écrit quoi, ni pourquoi."],
+        ["00:50", "« Je ne sais pas ce que fait ce code. Il faut tout réécrire. »"],
+        ["02:30", "Inès n'a pas d'argument. Le projet lui échappe."],
       ],
       b: [
-        ["23:40", "Alerte : les commandes échouent."],
-        ["23:43", "La fiche du fichier : écrit par IA, envoie les commandes à l'API du transporteur, network: true."],
-        ["23:45", "not_checked : « comportement si l'API ne répond pas ». review.depth : skimmed."],
-        ["23:55", "On sait où chercher : le cas que personne n'avait vérifié. Correctif, nouvelle fiche, au lit."],
+        ["23:40", "Alerte : les commandes échouent."],
+        ["23:50", "Inès envoie la fiche : écrit par IA, envoie les commandes à l'API du transporteur, network: true."],
+        ["23:52", "Le développeur lit not_checked : « comportement si l'API ne répond pas », et sait où regarder."],
+        ["00:15", "Correctif ciblé, nouvelle fiche. Le reste du code reste. Inès garde son projet."],
       ],
     },
     ideas: {
@@ -53,12 +60,12 @@ export const T = {
       items: [
         {
           h: "Ce qui n'a pas été vérifié est écrit noir sur blanc.",
-          p: "Deux champs obligatoires forcent l'honnêteté : not_checked liste ce que personne n'a testé, review.depth dit si l'humain a lu le code en entier, l'a survolé, ou pas du tout. Une liste vide est une affirmation, pas un oubli.",
+          p: "Deux champs obligatoires forcent l'honnêteté : not_checked liste ce que personne n'a testé, review.depth dit si l'humain a lu le code en entier, l'a survolé, ou pas du tout. Une liste vide est une affirmation, pas un oubli.",
           code: "not_checked:\n  - Comportement si l'API ne répond pas\n  - Affichage sur Safari iOS\nreview:\n  by: samir\n  depth: skimmed",
         },
         {
-          h: "La fiche dit « pas de réseau ». La CI vérifie.",
-          p: "On ne croit pas la fiche sur parole. Le validateur relit le code : si la fiche déclare network: false et que le code appelle le réseau, la pull request est bloquée.",
+          h: "La fiche dit « pas de réseau ». La CI vérifie.",
+          p: "On ne croit pas la fiche sur parole. Le validateur relit le code : si la fiche déclare network: false et que le code appelle le réseau, la pull request est bloquée.",
           code:
             "$ python scripts/validate_fiches.py\nERROR    2026-12-02-livraison.yaml: declares network: false\n         but code looks networked: lib/livraison.ts\n\n1 card(s) checked, 1 error(s), 0 warning(s).",
         },
@@ -76,28 +83,28 @@ export const T = {
         "Voici les étapes que nous demandons à toute IA de suivre. Chacune est illustrée par ce qui s'est réellement passé pour construire cette page.",
       states: { done: "fait", now: "en attente", todo: "à venir" },
       steps: [
-        ["Une branche, jamais main", "L'IA travaille sur sa propre branche. main reste toujours une version qui marche.", "Cette page : branche claude/project-thread-574sn1."],
-        ["Un plan court", "Un seul objectif par changement, relisible en un quart d'heure.", "Cette page : une landing page Next.js exportée en statique, avec des tests en Python."],
-        ["Le code", "Des noms clairs, pas de secret dans le code, aucune dépendance sans raison.", "Cette page : Next.js, React et une lib YAML. Aucun appel réseau dans le navigateur."],
-        ["Les tests", "Écrits avec le code. Le langage des tests n'a pas besoin d'être celui du site.", "Cette page : pytest relit le HTML construit et vérifie que la fiche et la relecture sont affichées telles quelles."],
-        ["La fiche", "Remplie par l'IA : origine, pourquoi, capacités, risques, ce qui n'est pas vérifié. La relecture reste vide.", "Cette page : .aivibes/fiches/2026-12-11-landing-page.yaml."],
-        ["La pull request", "Le modèle de PR rappelle les cases ai-vibes à cocher.", "Cette page : une PR vers main, assignée à son relecteur."],
+        ["Une branche, jamais main", "L'IA travaille sur sa propre branche. main reste toujours une version qui marche.", "Cette page : branche claude/project-thread-574sn1."],
+        ["Un plan court", "Un seul objectif par changement, relisible en un quart d'heure.", "Cette page : une landing page Next.js exportée en statique, avec des tests en Python."],
+        ["Le code", "Des noms clairs, pas de secret dans le code, aucune dépendance sans raison.", "Cette page : Next.js, React et une lib YAML. Aucun appel réseau dans le navigateur."],
+        ["Les tests", "Écrits avec le code. Le langage des tests n'a pas besoin d'être celui du site.", "Cette page : pytest relit le HTML construit et vérifie que la fiche et la relecture sont affichées telles quelles."],
+        ["La fiche", "Remplie par l'IA : origine, pourquoi, capacités, risques, ce qui n'est pas vérifié. La relecture reste vide.", "Cette page : .aivibes/fiches/2026-12-11-landing-page.yaml."],
+        ["La pull request", "Le modèle de PR rappelle les cases ai-vibes à cocher.", "Cette page : une PR vers main, assignée à son relecteur."],
         ["La CI", "Valide la fiche contre le code, lance les tests. Rien ne passe si la fiche ment.", ""],
         ["La relecture humaine", "Un humain lit, puis écrit honnêtement à quel point il a lu. L'IA ne remplit jamais ce champ.", ""],
         ["Merge et mise en ligne", "Fusion dans main, déploiement automatique, la branche est supprimée.", ""],
       ],
       ci: {
-        none: "Cet aperçu n'a pas été construit par la CI : pas de rapport de validation.",
-        ok: (v) => `Rapport de ce build : ${v.cards} fiche(s), ${v.errors} erreur(s), ${v.warnings} avertissement(s).`,
-        ko: (v) => `Rapport de ce build : ${v.errors} erreur(s). La page les affiche quand même, plus bas.`,
+        none: "Cet aperçu n'a pas été construit par la CI : pas de rapport de validation.",
+        ok: (v) => `Rapport de ce build : ${v.cards} fiche(s), ${v.errors} erreur(s), ${v.warnings} avertissement(s).`,
+        ko: (v) => `Rapport de ce build : ${v.errors} erreur(s). La page les affiche quand même, plus bas.`,
       },
       review: {
         pending: "Personne ne l'a encore fait. Cette étape attend samir.",
-        done: (r, d) => `Relue par ${r.by} le ${r.date} : ${d}.`,
+        done: (r, d) => `Relue par ${r.by} le ${r.date} : ${d}.`,
       },
       deploy: {
-        yes: "Vous lisez la version en ligne : le déploiement n'a lieu que si les tests passent.",
-        no: "Pas encore fusionnée : vous regardez un aperçu.",
+        yes: "Vous lisez la version en ligne : le déploiement n'a lieu que si les tests passent.",
+        no: "Pas encore fusionnée : vous regardez un aperçu.",
       },
     },
     todo: {
@@ -105,7 +112,7 @@ export const T = {
       steps: [
         ["Copiez AGENTS.md à la racine", "La plupart des assistants de code le lisent et écriront une fiche dans .aivibes/fiches/ à chaque changement."],
         ["Branchez le validateur sur vos PR", "Un workflow GitHub, un script Python, un schéma. Une fiche manquante, fausse ou périmée bloque la fusion."],
-        ["Relisez, puis dites la vérité", "Remplissez review.by et review.depth. « survolé » est une réponse honnête, et elle restera visible."],
+        ["Relisez, puis dites la vérité", "Remplissez review.by et review.depth. « survolé » est une réponse honnête, et elle restera visible."],
         ["Gardez les règles de base", "Une branche par tâche, des petits pas, des tests, aucun secret dans le code. Le guide pratique les détaille."],
       ],
       links: [["AGENTS.md", "/blob/main/AGENTS.md"], ["Le guide pratique", "/blob/main/guide/fr/guide-pratique.md"], ["La spécification", "/blob/main/SPEC.md"]],
@@ -113,12 +120,13 @@ export const T = {
     who: {
       title: "Pour qui",
       items: [
-        ["Freelances et agences", "Vous livrez du code écrit avec une IA à un client. Le jour où il demande « qui a écrit ça, et qui l'a vérifié ? », la réponse est dans le dépôt."],
+        ["Porteurs d'idées", "Vous ne codez pas, mais vous construisez avec l'IA. La fiche vous donne les mots pour défendre votre projet face à un client, un investisseur ou un développeur."],
+        ["Freelances et agences", "Vous livrez du code écrit avec une IA à un client. Le jour où il demande « qui a écrit ça, et qui l'a vérifié ? », la réponse est dans le dépôt."],
         ["Équipes", "Vous savez enfin ce qui a vraiment été relu, ce qui a été survolé, et ce qui ne l'a pas été du tout."],
       ],
     },
     proof: {
-      title: "La preuve : la fiche de cette page",
+      title: "La preuve : la fiche de cette page",
       lead:
         "Cette section est générée au build, directement depuis le dépôt. Si la fiche ment, la CI le voit. Si personne ne relit, ça s'affiche ici.",
       card: "La fiche",
@@ -150,10 +158,9 @@ export const T = {
       ["#preuve", "The proof"],
     ],
     hero: {
-      pendingTitle: "An AI wrote this page. Nobody has reviewed it yet.",
-      doneTitle: "An AI wrote this page. Here is who reviewed it, and how closely.",
+      title: "Your idea is gold. Build it with AI, and stand behind every line.",
       lead:
-        "It tells you so, because that is the whole idea of ai-vibes: every code change ships with a short card saying who wrote it, why, what it is allowed to do, and above all what nobody checked.",
+        "With ai-vibes, every code change ships with a short card: who wrote it, why, what it is allowed to do, and what nobody has checked yet. This page is the proof. An AI wrote it, and it shows you its card, even while nobody has reviewed it.",
       cta: ["See its full card", "Adopt ai-vibes"],
       cardLabel: "This page's card, read at build time",
       fields: {
@@ -168,24 +175,32 @@ export const T = {
       pending: "pending",
       depth: { none: "approved without reading the code", skimmed: "skimmed", full: "read in full" },
     },
+    manifesto: {
+      title: "Not knowing how to code is not a flaw.",
+      items: [
+        ["The idea comes first", "Plenty of people have had the right idea. Until now, they had to hand it to a developer and settle for what the developer said was possible. With AI, the person with the idea can finally build it, test it, and go off the beaten path."],
+        ["What was missing is credibility", "The day a client, a partner or a developer asks \"who wrote this, and can we trust it?\", you need an answer. Not \"the AI did it, it works\"."],
+        ["The card is that answer", "It lets you defend your code, discuss it as an equal with a developer, and show them exactly where to look. You stay in charge of your project."],
+      ],
+    },
     story: {
-      title: "Tuesday, 11:40 pm. The client's site is down.",
+      title: "Tuesday, 11:40 pm. The shop is down.",
       lead:
-        "A freelancer shipped an online shop three weeks ago. Much of the code was written with an AI. Tonight, orders fail. Two ways to spend the night.",
+        "Inès is not a developer. She built her online shop with an AI, and it has worked for three weeks. Tonight, orders fail. She calls a developer. Two ways to spend the night.",
       note: "Illustrative scenario.",
       without: "Without a card",
       with: "With an ai-vibes card",
       a: [
         ["23:40", "Alert: orders are failing."],
-        ["23:58", "The culprit file is 300 lines long. Nobody remembers writing it."],
-        ["00:35", "It calls an external API. Why? No trace, no ticket."],
-        ["02:10", "An emergency rewrite, blind, hoping nothing else breaks."],
+        ["00:10", "The developer opens the code. 300 lines, no trace of who wrote what, or why."],
+        ["00:50", "\"I don't know what this code does. It all needs rewriting.\""],
+        ["02:30", "Inès has no argument left. The project slips away from her."],
       ],
       b: [
         ["23:40", "Alert: orders are failing."],
-        ["23:43", "The file's card: AI-written, sends orders to the carrier's API, network: true."],
-        ["23:45", "not_checked: \"behaviour when the API does not answer\". review.depth: skimmed."],
-        ["23:55", "You know where to look: the case nobody checked. Fix, new card, bed."],
+        ["23:50", "Inès sends the card: AI-written, sends orders to the carrier's API, network: true."],
+        ["23:52", "The developer reads not_checked: \"behaviour when the API does not answer\", and knows where to look."],
+        ["00:15", "A targeted fix, a new card. The rest of the code stays. Inès keeps her project."],
       ],
     },
     ideas: {
@@ -252,6 +267,7 @@ export const T = {
     who: {
       title: "Who it is for",
       items: [
+        ["Idea makers", "You don't code, but you build with AI. The card gives you the words to defend your project to a client, an investor or a developer."],
         ["Freelancers and agencies", "You ship AI-written code to a client. The day they ask \"who wrote this, and who checked it?\", the answer is in the repository."],
         ["Teams", "You finally know what was really reviewed, what was skimmed, and what was not read at all."],
       ],

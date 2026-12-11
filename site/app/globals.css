@@ -92,3 +92,6 @@ code{overflow-wrap:anywhere}
 .limits li{max-width:68ch}
 .limits li{margin-bottom:.6em}
 footer{border-top:1px solid var(--line)}
+.manifesto{border-top:1px solid var(--line)}
+.manifesto h2{max-width:none;font-size:clamp(36px,5.4vw,64px)}
+.manifesto h3{color:var(--red)}

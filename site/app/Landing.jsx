@@ -38,7 +38,7 @@ export default function Landing({ lang }) {
 
       <section className="hero band">
         <div className="copy">
-          <h1>{review.pending ? t.hero.pendingTitle : t.hero.doneTitle}</h1>
+          <h1>{t.hero.title}</h1>
           <p className="lead">{t.hero.lead}</p>
           <p className="ctas">
             <a className="btn" href="#preuve">{t.hero.cta[0]}</a>
@@ -65,6 +65,13 @@ export default function Landing({ lang }) {
           ) : <p>{t.proof.noCard}</p>}
           <span className="file">.aivibes/fiches/{main?.file}</span>
         </figure>
+      </section>
+
+      <section className="manifesto band">
+        <h2>{t.manifesto.title}</h2>
+        <div className="three">
+          {t.manifesto.items.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
+        </div>
       </section>
 
       <section id="histoire" className="story band">
@@ -121,7 +128,7 @@ export default function Landing({ lang }) {
 
       <section className="who band">
         <h2>{t.who.title}</h2>
-        <div className="two">
+        <div className="three">
           {t.who.items.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
         </div>
       </section>

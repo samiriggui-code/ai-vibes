@@ -36,7 +36,7 @@ Les noms de champs sont en anglais pour être lisibles partout. Format complet :
 
 ## La page qui se présente elle-même
 
-Le dossier [`site/`](site/) contient la landing page d'ai-vibes, en Next.js. Elle a été écrite par une IA, et elle affiche sa propre fiche, le rapport du validateur et l'état de sa relecture humaine, même quand personne ne l'a encore relue.
+Le dossier [`site/`](site/) contient la landing page d'ai-vibes, en Next.js. Elle a été écrite par une IA, et elle affiche sa propre fiche, le rapport du validateur et l'état de sa relecture humaine, même quand personne ne l'a encore relue. Son message : ne pas savoir coder n'est pas une tare. Une idée vaut de l'or, l'IA permet de la construire soi-même, et la fiche permet d'en répondre d'égal à égal avec un développeur.
 
 ![La landing page d'ai-vibes et sa propre fiche](docs/images/fr-hero.png)
 

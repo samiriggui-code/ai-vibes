@@ -25,7 +25,10 @@ origin:
   captured: false
   date: "2026-12-11T15:00:00+01:00"
 purpose: Bilingual landing page that explains ai-vibes and shows its own card and validation report
-why: samir asked for a landing page that presents itself and serves as a living example of traceable, verifiable AI-written code
+why: >-
+  samir asked for a landing page that presents itself and serves as a living
+  example of traceable, verifiable AI-written code, and that encourages people
+  who don't code to build their ideas with AI rather than discouraging them.
 how: >-
   Next.js static export (as samir asked), deployed on Vercel. The card and the
   validator report are read at build time, so the browser makes no request.

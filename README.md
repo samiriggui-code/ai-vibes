@@ -70,7 +70,7 @@ Full format: [SPEC.md](SPEC.md) · JSON Schema: [schema/fiche.schema.json](schem
 
 ## The page that presents itself
 
-[`site/`](site/) holds the ai-vibes landing page, in Next.js. An AI wrote it, and it shows its own card, the validator report and the state of its human review, even when nobody has reviewed it yet.
+[`site/`](site/) holds the ai-vibes landing page, in Next.js. An AI wrote it, and it shows its own card, the validator report and the state of its human review, even when nobody has reviewed it yet. Its message: not knowing how to code is not a flaw. An idea is gold, AI lets you build it yourself, and the card lets you stand behind it as an equal with any developer.
 
 ![The ai-vibes landing page and its own card](docs/images/en-hero.png)
 
