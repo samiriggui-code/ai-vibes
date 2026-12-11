@@ -60,7 +60,7 @@ export const T = {
       quote: "Ne pas savoir coder n'est pas une tare. Ne pas savoir ce qu'on a livré, si.",
     },
     checks: {
-      title: "Ce qui a vérifié cette page",
+      title: "Comment cette page a été vérifiée",
       lead: "Chaque contrôle, son résultat, et ce qui n'est pas encore fait. Rien n'est caché.",
       head: ["Contrôle", "Ce qu'il vérifie", "État"],
       state: { ok: "fait", warn: "à revoir", todo: "pas encore" },
