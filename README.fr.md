@@ -31,7 +31,7 @@ Les noms de champs sont en anglais pour être lisibles partout. Format complet :
 ## Démarrage rapide
 
 1. Copie [`AGENTS.md`](AGENTS.md) à la racine de ton projet. La plupart des assistants de code le lisent et écriront une fiche dans `.aivibes/fiches/` à chaque changement.
-2. Copie [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml), [`scripts/validate_fiches.py`](scripts/validate_fiches.py) et [`schema/`](schema/) pour valider les fiches dans la CI.
+2. Pour valider les fiches dans la CI, copie [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml) dans `.github/workflows/ai-vibes.yml` de ton projet, et [`scripts/validate_fiches.py`](scripts/validate_fiches.py) et [`schema/`](schema/) à la racine de ton projet, en gardant leurs chemins.
 3. Lis le [guide pratique](guide/fr/guide-pratique.md) : branches Git, code clair, travailler avec une IA sans risque, trier ses plugins et skills.
 
 ## La page qui se présente elle-même

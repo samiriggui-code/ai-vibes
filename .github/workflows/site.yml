@@ -43,4 +43,6 @@ jobs:
 
       # Strict: fails until a human fills in review.by and review.date.
       - name: Validate ai-vibes cards
-        run: python scripts/validate_fiches.py --base origin/${{ github.base_ref }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python scripts/validate_fiches.py --base "origin/$BASE_REF"

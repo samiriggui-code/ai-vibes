@@ -6,7 +6,7 @@ Checks every card in .aivibes/fiches/:
   2. has a completed human review (unless --allow-pending-review)
   3. is not stale (scope.hash matches the files, when a hash is given)
   4. does not under-declare network or shell capabilities (simple pattern scan)
-  5. contains nothing that looks like a secret
+  5. contains nothing that looks like a secret, nor do the files it covers
 
 With --base <git ref>, also checks that every changed code file is covered by a card.
 
@@ -15,6 +15,7 @@ Requires: pip install pyyaml jsonschema
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import re
@@ -53,8 +54,19 @@ def files_hash(paths: list[str]) -> str:
     for rel in sorted(paths):
         p = ROOT / rel
         digest.update(rel.encode())
-        digest.update(p.read_bytes() if p.exists() else b"<missing>")
+        digest.update(p.read_bytes() if p.is_file() else b"<missing>")
     return "sha256:" + digest.hexdigest()
+
+
+def dates_as_text(value):
+    """YAML reads an unquoted 2026-12-11 as a date; the schema expects text."""
+    if isinstance(value, (datetime.date, datetime.datetime)):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {k: dates_as_text(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [dates_as_text(v) for v in value]
+    return value
 
 
 def scan(paths: list[str], patterns: list[str]) -> list[str]:
@@ -76,13 +88,14 @@ def scan(paths: list[str], patterns: list[str]) -> list[str]:
 
 def changed_files(base: str) -> list[str]:
     proc = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"],
-        capture_output=True, text=True,
+        # -z: paths come raw, NUL-separated (non-ASCII names are not quoted).
+        ["git", "diff", "--name-only", "-z", "--diff-filter=ACMR", f"{base}...HEAD"],
+        capture_output=True, text=True, encoding="utf-8",
     )
     if proc.returncode != 0:
         sys.exit(f"ERROR    cannot compare with '{base}': {proc.stderr.strip()}")
     out = proc.stdout
-    return [f for f in out.splitlines() if Path(f).suffix in CODE_SUFFIXES]
+    return [f for f in out.split("\0") if f and Path(f).suffix in CODE_SUFFIXES]
 
 
 def main() -> int:
@@ -92,7 +105,7 @@ def main() -> int:
                         help="do not fail on cards whose review is still TODO")
     args = parser.parse_args()
 
-    validator = Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
+    validator = Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
     errors: list[str] = []
     warnings: list[str] = []
     covered: set[str] = set()
@@ -100,7 +113,7 @@ def main() -> int:
     cards = sorted(CARDS_DIR.glob("*.y*ml")) if CARDS_DIR.exists() else []
     for card_path in cards:
         name = card_path.name
-        raw = card_path.read_text()
+        raw = card_path.read_text(encoding="utf-8")
         for pat in SECRET_PATTERNS:
             if re.search(pat, raw):
                 errors.append(f"{name}: looks like it contains a secret ({pat})")
@@ -109,6 +122,7 @@ def main() -> int:
         except yaml.YAMLError as exc:
             errors.append(f"{name}: invalid YAML ({exc})")
             continue
+        card = dates_as_text(card)
         schema_errors = list(validator.iter_errors(card))
         for err in schema_errors:
             where = "/".join(str(x) for x in err.path) or "(root)"
@@ -118,6 +132,11 @@ def main() -> int:
 
         files = card["scope"]["files"]
         covered.update(files)
+        for f in files:
+            if not (ROOT / f).is_file():
+                errors.append(f"{name}: scope.files entry is not an existing file: {f}")
+        for hit in scan(files, SECRET_PATTERNS):
+            errors.append(f"{name}: a covered file looks like it contains a secret: {hit}")
         review = card["review"]
 
         if "TODO" in (str(review["by"]), str(review["date"])):

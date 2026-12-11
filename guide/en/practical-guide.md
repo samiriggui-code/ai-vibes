@@ -31,7 +31,7 @@ git switch main
 git pull
 git switch -c feat/email-login
 # ... changes ...
-git add app/login
+git add app/login .aivibes/fiches/
 git commit -m "feat(auth): email and password login"
 git push -u origin feat/email-login
 ```

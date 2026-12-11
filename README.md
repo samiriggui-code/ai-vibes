@@ -35,7 +35,7 @@ not_checked:
   - Load behaviour under heavy traffic
 review:
   by: lead-dev
-  date: 2026-12-11
+  date: "2026-12-11"
   depth: skimmed      # full | skimmed | none
 ```
 
@@ -45,14 +45,14 @@ Full format: [SPEC.md](SPEC.md) · JSON Schema: [schema/fiche.schema.json](schem
 
 1. **Language-agnostic.** Works on files and Git history, not on a compiler.
 2. **Automatic.** The AI fills the card while it writes the code; a human validates.
-3. **Verifiable.** Declarations that can be checked are checked (a card saying "no network" is contradicted if the code calls an API).
+3. **Verifiable.** Declarations that can be checked are checked (a card saying "no network" is contradicted if the code calls an API). The check looks for common call patterns: it catches an oversight, it does not prove the absence of network access.
 4. **Low friction.** If it slows developers down, it will be bypassed.
 5. **Honest.** A card states what was *not* checked and how deeply a human really reviewed.
 
 ## Quick start
 
 1. Copy [`AGENTS.md`](AGENTS.md) to the root of your project. Most coding assistants read it and will write a card in `.aivibes/fiches/` with each change.
-2. Copy [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml), [`scripts/validate_fiches.py`](scripts/validate_fiches.py) and [`schema/`](schema/) to validate cards in CI.
+2. To validate cards in CI, copy [`templates/github/workflows/ai-vibes.yml`](templates/github/workflows/ai-vibes.yml) to `.github/workflows/ai-vibes.yml` in your project, and [`scripts/validate_fiches.py`](scripts/validate_fiches.py) and [`schema/`](schema/) to the root of your project, keeping their paths.
 3. Read the [practical guide](guide/en/practical-guide.md): Git branches, clean code, working safely with AI, choosing plugins and skills.
 
 ## What's in this repo

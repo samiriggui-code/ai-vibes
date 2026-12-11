@@ -12,7 +12,8 @@
       "properties": {
         "files": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "hash": { "type": "string", "pattern": "^sha256:" }
-      }
+      },
+      "additionalProperties": false
     },
     "origin": {
       "type": "object",
@@ -24,6 +25,7 @@
         "captured": { "type": "boolean" },
         "date": { "type": "string" }
       },
+      "additionalProperties": false,
       "if": { "properties": { "type": { "enum": ["ai", "mixed"] } } },
       "then": { "required": ["type", "captured", "model"] }
     },
@@ -47,7 +49,8 @@
         "database": { "type": "string" },
         "secrets": { "type": "array", "items": { "type": "string" } },
         "shell": { "type": "boolean" }
-      }
+      },
+      "additionalProperties": false
     },
     "data": { "type": "array", "items": { "type": "string" } },
     "risks": { "type": "array", "items": { "type": "string" } },
@@ -61,7 +64,11 @@
         "by": { "type": "string" },
         "date": { "type": "string" },
         "depth": { "enum": ["full", "skimmed", "none"] }
-      }
+      },
+      "additionalProperties": false
     }
-  }
+  },
+  "additionalProperties": false,
+  "if": { "properties": { "origin": { "properties": { "type": { "enum": ["ai", "mixed"] } } } } },
+  "then": { "properties": { "risks": { "minItems": 1 } } }
 }

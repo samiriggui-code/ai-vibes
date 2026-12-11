@@ -33,6 +33,8 @@ checks:
   dependencies: "0 known vulnerabilities"
 tests:
   - tests/login.test.ts
+# Filled in by a human after reading the code. An AI writing a card leaves
+# by: TODO, date: TODO, depth: none.
 review:
   by: lead-dev
   date: "2026-12-11"

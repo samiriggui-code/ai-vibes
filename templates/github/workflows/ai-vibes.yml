@@ -19,4 +19,7 @@ jobs:
         run: pip install pyyaml jsonschema
 
       - name: Validate ai-vibes cards
-        run: python scripts/validate_fiches.py --base origin/${{ github.base_ref }}
+        # Passed through env and quoted: a branch name is never pasted into the shell.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python scripts/validate_fiches.py --base "origin/$BASE_REF"

@@ -12,7 +12,7 @@ For every code change you make, create or update a card in `.aivibes/fiches/<id>
 1. Before coding: create a branch if you are on `main`, and state a short plan.
 2. Make the change, small and focused, with tests.
 3. Write the card using the template below. Be factual and specific.
-4. Run `python scripts/validate_fiches.py` if it exists and fix any error.
+4. Run `python scripts/validate_fiches.py --allow-pending-review` if it exists and fix any error. The pending `review` warning is expected: never fill the review yourself.
 5. Tell the user that `review.by`, `review.date` and `review.depth` are theirs to fill in.
 
 ## Template
