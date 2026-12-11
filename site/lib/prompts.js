@@ -67,8 +67,8 @@ export const PROMPTS = [
     time: "15:44",
     text: "Il ne faut pas décourager les gens de vibe coder. Une idée vaut de l'or, même si on ne sait pas coder. Ne pas savoir coder, ce n'est pas une tare.",
     did: {
-      fr: "Une nouvelle accroche, « Ne pas savoir coder n'est pas une tare » en grand, et l'histoire d'Inès.",
-      en: "A new headline, \"Not knowing how to code is not a flaw\" in large type, and the story of Inès.",
+      fr: "Une nouvelle accroche, « Ne pas savoir coder n'est pas une tare » en grand, et une histoire où la personne qui garde la main sur son projet ne sait pas coder.",
+      en: "A new headline, \"Not knowing how to code is not a flaw\" in large type, and a story where the person who keeps control of the project can't code.",
     },
   },
   {
