@@ -1,0 +1,103 @@
+"""Tests for the landing page, run against the static export in site/out.
+
+Build first, from the repository root (needs pyyaml, jsonschema and git):
+    (cd site && python tools/cas_validateur.py && npm run build)
+Then:         python -m pytest site/tests
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+SITE = Path(__file__).resolve().parent.parent
+OUT = SITE / "out"
+CARDS = SITE.parent / ".aivibes" / "fiches"
+PAGES = {"fr": OUT / "index.html", "en": OUT / "en" / "index.html"}
+
+
+def site_cards() -> list[dict]:
+    cards = [yaml.safe_load(p.read_text()) for p in sorted(CARDS.glob("*.y*ml"))]
+    return [c for c in cards if any(f.startswith("site/") for f in c["scope"]["files"])]
+
+
+@pytest.fixture(scope="module", params=sorted(PAGES))
+def html(request) -> str:
+    page = PAGES[request.param]
+    if not page.exists():
+        pytest.fail(f"{page} missing: run `npm run build` in site/ first")
+    return page.read_text()
+
+
+def test_site_has_its_own_card():
+    assert site_cards(), "the site must ship with at least one ai-vibes card"
+
+
+def test_every_site_file_is_covered_by_a_card():
+    covered = {f for c in site_cards() for f in c["scope"]["files"]}
+    ignored = {"node_modules", ".next", "out", "__pycache__", ".pytest_cache"}
+    for path in SITE.rglob("*"):
+        rel = path.relative_to(SITE.parent).as_posix()
+        if path.is_file() and not ignored & set(path.relative_to(SITE).parts):
+            if path.name in {"validation.txt", "cas-validateur.json", "tsconfig.tsbuildinfo"}:  # build outputs, not committed
+                continue
+            assert rel in covered, f"{rel} is not listed in any card's scope.files"
+
+
+def test_page_shows_the_card_verbatim(html):
+    for card in site_cards():
+        assert card["id"] in html
+        assert card["purpose"] in html
+
+
+def test_review_state_is_shown_as_is(html):
+    review = site_cards()[0]["review"]
+    if "TODO" in (str(review["by"]), str(review["date"])):
+        assert "depth: none" in html, "a pending review must be visible on the page"
+    else:
+        assert str(review["by"]) in html
+
+
+def test_not_checked_items_are_shown(html):
+    for item in site_cards()[0]["not_checked"]:
+        # React escapes apostrophes and quotes in text nodes.
+        assert item.replace("'", "&#x27;").replace('"', "&quot;") in html or item in html
+
+
+def test_no_external_resources(html):
+    # Scripts, stylesheets, fonts and images must all come from the site itself.
+    srcs = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', html)
+    external = [s for s in srcs if s.startswith(("http:", "https:", "//"))]
+    assert not external, f"external resources loaded: {external}"
+
+
+def test_both_languages_link_to_each_other():
+    assert 'href="/en/"' in PAGES["fr"].read_text()
+    assert 'href="/"' in PAGES["en"].read_text()
+
+
+def test_conversation_section_is_gone(html):
+    assert 'id="conversation"' not in html
+
+
+def test_validator_code_is_quoted_from_the_repository(html):
+    source = (SITE.parent / "scripts" / "validate_fiches.py").read_text()
+    assert "NETWORK_PATTERNS = [" in source
+    assert "NETWORK_PATTERNS = [" in html
+    assert "changed but not covered by any card" in html
+
+
+def test_real_validator_cases_are_shown(html):
+    import json
+    cases = json.loads((SITE / "cas-validateur.json").read_text())
+    assert [c["exit"] for c in cases] == [1, 1, 1, 0]
+    assert html.count('data-testid="cas"') == 4
+    assert "declares network: false but code looks networked" in html
+
+
+def test_github_screenshots_exist(html):
+    for name in re.findall(r'src="/github/([\w-]+\.png)"', html):
+        assert (SITE / "public" / "github" / name).exists()
+    assert len(re.findall(r'src="/github/', html)) == 4

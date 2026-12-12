@@ -1,0 +1,58 @@
+spec: "0.1"
+id: 2026-12-11-coderabbit-fixes
+scope:
+  files:
+    - scripts/validate_fiches.py
+    - schema/fiche.schema.json
+    - templates/github/workflows/ai-vibes.yml
+    - .github/workflows/site.yml
+    - skills/ai-vibes/SKILL.md
+    - examples/fiche-example.yaml
+    - SPEC.md
+    - README.md
+    - README.fr.md
+    - guide/en/practical-guide.md
+    - guide/fr/guide-pratique.md
+origin:
+  type: mixed
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-11T17:25:00+01:00"
+purpose: Fix the 17 findings of CodeRabbit's first review of ai-vibes v0.1 (PR 1)
+why: >-
+  samir asked for a CodeRabbit review as part of the method. Its findings were
+  checked one by one against the code; all were real.
+how: >-
+  Validator: git diff -z with UTF-8 so non-ASCII file names are no longer
+  skipped from the coverage check (the one Major finding); explicit UTF-8 for
+  every read; unquoted YAML dates turned into text before schema checks; a
+  scope entry that is not an existing file is an error instead of a crash;
+  covered files are scanned for secrets, not only the card. Schema: unknown
+  keys rejected, risks required for ai and mixed cards. Workflows: base branch
+  passed through env and quoted, never pasted into the shell. Docs: exact
+  scope.hash algorithm, honest limits of the network check, file destinations,
+  git add includes the card, SKILL runs the validator with
+  --allow-pending-review, example card says its review block is human. Fixed
+  on this branch rather than on init/v0.1, which this session may not push to.
+  Rejected: date format checks in the schema (would need a FormatChecker and
+  stricter dates than v0.1 asks for).
+  network and filesystem write are declared because the two workflows in scope
+  download packages and write files on the CI runner (CodeRabbit, PR 2).
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - Rejecting unknown keys can make existing cards with extra fields fail; ai-vibes v0.1 has no users yet besides this repository
+  - Scanning covered files for secrets can flag test fixtures that look like keys
+not_checked:
+  - The validator on Windows
+  - Git versions older than 2.30 for the -z output
+checks:
+  coderabbit: "17 findings on PR 1 (1 major, 16 minor), all fixed here; PR 2 review pending (free review limit)"
+  tests: "validator replayed on a throwaway repo: non-ASCII file caught, directory in scope reported without crash, secret in covered file caught, empty risks rejected"
+review:
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full

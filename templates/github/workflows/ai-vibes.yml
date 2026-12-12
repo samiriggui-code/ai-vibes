@@ -1,0 +1,25 @@
+name: ai-vibes
+
+on:
+  pull_request:
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependencies
+        run: pip install pyyaml jsonschema
+
+      - name: Validate ai-vibes cards
+        # Passed through env and quoted: a branch name is never pasted into the shell.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python scripts/validate_fiches.py --base "origin/$BASE_REF"
