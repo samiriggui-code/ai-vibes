@@ -36,7 +36,7 @@ risks:
 not_checked:
   - The production page after this change is deployed (checked on a local build only)
 tests:
-  - site/tests/test_site.py (19 tests, rebuilt and run locally after the change)
+  - site/tests/test_site.py
 review:
   by: samiriggui-code
   date: 2026-12-12
