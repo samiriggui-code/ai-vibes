@@ -2,7 +2,7 @@
 
 [Version française](../fr/validateur.md) · [Documentation](README.md)
 
-[`scripts/validate_fiches.py`](../../scripts/validate_fiches.py) reads every card in `.aivibes/fiches/`, compares it with the code, and exits with `0` (accepted) or `1` (refused). It is about 170 lines of Python with two dependencies, PyYAML and jsonschema, so you can read it before trusting it.
+[`scripts/validate_fiches.py`](../../scripts/validate_fiches.py) reads every card in `.aivibes/fiches/`, compares it with the code, and exits with `0` (accepted) or `1` (refused). It is a short entry point plus small rules in [`scripts/aivibes/`](../../scripts/aivibes/) (about 700 lines of Python in all) with two dependencies, PyYAML and jsonschema, so you can read it before trusting it. Since v0.2 it also gives each code file a trust level and can write a report (`--report report.md`), and you can add your own rules: see the [README](../../README.md#add-your-own-rules).
 
 ## Usage
 

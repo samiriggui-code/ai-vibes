@@ -1,0 +1,8 @@
+# Turn built-in rules off or change their severity: off | error | warning | info
+rules:
+  builtin/review-depth-none: warning
+
+# Counter-review by a second developer
+second_review:
+  project_criticality: standard   # "critical": every card needs two reviewers
+  large_change_files: 10          # more files than this in one card: two reviewers

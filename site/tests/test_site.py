@@ -85,7 +85,7 @@ def test_conversation_section_is_gone(html):
 
 
 def test_validator_code_is_quoted_from_the_repository(html):
-    source = (SITE.parent / "scripts" / "validate_fiches.py").read_text()
+    source = (SITE.parent / "scripts" / "aivibes" / "builtin.py").read_text(encoding="utf-8")
     assert "NETWORK_PATTERNS = [" in source
     assert "NETWORK_PATTERNS = [" in html
     assert "changed but not covered by any card" in html

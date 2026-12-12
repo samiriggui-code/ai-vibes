@@ -1,4 +1,6 @@
-"""Tests for scripts/validate_fiches.py and scripts/install.py.
+"""Tests for scripts/validate_fiches.py and scripts/install.py, run as CI runs them.
+
+Rule-level tests (trust levels, YAML and Python rules, second review) are in test_rules.py.
 
 Each test builds a throwaway git repository with a copy of the validator and the
 schema, then runs the validator exactly as CI does. Run: python -m pytest -q tests
@@ -60,6 +62,8 @@ def git(cwd: Path, *args: str) -> None:
 def project(tmp_path: Path) -> Path:
     (tmp_path / "scripts").mkdir()
     shutil.copy(REPO / "scripts" / "validate_fiches.py", tmp_path / "scripts")
+    shutil.copytree(REPO / "scripts" / "aivibes", tmp_path / "scripts" / "aivibes",
+                    ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(REPO / "schema", tmp_path / "schema")
     (tmp_path / "README.md").write_text("demo\n")
     git(tmp_path, "init", "-q", "-b", "main")

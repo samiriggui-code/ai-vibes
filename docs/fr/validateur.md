@@ -2,7 +2,7 @@
 
 [English version](../en/validator.md) · [Documentation](README.md)
 
-[`scripts/validate_fiches.py`](../../scripts/validate_fiches.py) lit chaque fiche de `.aivibes/fiches/`, la compare au code, et sort avec `0` (accepté) ou `1` (refusé). C'est environ 170 lignes de Python avec deux dépendances, PyYAML et jsonschema : tu peux le lire avant de lui faire confiance.
+[`scripts/validate_fiches.py`](../../scripts/validate_fiches.py) lit chaque fiche de `.aivibes/fiches/`, la compare au code, et sort avec `0` (accepté) ou `1` (refusé). C'est un court point d'entrée plus de petites règles dans [`scripts/aivibes/`](../../scripts/aivibes/) (environ 700 lignes de Python en tout) avec deux dépendances, PyYAML et jsonschema : tu peux le lire avant de lui faire confiance. Depuis la v0.2, il donne aussi un niveau de confiance à chaque fichier de code et peut écrire un rapport (`--report rapport.md`), et tu peux ajouter tes propres règles : voir le [README](../../README.fr.md#ajoute-tes-propres-règles).
 
 ## Utilisation
 

@@ -1,0 +1,13 @@
+# Your own rules, no code needed. Copy, edit, add.
+rules:
+  - id: pas-de-eval
+    message: "eval() exécute n'importe quel texte comme du code"
+    files: "**/*.{js,ts}"
+    forbid: "\\beval\\s*\\("
+    severity: error
+
+  - id: code-copie-avec-licence
+    message: "Du code copié doit indiquer sa licence"
+    when: {origin.type: copied}
+    require: origin.license
+    severity: warning

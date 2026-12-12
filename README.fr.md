@@ -8,7 +8,7 @@ Savoir quelle partie de son code a été écrite par une IA, pourquoi elle exist
 et si un humain l'a vraiment lue. À chaque pull request, automatiquement.
 
 [![tests](https://github.com/samiriggui-code/ai-vibes/actions/workflows/tests.yml/badge.svg)](https://github.com/samiriggui-code/ai-vibes/actions/workflows/tests.yml)
-[![spec v0.1](https://img.shields.io/badge/spec-v0.1%20brouillon-orange)](SPEC.md)
+[![spec v0.2](https://img.shields.io/badge/spec-v0.2%20brouillon-orange)](SPEC.md)
 [![licence : MIT + CC BY 4.0](https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY%204.0-blue)](LICENSE)
 [![dépendances : PyYAML et jsonschema](https://img.shields.io/badge/d%C3%A9pendances-pyyaml%20%2B%20jsonschema-lightgrey)](scripts/requirements.txt)
 
@@ -39,12 +39,12 @@ ai-vibes attache une courte **fiche** YAML à chaque changement. L'IA l'écrit a
 
 ```yaml
 # .aivibes/fiches/2026-12-11-cart-total.yaml
-spec: "0.1"
+spec: "0.2"
 id: 2026-12-11-cart-total
 scope:
   files: [src/cart.js]
 origin:
-  type: ai                 # human | ai | mixed
+  type: ai                 # human | ai | mixed | copied | unknown
   model: unknown           # le modèle, tel que l'outil l'indique
   captured: false          # déclaré après coup, pas enregistré à la génération
 purpose: Cart total on the checkout page
@@ -68,7 +68,7 @@ Ensuite, à chaque pull request, le validateur répond oui ou non. Ces quatre r�
 
 ## Ce que vérifie le validateur
 
-[`scripts/validate_fiches.py`](scripts/validate_fiches.py), environ 170 lignes de Python, lisibles en dix minutes.
+[`scripts/validate_fiches.py`](scripts/validate_fiches.py) lance de petites règles écrites dans [`scripts/aivibes/builtin.py`](scripts/aivibes/builtin.py), quelques lignes de Python chacune, lisibles en dix minutes.
 
 | Contrôle | Résultat s'il échoue |
 | --- | --- |
@@ -81,8 +81,47 @@ Ensuite, à chaque pull request, le validateur répond oui ou non. Ces quatre r�
 | Le code a changé après la relecture : seulement pour les fiches qui portent un `scope.hash` ([comment le calculer](docs/fr/validateur.md#calculer-scopehash)) | ❌ erreur |
 | La relecture humaine n'est pas remplie (`TODO` ou vide) | ❌ erreur (⚠️ avertissement avec `--allow-pending-review`) |
 | L'humain a validé sans lire (`review.depth: none`) | ⚠️ avertissement, affiché tel quel |
+| Une fiche critique, un gros changement ou un projet critique n'a pas de second relecteur, ou deux fois la même personne (`review.second`) | ❌ erreur |
+| Du code copié d'une source inconnue (`origin.copied_from: unknown`) | ⚠️ avertissement, et le fichier reste 🔴 |
+| Un test listé dans la fiche n'existe pas | ⚠️ avertissement |
 
 **Les limites, honnêtement.** Les contrôles de capacités sont des recherches de motifs : ils attrapent un oubli, pas quelqu'un qui veut tricher. Une fiche valide décrit le code ; elle ne prouve pas qu'il est sûr. Voir [la documentation du validateur](docs/fr/validateur.md).
+
+## Quel code est vérifié, et lequel ne l'est pas
+
+Le validateur donne à chaque fichier de code un niveau de confiance, calculé à partir de preuves qu'il contrôle lui-même (jamais déclaré à la main), et peut écrire un rapport :
+
+```bash
+python scripts/validate_fiches.py --report rapport.md   # ou rapport.json
+```
+
+Sortie réelle sur le [projet de démo](examples/demo-project/) ([rapport complet](examples/demo-project/rapport.md)) :
+
+| Fichier | Origine | Niveau | Pourquoi (d'après le rapport) |
+| --- | --- | --- | --- |
+| `app/api/login/route.ts` | IA | 🟢 Relu par un humain | relu en entier par 2 personnes, 1 test, à jour |
+| `lib/cart.ts` | Mixte | 🟡 Vérifié par outils | tests et scans, revue TODO |
+| `components/Header.tsx` | IA | 🟠 Déclaré | pas de test listé |
+| `lib/date-utils.js` | Copié (source inconnue) | 🔴 Non vérifié | copié, source inconnue |
+| `lib/session.ts` | IA | 🔴 Non vérifié | fiche critique : contre-expertise par un second développeur requise |
+| `scripts/deploy.sh` | Aucune fiche | 🔴 Non vérifié | aucune fiche ne couvre ce fichier |
+
+Un niveau dit quelles vérifications ont eu lieu. Il ne certifie jamais que le code est sûr. Origines : `human`, `ai`, `mixed`, `copied` (avec `copied_from`, une URL ou `unknown`) et `unknown`. Un second relecteur est exigé pour une fiche critique, un gros changement ou un projet déclaré critique ; sinon une personne suffit. Détails dans [SPEC.md](SPEC.md#trust-levels).
+
+## Ajoute tes propres règles
+
+Copie-le, modifie-le, ajoute les vérifications qui collent à ta façon de travailler. Sans coder, dans `.aivibes/rules.yaml` :
+
+```yaml
+rules:
+  - id: pas-de-eval
+    message: "eval() exécute n'importe quel texte comme du code"
+    files: "**/*.{js,ts}"
+    forbid: "\\beval\\s*\\("
+    severity: error
+```
+
+Ou en Python, dans `.aivibes/rules/*.py` avec `from aivibes import rule, Finding` (elles tournent dans la CI avec les mêmes droits que tes tests : relis-les comme du code, ou coupe-les avec `--no-python-rules`). Les règles de base se coupent ou s'adoucissent dans `.aivibes/config.yaml`. Un exemple de chaque est dans [examples/demo-project/.aivibes/](examples/demo-project/.aivibes/).
 
 ## Démarrage rapide (2 minutes)
 
@@ -93,11 +132,12 @@ git clone https://github.com/samiriggui-code/ai-vibes.git
 python ai-vibes/scripts/install.py chemin/vers/ton-projet
 ```
 
-L'installeur copie six fichiers texte dans ton projet, n'écrase jamais un fichier existant (`--dry-run` pour voir avant, `--force` pour écraser), et crée une première fiche pour le validateur copié, parce que du code copié d'ailleurs a lui aussi sa fiche :
+L'installeur copie dix fichiers texte dans ton projet, n'écrase jamais un fichier existant (`--dry-run` pour voir avant, `--force` pour écraser), et crée une première fiche pour le validateur copié, parce que du code copié d'ailleurs a lui aussi sa fiche :
 
 ```text
 copy       AGENTS.md                            les règles que lit ton assistant de code
 copy       scripts/validate_fiches.py           le validateur
+copy       scripts/aivibes/*.py                 ses règles (4 fichiers)
 copy       scripts/requirements-ai-vibes.txt    ses deux dépendances
 copy       schema/fiche.schema.json             le format de la fiche, pour les machines
 copy       .github/workflows/ai-vibes.yml       lance le validateur à chaque pull request
@@ -116,7 +156,7 @@ pip install -r scripts/requirements-ai-vibes.txt
 python scripts/validate_fiches.py --allow-pending-review
 ```
 
-Ajoute `.venv/` à ton `.gitignore`. Lis `scripts/validate_fiches.py`, puis signe sa fiche : la CI refuse les fiches non signées, à commencer par celle-là.
+Ajoute `.venv/` à ton `.gitignore`. Lis `scripts/validate_fiches.py` et `scripts/aivibes/`, puis signe sa fiche : la CI refuse les fiches non signées, à commencer par celle-là.
 
 À partir de là, demande un changement à ton assistant de code : il lit `AGENTS.md` et écrit la fiche avec le code. Le pas à pas complet, sans GitHub ou avec une autre CI : [Démarrer](docs/fr/demarrer.md).
 
@@ -154,15 +194,16 @@ Le [parcours pas à pas](docs/fr/parcours-pas-a-pas.md) suit sa construction : b
 
 | Chemin | Ce que c'est |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | Le format de la fiche, v0.1 |
+| [`SPEC.md`](SPEC.md) | Le format de la fiche, v0.2 |
 | [`schema/fiche.schema.json`](schema/fiche.schema.json) | Le même format, en schéma JSON |
 | [`scripts/validate_fiches.py`](scripts/validate_fiches.py) | Le validateur |
+| [`scripts/aivibes/`](scripts/aivibes/) | Ses règles, les niveaux de confiance et le rapport |
 | [`scripts/install.py`](scripts/install.py) | Installe ai-vibes dans un projet |
 | [`tests/`](tests/) | Les tests du validateur et de l'installeur, sur Linux, macOS et Windows |
 | [`AGENTS.md`](AGENTS.md) | Les règles à déposer pour n'importe quel assistant de code |
 | [`skills/ai-vibes/`](skills/ai-vibes/SKILL.md) | Les mêmes règles, en compétence d'agent |
 | [`templates/github/`](templates/github/) | Le workflow GitHub Actions à copier |
-| [`examples/`](examples/) | Une fiche complète et relue |
+| [`examples/`](examples/) | Une fiche complète et relue, et un projet de démo avec son rapport de confiance |
 | [`docs/`](docs/fr/README.md) | La documentation, FR et EN |
 | [`guide/`](guide/fr/guide-pratique.md) | Guide pratique pour débuter : Git, branches, travailler avec une IA sans risque |
 | [`site/`](site/) | La landing page (Next.js) et ses tests en Python |
@@ -170,7 +211,7 @@ Le [parcours pas à pas](docs/fr/parcours-pas-a-pas.md) suit sa construction : b
 
 ## Feuille de route
 
-La v0.1 est un brouillon ouvert. Ensuite : des origines plus fines (code copié de source inconnue), des niveaux de confiance calculés, des règles que chacun peut ajouter, un rapport fichier par fichier de ce qui est vérifié et de ce qui ne l'est pas. Voir [ROADMAP.md](ROADMAP.md).
+La v0.2 est un brouillon ouvert : origines plus fines, niveaux de confiance calculés, second relecteur pour le code critique, règles que chacun peut ajouter et rapport fichier par fichier. Ensuite : un outil en ligne de commande `aivibes`. Voir [ROADMAP.md](ROADMAP.md).
 
 ## Contribuer
 

@@ -22,4 +22,11 @@ jobs:
         # Passed through env and quoted: a branch name is never pasted into the shell.
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: python scripts/validate_fiches.py --base "origin/$BASE_REF"
+        run: python scripts/validate_fiches.py --base "origin/$BASE_REF" --report ai-vibes-report.md
+
+      - name: Keep the trust report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-vibes-report
+          path: ai-vibes-report.md

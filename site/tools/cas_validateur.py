@@ -2,7 +2,7 @@
 """Plays four real cases with the ai-vibes validator and records what it says.
 
 For each case, a throwaway git repository is created in a temporary folder with
-a copy of scripts/validate_fiches.py and schema/, a branch changes some code,
+a copy of scripts/validate_fiches.py, scripts/aivibes/ and schema/, a branch changes some code,
 and the validator runs exactly as in CI (--base main). Its output and exit code
 are written to site/cas-validateur.json, which the page shows as is.
 
@@ -83,6 +83,8 @@ def play(key: str, code: str, card_text: str | None) -> dict:
         root = Path(tmp)
         (root / "scripts").mkdir()
         shutil.copy(REPO / "scripts" / "validate_fiches.py", root / "scripts")
+        shutil.copytree(REPO / "scripts" / "aivibes", root / "scripts" / "aivibes",
+                        ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(REPO / "schema", root / "schema")
         (root / "README.md").write_text("demo\n")
         git(root, "init", "-q", "-b", "main")

@@ -27,6 +27,10 @@ HERE = Path(__file__).resolve().parent.parent
 FILES = [
     ("AGENTS.md", "AGENTS.md"),
     ("scripts/validate_fiches.py", "scripts/validate_fiches.py"),
+    ("scripts/aivibes/__init__.py", "scripts/aivibes/__init__.py"),
+    ("scripts/aivibes/core.py", "scripts/aivibes/core.py"),
+    ("scripts/aivibes/builtin.py", "scripts/aivibes/builtin.py"),
+    ("scripts/aivibes/engine.py", "scripts/aivibes/engine.py"),
     ("scripts/requirements.txt", "scripts/requirements-ai-vibes.txt"),
     ("schema/fiche.schema.json", "schema/fiche.schema.json"),
     ("templates/github/workflows/ai-vibes.yml", ".github/workflows/ai-vibes.yml"),
@@ -34,14 +38,19 @@ FILES = [
 ]
 CARDS_DIR = ".aivibes/fiches"
 
-INSTALL_CARD = """spec: "0.1"
+INSTALL_CARD = """spec: "0.2"
 id: {id}
 scope:
   files:
     - scripts/validate_fiches.py
+    - scripts/aivibes/__init__.py
+    - scripts/aivibes/core.py
+    - scripts/aivibes/builtin.py
+    - scripts/aivibes/engine.py
 origin:
-  type: mixed
-  model: unknown
+  type: copied
+  copied_from: https://github.com/samiriggui-code/ai-vibes
+  license: MIT
   tool: ai-vibes installer
   captured: false
   date: "{date}"

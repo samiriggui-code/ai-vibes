@@ -8,7 +8,7 @@ Know which part of your code was written by AI, why it exists, what it is allowe
 and whether a human really read it. On every pull request, automatically.
 
 [![tests](https://github.com/samiriggui-code/ai-vibes/actions/workflows/tests.yml/badge.svg)](https://github.com/samiriggui-code/ai-vibes/actions/workflows/tests.yml)
-[![spec v0.1](https://img.shields.io/badge/spec-v0.1%20draft-orange)](SPEC.md)
+[![spec v0.2](https://img.shields.io/badge/spec-v0.2%20draft-orange)](SPEC.md)
 [![license: MIT + CC BY 4.0](https://img.shields.io/badge/license-MIT%20%2B%20CC%20BY%204.0-blue)](LICENSE)
 [![dependencies: PyYAML and jsonschema](https://img.shields.io/badge/deps-pyyaml%20%2B%20jsonschema-lightgrey)](scripts/requirements.txt)
 
@@ -39,12 +39,12 @@ ai-vibes attaches a short YAML **card** (*fiche*) to every change. The AI writes
 
 ```yaml
 # .aivibes/fiches/2026-12-11-cart-total.yaml
-spec: "0.1"
+spec: "0.2"
 id: 2026-12-11-cart-total
 scope:
   files: [src/cart.js]
 origin:
-  type: ai                 # human | ai | mixed
+  type: ai                 # human | ai | mixed | copied | unknown
   model: unknown           # the model, as the tool reports it
   captured: false          # declared afterwards, not recorded at generation time
 purpose: Cart total on the checkout page
@@ -66,7 +66,7 @@ Then on every pull request, the validator answers yes or no. These four answers 
 
 ## What the validator checks
 
-[`scripts/validate_fiches.py`](scripts/validate_fiches.py), about 170 lines of Python, readable in ten minutes.
+[`scripts/validate_fiches.py`](scripts/validate_fiches.py) runs small rules from [`scripts/aivibes/builtin.py`](scripts/aivibes/builtin.py), each a few lines of Python, readable in ten minutes.
 
 | Check | Result if it fails |
 | --- | --- |
@@ -79,8 +79,47 @@ Then on every pull request, the validator answers yes or no. These four answers 
 | The code changed after the review: only for cards that carry a `scope.hash` ([how to compute it](docs/en/validator.md#computing-scopehash)) | ❌ error |
 | The human review is not filled in (`TODO` or empty) | ❌ error (⚠️ warning with `--allow-pending-review`) |
 | The human approved without reading (`review.depth: none`) | ⚠️ warning, shown as is |
+| A critical card, a large change or a critical project has no second reviewer, or the same person twice (`review.second`) | ❌ error |
+| Copied code from an unknown source (`origin.copied_from: unknown`) | ⚠️ warning, and the file stays 🔴 |
+| A test listed in the card does not exist | ⚠️ warning |
 
 **Honest limits.** The capability checks are pattern searches: they catch an oversight, not someone who wants to cheat. A valid card describes the code; it does not prove the code is secure. See [the validator documentation](docs/en/validator.md).
+
+## Which code is verified, and which is not
+
+The validator gives every code file a trust level, computed from evidence it can check (never declared by hand), and can write a report:
+
+```bash
+python scripts/validate_fiches.py --report report.md   # or report.json
+```
+
+Real output on the [demo project](examples/demo-project/) ([full report](examples/demo-project/rapport.md)):
+
+| File | Origin | Level | Why (from the report) |
+| --- | --- | --- | --- |
+| `app/api/login/route.ts` | AI | 🟢 Relu par un humain | read in full by 2 people, 1 test, up to date |
+| `lib/cart.ts` | Mixed | 🟡 Vérifié par outils | tests and scans, review TODO |
+| `components/Header.tsx` | AI | 🟠 Déclaré | no test listed |
+| `lib/date-utils.js` | Copied (unknown source) | 🔴 Non vérifié | copied, source unknown |
+| `lib/session.ts` | AI | 🔴 Non vérifié | critical card: counter-review by a second developer required |
+| `scripts/deploy.sh` | No card | 🔴 Non vérifié | no card covers this file |
+
+A level says which checks happened. It never certifies that code is safe. Origins: `human`, `ai`, `mixed`, `copied` (with `copied_from`, a URL or `unknown`) and `unknown`. A second reviewer is required for critical cards, large changes, or a project declared critical; otherwise one is enough. Details in [SPEC.md](SPEC.md#trust-levels).
+
+## Add your own rules
+
+Copy it, change it, add the checks that match how you work. Without code, in `.aivibes/rules.yaml`:
+
+```yaml
+rules:
+  - id: no-eval
+    message: "eval() runs any text as code"
+    files: "**/*.{js,ts}"
+    forbid: "\\beval\\s*\\("
+    severity: error
+```
+
+Or in Python, in `.aivibes/rules/*.py` with `from aivibes import rule, Finding` (these run in CI with the same rights as your tests: review them like code, or skip them with `--no-python-rules`). Built-in rules can be turned off or softened in `.aivibes/config.yaml`. One example of each is in [examples/demo-project/.aivibes/](examples/demo-project/.aivibes/).
 
 ## Quick start (2 minutes)
 
@@ -91,11 +130,12 @@ git clone https://github.com/samiriggui-code/ai-vibes.git
 python ai-vibes/scripts/install.py path/to/your-project
 ```
 
-The installer copies six text files into your project, never overwrites an existing one (add `--dry-run` to see first, `--force` to overwrite), and creates a first card for the copied validator, because code copied from elsewhere gets a card too:
+The installer copies ten text files into your project, never overwrites an existing one (add `--dry-run` to see first, `--force` to overwrite), and creates a first card for the copied validator, because code copied from elsewhere gets a card too:
 
 ```text
 copy       AGENTS.md                            rules your coding assistant reads
 copy       scripts/validate_fiches.py           the validator
+copy       scripts/aivibes/*.py                 its rules (4 files)
 copy       scripts/requirements-ai-vibes.txt    its two dependencies
 copy       schema/fiche.schema.json             the card format, for machines
 copy       .github/workflows/ai-vibes.yml       runs the validator on every pull request
@@ -114,7 +154,7 @@ pip install -r scripts/requirements-ai-vibes.txt
 python scripts/validate_fiches.py --allow-pending-review
 ```
 
-Add `.venv/` to your `.gitignore`. Read `scripts/validate_fiches.py`, then sign its card: CI refuses unsigned cards, starting with that one.
+Add `.venv/` to your `.gitignore`. Read `scripts/validate_fiches.py` and `scripts/aivibes/`, then sign its card: CI refuses unsigned cards, starting with that one.
 
 From now on, ask your coding assistant to change something: it reads `AGENTS.md` and writes the card with the code. Full walkthrough, without GitHub and with other CI systems: [Getting started](docs/en/getting-started.md).
 
@@ -152,15 +192,16 @@ The [step-by-step journey](docs/en/step-by-step.md) follows how it was built: br
 
 | Path | What it is |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | The card format, v0.1 |
+| [`SPEC.md`](SPEC.md) | The card format, v0.2 |
 | [`schema/fiche.schema.json`](schema/fiche.schema.json) | The same format as a JSON Schema |
 | [`scripts/validate_fiches.py`](scripts/validate_fiches.py) | The validator |
+| [`scripts/aivibes/`](scripts/aivibes/) | Its rules, trust levels and report |
 | [`scripts/install.py`](scripts/install.py) | Installs ai-vibes into a project |
 | [`tests/`](tests/) | Tests of the validator and the installer, run on Linux, macOS and Windows |
 | [`AGENTS.md`](AGENTS.md) | Drop-in rules for any coding assistant |
 | [`skills/ai-vibes/`](skills/ai-vibes/SKILL.md) | The same rules as an agent skill |
 | [`templates/github/`](templates/github/) | The GitHub Actions workflow to copy |
-| [`examples/`](examples/) | A complete, reviewed card |
+| [`examples/`](examples/) | A complete, reviewed card, and a demo project with its trust report |
 | [`docs/`](docs/en/README.md) | Documentation, EN and FR |
 | [`guide/`](guide/en/practical-guide.md) | Practical guide for beginners: Git, branches, working safely with AI |
 | [`site/`](site/) | The landing page (Next.js) and its Python tests |
@@ -168,7 +209,7 @@ The [step-by-step journey](docs/en/step-by-step.md) follows how it was built: br
 
 ## Roadmap
 
-v0.1 is an open draft. Next: finer origins (copied code of unknown source), computed trust levels, rules you can add yourself, a per-file report of what is verified and what is not. See [ROADMAP.md](ROADMAP.md).
+v0.2 is an open draft: finer origins, computed trust levels, a second reviewer for critical code, rules you can add yourself and a per-file report. Next: an `aivibes` command line tool. See [ROADMAP.md](ROADMAP.md).
 
 ## Contributing
 

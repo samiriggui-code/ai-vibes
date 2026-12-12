@@ -1,0 +1,11 @@
+spec: "0.2"
+id: 2026-12-07-legacy
+scope:
+  files: [lib/legacy.js]
+origin: {type: unknown, captured: false}
+purpose: Évalue une formule saisie par l'utilisateur
+why: Déjà présent dans le projet, utilisé par la page devis
+capabilities: {network: false, shell: false}
+risks: [Exécute du texte comme du code]
+not_checked: [Qui l'a écrit, pourquoi, et ce qui l'appelle]
+review: {by: TODO, date: TODO, depth: none}

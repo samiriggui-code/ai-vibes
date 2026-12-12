@@ -1,0 +1,6 @@
+# ai-vibes settings for this repository (see SPEC.md, "Counter-review by a second developer").
+second_review:
+  project_criticality: standard
+  # Decided by the maintainer on 12 December 2026: no size threshold here.
+  # A second reviewer is still required for cards marked `criticality: critical`.
+  large_change_files: "off"

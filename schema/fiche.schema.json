@@ -2,73 +2,318 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ai-vibes card",
   "type": "object",
-  "required": ["spec", "id", "scope", "origin", "purpose", "why", "capabilities", "risks", "not_checked", "review"],
+  "required": [
+    "spec",
+    "id",
+    "scope",
+    "origin",
+    "purpose",
+    "why",
+    "capabilities",
+    "risks",
+    "not_checked",
+    "review"
+  ],
   "properties": {
-    "spec": { "type": "string", "const": "0.1" },
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "spec": {
+      "type": "string",
+      "enum": [
+        "0.1",
+        "0.2"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
     "scope": {
       "type": "object",
-      "required": ["files"],
+      "required": [
+        "files"
+      ],
       "properties": {
-        "files": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "hash": { "type": "string", "pattern": "^sha256:" }
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:"
+        }
       },
       "additionalProperties": false
     },
     "origin": {
       "type": "object",
-      "required": ["type", "captured"],
+      "required": [
+        "type",
+        "captured"
+      ],
       "properties": {
-        "type": { "enum": ["human", "ai", "mixed"] },
-        "model": { "type": "string" },
-        "tool": { "type": "string" },
-        "captured": { "type": "boolean" },
-        "date": { "type": "string" }
+        "type": {
+          "enum": [
+            "human",
+            "ai",
+            "mixed",
+            "copied",
+            "unknown"
+          ]
+        },
+        "model": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "captured": {
+          "type": "boolean"
+        },
+        "date": {
+          "type": "string"
+        },
+        "copied_from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string"
+        }
       },
       "additionalProperties": false,
-      "if": { "properties": { "type": { "enum": ["ai", "mixed"] } } },
-      "then": { "required": ["type", "captured", "model"] }
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "ai",
+              "mixed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "type",
+          "captured",
+          "model"
+        ]
+      }
     },
     "prompt": {
       "type": "object",
       "properties": {
-        "hash": { "type": "string", "pattern": "^sha256:" },
-        "ref": { "type": "string" }
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:"
+        },
+        "ref": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
-    "purpose": { "type": "string", "minLength": 3 },
-    "why": { "type": "string", "minLength": 3 },
-    "how": { "type": "string" },
+    "purpose": {
+      "type": "string",
+      "minLength": 3
+    },
+    "why": {
+      "type": "string",
+      "minLength": 3
+    },
+    "how": {
+      "type": "string"
+    },
     "capabilities": {
       "type": "object",
-      "required": ["network", "shell"],
+      "required": [
+        "network",
+        "shell"
+      ],
       "properties": {
-        "network": { "type": "boolean" },
-        "filesystem": { "enum": ["none", "read", "write"] },
-        "database": { "type": "string" },
-        "secrets": { "type": "array", "items": { "type": "string" } },
-        "shell": { "type": "boolean" }
+        "network": {
+          "type": "boolean"
+        },
+        "filesystem": {
+          "enum": [
+            "none",
+            "read",
+            "write"
+          ]
+        },
+        "database": {
+          "type": "string"
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "shell": {
+          "type": "boolean"
+        }
       },
       "additionalProperties": false
     },
-    "data": { "type": "array", "items": { "type": "string" } },
-    "risks": { "type": "array", "items": { "type": "string" } },
-    "not_checked": { "type": "array", "items": { "type": "string" } },
-    "checks": { "type": "object" },
-    "tests": { "type": "array", "items": { "type": "string" } },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checks": {
+      "type": "object"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "review": {
       "type": "object",
-      "required": ["by", "date", "depth"],
+      "required": [
+        "by",
+        "date",
+        "depth"
+      ],
       "properties": {
-        "by": { "type": "string", "minLength": 1, "pattern": "\\S" },
-        "date": { "type": "string", "minLength": 1, "pattern": "\\S" },
-        "depth": { "enum": ["full", "skimmed", "none"] }
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "depth": {
+          "enum": [
+            "full",
+            "skimmed",
+            "none"
+          ]
+        },
+        "second": {
+          "type": "object",
+          "required": [
+            "by",
+            "date",
+            "depth"
+          ],
+          "properties": {
+            "by": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "depth": {
+              "enum": [
+                "full",
+                "skimmed",
+                "none"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
+    },
+    "criticality": {
+      "enum": [
+        "light",
+        "standard",
+        "critical"
+      ]
     }
   },
   "additionalProperties": false,
-  "if": { "properties": { "origin": { "properties": { "type": { "enum": ["ai", "mixed"] } } } } },
-  "then": { "properties": { "risks": { "minItems": 1 } } }
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "ai",
+                  "mixed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "risks": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "properties": {
+              "type": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "not_checked": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "properties": {
+              "type": {
+                "const": "copied"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "origin": {
+            "required": [
+              "copied_from"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

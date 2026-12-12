@@ -4,6 +4,14 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### Spec v0.2
+- Origins `copied` (with `copied_from` and `license`) and `unknown`; `criticality`; `review.second` for a counter-review by another person.
+- Trust level per code file, computed from checkable evidence: 🔴 Non vérifié, 🟠 Déclaré, 🟡 Vérifié par outils, 🟢 Relu par un humain.
+- A second reviewer is required for critical cards, changes with more than 10 code files, or a project declared critical (v0.2 cards only).
+- Validator split into rules (`scripts/aivibes/`); add your own in `.aivibes/rules.yaml` (no code) or `.aivibes/rules/*.py`; turn built-in rules off or change their severity in `.aivibes/config.yaml`.
+- `--report report.md|report.json` writes a file-by-file report; `--summary` prints the count per level.
+- `examples/demo-project/`: a demo with its real report. v0.1 cards remain valid.
+
 ### Added
 - `scripts/install.py`: installs ai-vibes into a project in one command, never overwrites a file, `--dry-run` and `--force`.
 - `tests/`: 25 tests of the validator and the installer, run on Linux, macOS and Windows with Python 3.10 and 3.13.
