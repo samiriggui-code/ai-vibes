@@ -1,0 +1,57 @@
+spec: "0.2"
+id: 2026-12-12-signer-en-un-clic
+criticality: standard
+scope:
+  files:
+    - scripts/aivibes/signing.py
+    - scripts/aivibes/suggest.py
+    - scripts/aivibes/proofs.py
+    - scripts/aivibes/engine.py
+    - scripts/sign_fiches.py
+    - scripts/suggest_signatures.py
+    - scripts/install.py
+    - tests/test_suggest.py
+    - .github/workflows/site.yml
+    - templates/github/workflows/ai-vibes.yml
+    - site/components/Landing.tsx
+    - site/lib/content.js
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-12"
+purpose: Sign a card in one click from the pull request, under the reviewer's own GitHub account
+why: >-
+  samir found signing tiring: a line pasted with two extra spaces broke the YAML and the build.
+  He asked for signing that stays quick and effortless, and for the landing page to show it.
+how: >-
+  CI posts two GitHub suggestions on the review block of each card that waits for a human
+  ("read all" and "skimmed"). Clicking Commit suggestion makes GitHub commit the exact block
+  under the reviewer's account, verified, so the solo signature proof passes. Signing logic
+  moved to scripts/aivibes/signing.py and is shared with sign_fiches.py. Rejected: a slash
+  command that commits with the bot token (the commit would not be the reviewer's, and pushes
+  made with GITHUB_TOKEN do not re-run CI), and a GitHub App (a service to host).
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - The workflow token can now comment on pull requests (pull-requests write)
+  - Suggestions are posted for the pull request's author by default; in team mode another reviewer must sign by hand or with --signer
+  - The suggested date is the time CI ran (UTC), not the minute the reviewer clicks
+  - A reviewer can click without reading; the click proves who signed, not what was read
+not_checked:
+  - The real GitHub suggestion UI on this repository (first run is this pull request)
+  - Pull requests from forks (read-only token, the step is skipped)
+  - Cards whose review block is outside the diff (fallback comment, tested with a fake API only)
+checks:
+  tests: "74 passed (pytest tests/, Linux): 6 new in tests/test_suggest.py"
+  site: "next build ok, site tests passed"
+tests:
+  - tests/test_suggest.py
+  - tests/test_v03.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

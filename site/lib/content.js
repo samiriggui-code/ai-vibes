@@ -89,7 +89,7 @@ export const T = {
         ["La fiche", "Remplie par l'IA. La relecture reste vide.", ".aivibes/fiches/2026-12-11-landing-page.yaml"],
         ["La pull request", "Avec les cases ai-vibes à cocher.", "Pull request n°2."],
         ["Les vérifications automatiques", "Validateur, tests, CodeRabbit, Vercel.", ""],
-        ["La relecture humaine", "Un humain lit et dit honnêtement à quel point.", ""],
+        ["La relecture humaine", "Un humain lit, dit honnêtement à quel point, et signe d'un clic dans la pull request.", ""],
         ["Merge et mise en ligne", "Fusion, déploiement, branche supprimée.", ""],
       ],
       ci: {
@@ -132,6 +132,7 @@ export const T = {
         ["Il vérifie que la fiche ne ment pas", "La fiche dit « pas d'accès réseau » ? Le script cherche dans le code les appels réseau les plus courants. S'il en trouve un, il bloque. Même chose pour les commandes système. C'est une recherche de motifs, simple et imparfaite : elle attrape un oubli, pas un tricheur."],
         ["Il vérifie que rien n'échappe", "Il compare la branche avec la branche de base. Chaque fichier de code modifié doit être listé dans une fiche. Un fichier oublié, et la pull request est refusée."],
         ["Il attend la signature d'un humain", "Tant que personne n'a mis son nom et la date dans le bloc review, le validateur dit non. C'est pour ça que la CI de cette page est restée rouge jusqu'au 12 décembre 2026 : elle attendait la signature de samir, et c'était voulu."],
+        ["Il vérifie que la signature est vraiment la sienne", "Écrire « samir » dans une fiche ne suffit plus. Le validateur demande à GitHub qui a fait le commit de la signature : il doit venir du compte de samir, marqué Verified. Et si le code change après la signature, elle ne vaut plus rien : il faut relire et re-signer. Pour que ce ne soit pas une corvée, la CI pose deux boutons dans la pull request, « J'ai tout lu » et « J'ai survolé ». Un clic sur le bon, et c'est signé, sans toucher au YAML."],
       ],
       cardLead: "Le bloc que seul un humain a le droit de remplir, dans la fiche de cette page :",
       cases: {
@@ -300,7 +301,7 @@ export const T = {
         ["The card", "Filled in by the AI. Review stays empty.", ".aivibes/fiches/2026-12-11-landing-page.yaml"],
         ["The pull request", "With the ai-vibes boxes to tick.", "Pull request #2."],
         ["Automated checks", "Validator, tests, CodeRabbit, Vercel.", ""],
-        ["Human review", "A human reads and says honestly how closely.", ""],
+        ["Human review", "A human reads, says honestly how closely, and signs with one click in the pull request.", ""],
         ["Merge and release", "Merge, deploy, delete the branch.", ""],
       ],
       ci: {
@@ -343,6 +344,7 @@ export const T = {
         ["It checks that the card does not lie", "The card says \"no network access\"? The script looks in the code for the most common network calls. If it finds one, it blocks. Same for system commands. It is pattern matching, simple and imperfect: it catches an oversight, not a cheat."],
         ["It checks that nothing slips through", "It compares the branch with the base branch. Every changed code file must be listed in a card. One forgotten file, and the pull request is refused."],
         ["It waits for a human signature", "Until someone puts their name and the date in the review block, the validator says no. That is why this page's CI stayed red until 12 December 2026: it was waiting for samir's signature, and that was on purpose."],
+        ["It checks the signature is really theirs", "Writing \"samir\" in a card is no longer enough. The validator asks GitHub who made the signature commit: it must come from samir's account, marked Verified. And if the code changes after the signature, the signature is void: read again, sign again. So that this is not a chore, CI puts two buttons in the pull request, \"I read all of it\" and \"I skimmed it\". One click on the true one and it is signed, no YAML to touch."],
       ],
       cardLead: "The block only a human may fill in, in this page's card:",
       cases: {
