@@ -1,6 +1,7 @@
 """Runs every rule on every card, then computes the trust level of each code file."""
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import subprocess
@@ -49,6 +50,17 @@ class Result:
         return [f for f in self.findings if f.severity == "warning"]
 
 
+def _dates_to_str(value):
+    """YAML reads `date: 2026-12-12` (no quotes) as a date; the schema expects text."""
+    if isinstance(value, dict):
+        return {k: _dates_to_str(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_dates_to_str(v) for v in value]
+    if isinstance(value, (datetime.date, datetime.datetime)):
+        return value.isoformat()
+    return value
+
+
 def changed_files(root: Path, base: str) -> list[str]:
     proc = subprocess.run(
         ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"],
@@ -84,7 +96,7 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
             if re.search(pat, raw):
                 findings.append(Finding("error", f"semble contenir un secret ({pat})", "builtin/secrets", name))
         try:
-            card = yaml.safe_load(raw)
+            card = _dates_to_str(yaml.safe_load(raw))
         except yaml.YAMLError as exc:
             result.findings.append(Finding("error", f"YAML invalide ({exc})", "builtin/schema", name))
             continue

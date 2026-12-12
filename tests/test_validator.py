@@ -184,3 +184,11 @@ def test_reports_render(project):
     r = run(project, allow_pending_review=True)
     assert "🟠 Déclaré" in to_markdown(r)
     assert '"declared": 1' in to_json(r)
+
+
+def test_unquoted_yaml_date_is_accepted(project):
+    c = card(review={"by": "alice", "date": "DATE", "depth": "full"})
+    project.add(c)
+    p = project / ".aivibes" / "fiches" / f"{c['id']}.yaml"
+    p.write_text(p.read_text().replace("DATE", "2026-12-12"))
+    assert "builtin/schema" not in rules_hit(run(project))

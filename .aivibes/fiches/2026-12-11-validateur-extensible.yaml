@@ -37,7 +37,7 @@ not_checked:
   - Very large repositories (performance)
   - Python rules that raise exceptions (they stop the run)
 checks:
-  tests: "18 passed (pytest)"
+  tests: "19 passed (pytest)"
 tests:
   - tests/test_validator.py
 review:
