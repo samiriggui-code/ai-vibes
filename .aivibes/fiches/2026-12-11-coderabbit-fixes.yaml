@@ -53,6 +53,6 @@ checks:
   coderabbit: "17 findings on PR 1 (1 major, 16 minor), all fixed here; PR 2 review pending (free review limit)"
   tests: "validator replayed on a throwaway repo: non-ASCII file caught, directory in scope reported without crash, secret in covered file caught, empty risks rejected"
 review:
-  by: TODO
-  date: TODO
-  depth: none
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full
