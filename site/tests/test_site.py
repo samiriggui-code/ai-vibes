@@ -102,4 +102,4 @@ def test_real_validator_cases_are_shown(html):
 def test_github_screenshots_exist(html):
     for name in re.findall(r'src="/github/([\w-]+\.png)"', html):
         assert (SITE / "public" / "github" / name).exists()
-    assert len(re.findall(r'src="/github/', html)) == 4
+    assert len(re.findall(r'src="/github/', html)) == 7

@@ -68,7 +68,7 @@ export const T = {
       state: { ok: "fait", warn: "à revoir", todo: "pas encore" },
       rows: {
         validator: ["Validateur ai-vibes", "La fiche existe, respecte le format, ne ment pas sur le réseau ni les commandes."],
-        tests: ["Tests Python (pytest)", "La page affiche sa fiche et sa relecture telles quelles, ne charge rien d'extérieur."],
+        tests: ["Tests Python (pytest)", "La page affiche sa fiche et sa relecture telles quelles et ne charge rien d'extérieur. Le validateur et l'installateur ont leurs propres tests, sur Linux, macOS et Windows."],
         ai_review: ["Revue IA (Claude)", "Une IA relit le diff et cherche des bugs, avant la relecture humaine."],
         coderabbit: ["CodeRabbit", "Revue automatique de chaque pull request par une IA."],
         vercel: ["Vercel", "Aperçu de chaque pull request, puis mise en ligne."],
@@ -151,12 +151,15 @@ export const T = {
     },
     github: {
       title: "Côté GitHub, en vrai",
-      lead: "Le même mécanisme, sur le dépôt d'ai-vibes lui-même. Captures prises sur GitHub pendant la construction de cette page, sans retouche.",
+      lead: "Le même mécanisme, sur le dépôt d'ai-vibes lui-même. Captures prises sur GitHub le 11 décembre 2026, avant la relecture, puis le 12, quand samir a signé. Sans retouche.",
       shots: [
         ["branches.png", "Les branches", "main n'est jamais touchée directement. L'IA travaille sur sa branche, claude/project-thread-574sn1, et chaque branche a sa pull request. La croix rouge : 0 vérification sur 2 au vert."],
         ["pr.png", "La pull request", "Ce que l'IA propose, d'où vers où, et pourquoi. Rien n'entre dans le projet sans passer par ici."],
-        ["ci-etapes.png", "La CI, étape par étape", "Le site se construit, les 11 tests passent. Seule l'étape « Validate ai-vibes cards » échoue."],
-        ["ci-journal.png", "Ce que le validateur a répondu", "Le log brut de cette étape : trois fiches, trois relectures humaines manquantes, code de sortie 1. La pull request reste bloquée tant que samir n'a pas relu."],
+        ["ci-etapes.png", "La CI, étape par étape", "Le 11 décembre : le site se construit, les 11 tests de l'époque passent. Seule l'étape « Validate ai-vibes cards » échoue."],
+        ["ci-journal.png", "Ce que le validateur a répondu", "Le log brut de cette étape : trois fiches, trois relectures humaines manquantes, code de sortie 1. La pull request est restée bloquée tant que samir n'avait pas relu."],
+        ["signature.png", "La signature humaine", "Le 12 décembre, samir relit et signe depuis l'éditeur de GitHub : TODO devient son nom, la date et la profondeur de relecture."],
+        ["signatures-commits.png", "Une signature par fiche", "Six fiches, six commits. Croix rouge tant qu'il reste une fiche à signer, coche verte à la dernière."],
+        ["ci-verte.png", "Tout passe au vert", "Après la dernière signature, tous les contrôles passent, sur Linux, macOS et Windows. La pull request peut être fusionnée."],
       ],
     },
     tools: {
@@ -275,7 +278,7 @@ export const T = {
       state: { ok: "done", warn: "to fix", todo: "not yet" },
       rows: {
         validator: ["ai-vibes validator", "The card exists, follows the format, and does not lie about network or commands."],
-        tests: ["Python tests (pytest)", "The page shows its card and review as they are, and loads nothing from elsewhere."],
+        tests: ["Python tests (pytest)", "The page shows its card and review as they are and loads nothing from elsewhere. The validator and the installer have their own tests, on Linux, macOS and Windows."],
         ai_review: ["AI review (Claude)", "An AI reads the diff and looks for bugs, before the human review."],
         coderabbit: ["CodeRabbit", "AI review of every pull request."],
         vercel: ["Vercel", "A preview of every pull request, then production."],
@@ -358,12 +361,15 @@ export const T = {
     },
     github: {
       title: "On GitHub, for real",
-      lead: "The same mechanism, on the ai-vibes repository itself. Screenshots taken on GitHub while this page was built, untouched.",
+      lead: "The same mechanism, on the ai-vibes repository itself. Screenshots taken on GitHub on 11 December 2026, before the review, then on the 12th, when samir signed. Untouched.",
       shots: [
         ["branches.png", "The branches", "main is never touched directly. The AI works on its own branch, claude/project-thread-574sn1, and each branch has its pull request. The red cross: 0 of 2 checks green."],
         ["pr.png", "The pull request", "What the AI proposes, from where to where, and why. Nothing gets into the project without going through here."],
-        ["ci-etapes.png", "CI, step by step", "The site builds, the 11 tests pass. Only the \"Validate ai-vibes cards\" step fails."],
-        ["ci-journal.png", "What the validator answered", "The raw log of that step: three cards, three missing human reviews, exit code 1. The pull request stays blocked until samir has reviewed."],
+        ["ci-etapes.png", "CI, step by step", "On 11 December: the site builds, the 11 tests of the time pass. Only the \"Validate ai-vibes cards\" step fails."],
+        ["ci-journal.png", "What the validator answered", "The raw log of that step: three cards, three missing human reviews, exit code 1. The pull request stayed blocked until samir had reviewed."],
+        ["signature.png", "The human signature", "On 12 December, samir reviews and signs in GitHub's editor: TODO becomes his name, the date and the review depth."],
+        ["signatures-commits.png", "One signature per card", "Six cards, six commits. A red cross while a card is still unsigned, a green check on the last one."],
+        ["ci-verte.png", "Everything turns green", "After the last signature, every check passes, on Linux, macOS and Windows. The pull request can be merged."],
       ],
     },
     tools: {
