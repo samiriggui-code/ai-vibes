@@ -76,9 +76,9 @@ export default function Landing({ lang }: { lang: Lang }) {
     [extrait("AGENTS.md", "## Every change gets a card", "never fill them yourself")],
     main ? [extrait(cardPath, "^origin:", "^purpose:"), extrait(cardPath, "^capabilities:", "shell:")] : [],
     [extrait(".github/workflows/site.yml", "# Strict", "validate_fiches.py")],
-    [extrait("scripts/validate_fiches.py", "NETWORK_PATTERNS = [", "]"), extrait("scripts/validate_fiches.py", 'caps = card["capabilities"]', "code runs commands")],
-    [extrait("scripts/validate_fiches.py", "if args.base:", "not covered by any card"), extrait("scripts/validate_fiches.py", "def changed_files", "return [f")],
-    [extrait("scripts/validate_fiches.py", 'if "TODO" in', "validated without reading")],
+    [extrait("scripts/aivibes/builtin.py", "NETWORK_PATTERNS = [", "]"), extrait("scripts/aivibes/builtin.py", '@rule("builtin/network-underdeclared"', "code runs commands")],
+    [extrait("scripts/aivibes/engine.py", "if base:", "not covered by any card"), extrait("scripts/aivibes/engine.py", "def changed_files", "return [f")],
+    [extrait("scripts/aivibes/builtin.py", '@rule("builtin/pending-review"', "validated without reading")],
   ];
   const signature = main ? extrait(cardPath, "^review:", "depth:") : null;
   const ref = b.ref;

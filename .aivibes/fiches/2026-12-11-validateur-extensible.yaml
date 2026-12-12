@@ -11,6 +11,9 @@ scope:
     - schema/fiche.schema.json
     - scripts/install.py
     - site/tools/cas_validateur.py
+    - site/components/Landing.tsx
+    - site/lib/content.js
+    - site/tests/test_site.py
     - tests/test_validator.py
     - tests/test_rules.py
 origin:
@@ -41,7 +44,8 @@ not_checked:
   - Very large repositories (performance)
   - Python rules that raise exceptions (they stop the run)
 checks:
-  tests: "44 passed (pytest, Linux); merged with the v0.1 suite from PR 2"
+  tests: "45 passed (pytest, Linux); merged with the v0.1 suite from PR 2"
+  site: "next build ok, 19 site tests passed; the landing now quotes scripts/aivibes/ instead of validate_fiches.py"
 tests:
   - tests/test_validator.py
   - tests/test_rules.py
