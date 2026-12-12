@@ -43,9 +43,11 @@ def main(argv: list[str] | None = None) -> int:
                         help="do not run Python rules from .aivibes/rules/ (YAML rules still run)")
     parser.add_argument("--root", default=".", help="project folder (default: current folder)")
     args = parser.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):  # emoji levels on a Windows console
+    # Keep the console's own encoding (file names print as the shell expects), but never
+    # crash on a character it cannot show, such as the level emoji on a Windows console.
+    for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8", errors="replace")
+            stream.reconfigure(errors="replace")
 
     result = run(Path(args.root), args.base, args.allow_pending_review, not args.no_python_rules)
 
