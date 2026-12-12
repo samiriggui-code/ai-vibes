@@ -190,21 +190,47 @@ def glob_to_regex(pattern: str) -> re.Pattern:
     return re.compile(out + r"\Z")
 
 
-def code_files(root: Path) -> list[str]:
-    """Code files of the project (tracked or new), excluding .aivibes/ itself."""
+def all_files(root: Path) -> list[str]:
+    """Every file of the project (tracked or new, .gitignore respected)."""
     proc = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-        cwd=root, capture_output=True, text=True,
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=root, capture_output=True,
     )
     if proc.returncode == 0:
-        names = proc.stdout.splitlines()
+        names = [n for n in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if n]
     else:
-        names = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
-    return sorted(
-        n for n in set(names)
-        if suffix(n) in CODE_SUFFIXES and not n.startswith(".aivibes/")
-        and (root / n).is_file()
-    )
+        names = [p.relative_to(root).as_posix() for p in root.rglob("*")
+                 if p.is_file() and ".git" not in p.relative_to(root).parts]
+    return sorted(n for n in set(names) if (root / n).is_file())
+
+
+def code_files(root: Path) -> list[str]:
+    """Code files of the project (tracked or new), excluding .aivibes/ itself."""
+    return [n for n in all_files(root)
+            if suffix(n) in CODE_SUFFIXES and not n.startswith(".aivibes/")]
+
+
+def is_pattern(entry: str) -> bool:
+    return any(c in entry for c in "*?{")
+
+
+def expand_scope(entries: list[str], files: list[str]) -> tuple[list[str], list[str]]:
+    """Literal paths are kept as is; patterns (src/pay/**) become the files they match.
+
+    Returns (files, patterns that matched nothing). Files under .aivibes/ never match a pattern.
+    """
+    out: list[str] = []
+    empty: list[str] = []
+    for entry in entries:
+        if not is_pattern(entry):
+            out.append(entry)
+            continue
+        rx = glob_to_regex(entry)
+        hits = [f for f in files if rx.match(f) and not f.startswith(".aivibes/")]
+        if not hits:
+            empty.append(entry)
+        out.extend(hits)
+    return list(dict.fromkeys(out)), empty
 
 
 # --------------------------------------------------------------------------- loading rules

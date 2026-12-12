@@ -130,12 +130,13 @@ git clone https://github.com/samiriggui-code/ai-vibes.git
 python ai-vibes/scripts/install.py path/to/your-project
 ```
 
-The installer copies ten text files into your project, never overwrites an existing one (add `--dry-run` to see first, `--force` to overwrite), and creates a first card for the copied validator, because code copied from elsewhere gets a card too:
+The installer copies twelve text files into your project, never overwrites an existing one (add `--dry-run` to see first, `--force` to overwrite), and creates a first card for the copied validator, because code copied from elsewhere gets a card too:
 
 ```text
 copy       AGENTS.md                            rules your coding assistant reads
 copy       scripts/validate_fiches.py           the validator
-copy       scripts/aivibes/*.py                 its rules (4 files)
+copy       scripts/aivibes/*.py                 its rules and GitHub proofs (5 files)
+copy       scripts/sign_fiches.py               signs cards without editing YAML
 copy       scripts/requirements-ai-vibes.txt    its two dependencies
 copy       schema/fiche.schema.json             the card format, for machines
 copy       .github/workflows/ai-vibes.yml       runs the validator on every pull request
@@ -209,7 +210,7 @@ The [step-by-step journey](docs/en/step-by-step.md) follows how it was built: br
 
 ## Roadmap
 
-v0.2 is an open draft: finer origins, computed trust levels, a second reviewer for critical code, rules you can add yourself and a per-file report. Next: an `aivibes` command line tool. See [ROADMAP.md](ROADMAP.md).
+v0.2 is an open draft: finer origins, computed trust levels, a second reviewer for critical code, rules you can add yourself and a per-file report. Validator v0.3 adds what large projects need (glob patterns, a legacy card, `sign_fiches.py`) and proofs read from GitHub: checks, Vercel, CodeRabbit, and who really signed each card ([details](docs/en/validator.md#large-projects-and-github-proofs-v03)). Next: signed attestations. See [ROADMAP.md](ROADMAP.md).
 
 ## Contributing
 

@@ -1,0 +1,63 @@
+spec: "0.2"
+id: 2026-12-12-validateur-preuves
+criticality: standard
+scope:
+  files:
+    - scripts/aivibes/core.py
+    - scripts/aivibes/engine.py
+    - scripts/aivibes/proofs.py
+    - scripts/validate_fiches.py
+    - scripts/sign_fiches.py
+    - scripts/install.py
+    - tests/test_v03.py
+    - .aivibes/config.yaml
+    - .github/workflows/site.yml
+    - templates/github/workflows/ai-vibes.yml
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-12"
+purpose: Validator v0.3 for large, busy projects, and proofs read from GitHub instead of trusting the card
+why: >-
+  samir asked what happens with 10,000 files and many pull requests, and what proves that
+  GitHub, Vercel, CodeRabbit or a reviewer really validated a change. He approved this design
+  ("Go v0.3") on 12 December.
+how: >-
+  Glob patterns in scope.files are expanded against the Git file list before any rule runs;
+  with --base, only cards added or changed in the pull request cover its changes, so a legacy
+  card (**, origin unknown) shows old code without hiding new code. proofs.py reads check runs,
+  commit statuses, reviews and the signature commit from the GitHub REST API with the standard
+  library (urllib), so no new dependency. Solo mode checks that the commit which wrote the
+  card's by: line is from that GitHub account and verified, because GitHub forbids approving
+  your own pull request. sign_fiches.py rewrites only the review block. Rejected: the PyGithub
+  dependency, the GraphQL API (needs more token rights), a waiting loop for running checks
+  (pending is reported instead), and artifact attestations (planned for v0.4).
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - The CI token is sent to the GitHub API; the workflows give it read-only permissions
+  - Checks still running when the validator runs are only a warning, so a later failure is not caught by this job
+  - Solo mode trusts GitHub's account mapping and Verified badge; a stolen account or signing key passes
+  - git log -G finds the last commit that changed a by line; a history rewrite or shallow clone (fetch-depth 1) breaks the proof
+  - More than 1,000 check runs or reviews are not read (10 pages of 100)
+  - A legacy card with ** can hide that a project has no real review; the report shows those files as unverified
+not_checked:
+  - Real GitHub API answers (tests use a fake API); first real run is this pull request
+  - GitHub Enterprise Server API differences
+  - GitLab and other forges
+  - Performance on a repository with 10,000 files
+checks:
+  tests: "64 passed (pytest tests/, Linux): 18 new in tests/test_v03.py"
+  site: "next build ok, 19 site tests passed"
+tests:
+  - tests/test_v03.py
+  - tests/test_rules.py
+  - tests/test_validator.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

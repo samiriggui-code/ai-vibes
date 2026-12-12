@@ -15,6 +15,8 @@ python scripts/validate_fiches.py [--base <git ref>] [--allow-pending-review]
 | *(none)* | Checks every card. A card without a human review is an error. |
 | `--base origin/main` | Also requires every code file changed since `origin/main` to be covered by a card. This is what CI uses. |
 | `--allow-pending-review` | A missing human review becomes a warning. For local runs and for the AI, never for the merge check. |
+| `--report report.md` | Writes the file-by-file report (`.json` for machines), with the GitHub proofs when there are any. |
+| `--no-proofs` | Does not ask GitHub for proofs (see [GitHub proofs](#verify-instead-of-trusting)). |
 
 Run it from the root of your project: it looks for `.aivibes/fiches/` in the current folder.
 
@@ -54,6 +56,50 @@ python -c "import sys; sys.path.insert(0, 'scripts'); from validate_fiches impor
 ```
 
 Paste the result as `scope.hash` when you sign the card. If anyone changes those files later, the card becomes stale and CI refuses it until someone reviews again.
+
+## Large projects and GitHub proofs (v0.3)
+
+### A 10,000-file project
+
+- **Only files changed by the pull request** need a card (`--base`). The rest of the repository is not re-checked on every PR.
+- **Patterns in `scope.files`**: `src/payments/**` covers the whole folder, `src/**/*.test.ts` every test. A pattern that matches no file is an error.
+- **A legacy card** for code written before ai-vibes: `scope.files: ["**"]`, `origin.type: unknown`, and in `not_checked` what was never reviewed. It makes existing code visible (🔴 in the report) without blocking anyone. It does not cover new changes: a file changed in a PR must be covered by a card added or changed in that same PR.
+- **Sign many cards at once**, without editing YAML by hand:
+
+```bash
+python scripts/sign_fiches.py --by your-github-login --pending           # every TODO card
+python scripts/sign_fiches.py --by another-login --second .aivibes/fiches/2026-12-12-x.yaml
+```
+
+Only the `review:` block changes; a `review:` line deleted by mistake is repaired.
+
+### Verify instead of trusting
+
+A card can say "tests green" or "reviewed by samir". With a `proofs:` section in `.aivibes/config.yaml`, the validator asks GitHub, on the pull request's head commit:
+
+```yaml
+proofs:
+  checks: required        # the PR's other checks are green
+  vercel: required        # the PR's Vercel deployment succeeded
+  coderabbit: optional    # CodeRabbit reviewed (it skips repositories with fewer than 10 stars)
+  approval: solo          # solo | team | off
+  ignore_checks: [Vercel Preview Comments]
+```
+
+| Level | Proof missing or failed | Proof not there yet (running) |
+| --- | --- | --- |
+| `required` | error | warning |
+| `optional` | warning | info |
+| `off` | not asked | |
+
+**Who really signed?** GitHub does not let you approve your own pull request. Two modes:
+
+- `approval: team`: `review.by` (and `review.second.by`) must be a GitHub login that clicked *Approve* on the PR's latest commit, and not the PR's author.
+- `approval: solo` (one maintainer): the commit that wrote the card's `by:` line must come from the same GitHub account as `review.by`, and be marked *Verified* by GitHub. Edits made on github.com always are. If someone else writes your name, the card turns 🔴.
+
+The report (`--report`) gains a "Preuve de signature" column and a "Preuves GitHub" table with links; in CI the workflow shows it on the run page. It needs a read-only token (`GITHUB_TOKEN` with `contents`, `pull-requests`, `checks`, `statuses` set to `read`), already set in [the workflow template](../../templates/github/workflows/ai-vibes.yml). Without a pull request context (locally, for instance), proofs are marked "not checked": nothing is invented. `--no-proofs` skips them.
+
+Limits: checks running at the same time as the validator are "pending" (a warning, not an error). A proof says who signed, not what they read.
 
 ## What it does not do
 
