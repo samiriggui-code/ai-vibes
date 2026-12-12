@@ -12,7 +12,7 @@ and whether a human really read it. On every pull request, automatically.
 [![license: MIT + CC BY 4.0](https://img.shields.io/badge/license-MIT%20%2B%20CC%20BY%204.0-blue)](LICENSE)
 [![dependencies: PyYAML and jsonschema](https://img.shields.io/badge/deps-pyyaml%20%2B%20jsonschema-lightgrey)](scripts/requirements.txt)
 
-[**Live page**](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) · [Quick start](#quick-start-2-minutes) · [Documentation](docs/en/README.md) · [Card format](SPEC.md) · [Lire en français](README.fr.md)
+[**Live page**](https://ai-vibes-virid.vercel.app) · [Quick start](#quick-start-2-minutes) · [Documentation](docs/en/README.md) · [Card format](SPEC.md) · [Lire en français](README.fr.md)
 
 <img src="docs/images/readme/en-landing.png" alt="The ai-vibes landing page" width="820">
 
@@ -60,7 +60,7 @@ review:
   depth: full              # full | skimmed | none, shown as is
 ```
 
-Then on every pull request, the validator answers yes or no. These four answers are real outputs, recorded while the [live page](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) was built:
+Then on every pull request, the validator answers yes or no. These four answers are real outputs, recorded while the [live page](https://ai-vibes-virid.vercel.app) was built:
 
 <img src="docs/images/readme/en-cas.png" alt="Four real runs of the validator: code with no card, a card that lies, a card not reviewed yet, an honest reviewed card" width="820">
 
@@ -133,7 +133,7 @@ Works with any language that lives in Git (JS/TS, Python, Go, PHP, Ruby, Rust, J
 
 ## This repository practices what it preaches
 
-The [landing page](site/) was written by an AI. It shows its own card, the validator report and the state of its human review, **even while nobody has reviewed it yet**. Its pull request is red on purpose until a human signs. On 12 December 2026 the maintainer reviewed and signed the six cards from GitHub, and CI turned green: [see the screenshots](docs/en/getting-started.md#signing-from-the-browser-a-real-example).
+The [landing page](site/) was written by an AI. It shows its own card, the validator report and the state of its human review, **even while nobody has reviewed it yet**. Its pull request stayed red on purpose until a human signed. On 12 December 2026 the maintainer reviewed and signed the six cards from GitHub, and CI turned green: [see the screenshots](docs/en/getting-started.md#signing-from-the-browser-a-real-example).
 
 <table>
 <tr>

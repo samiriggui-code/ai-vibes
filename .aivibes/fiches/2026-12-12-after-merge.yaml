@@ -1,0 +1,43 @@
+spec: "0.1"
+id: 2026-12-12-after-merge
+scope:
+  files:
+    - site/lib/card.js
+    - site/lib/content.js
+    - site/tests/test_site.py
+    - README.md
+    - README.fr.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-12T12:35:00+01:00"
+purpose: Bring the live page and the READMEs up to date after the first merge to main
+why: >-
+  After PR 1 and PR 2 were merged, the READMEs still pointed at the branch preview link,
+  which no longer follows main, and the page still said its CI was red and waiting for a
+  signature. The page also showed the card of a small fix-up change instead of the card
+  that built it, so its tests and review checks read "not yet" although they were done.
+how: >-
+  READMEs now link to the production address ai-vibes-virid.vercel.app. Two sentences of
+  the page moved to the past tense. siteCards() now puts first the card that covers the
+  most site/ files, so the page shows the landing-page card; the Python test helper uses
+  the same order. Rejected: hard-coding the landing-page card name (breaks for adopters
+  who copy the site), and merging the checks of every card (would mix claims made at
+  different times).
+capabilities:
+  network: false
+  filesystem: read
+  shell: false
+risks:
+  - If a later card covers more site files than the landing-page card, the page switches to it; that is intended but could surprise.
+  - The production address is the one Vercel assigned; it changes if the project is renamed or a custom domain is added.
+not_checked:
+  - The production page after this change is deployed (checked on a local build only)
+tests:
+  - site/tests/test_site.py (19 tests, rebuilt and run locally after the change)
+review:
+  by: TODO
+  date: TODO
+  depth: none

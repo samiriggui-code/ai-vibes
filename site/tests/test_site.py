@@ -20,7 +20,9 @@ PAGES = {"fr": OUT / "index.html", "en": OUT / "en" / "index.html"}
 
 def site_cards() -> list[dict]:
     cards = [yaml.safe_load(p.read_text()) for p in sorted(CARDS.glob("*.y*ml"))]
-    return [c for c in cards if any(f.startswith("site/") for f in c["scope"]["files"])]
+    cards = [c for c in cards if any(f.startswith("site/") for f in c["scope"]["files"])]
+    # Same order as site/lib/card.js: the card covering the most site files first.
+    return sorted(cards, key=lambda c: -sum(f.startswith("site/") for f in c["scope"]["files"]))
 
 
 @pytest.fixture(scope="module", params=sorted(PAGES))
