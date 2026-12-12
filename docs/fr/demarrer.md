@@ -92,6 +92,24 @@ review:
 
 `depth: none` est permis. Le validateur l'accepte avec un avertissement et la fiche l'affiche tel quel. Ce qu'ai-vibes refuse, c'est de faire semblant.
 
+### Signer depuis le navigateur (exemple réel)
+
+Pas besoin de terminal pour signer. Sur GitHub, ouvre la fiche dans ta branche, clique sur le crayon (« Edit this file »), remplace les trois lignes du bloc `review`, puis clique sur **Commit changes…** et garde « Commit directly to the … branch ».
+
+C'est ce qu'a fait le mainteneur de ce dépôt le 12 décembre 2026 pour les six fiches de la [PR 2](https://github.com/samiriggui-code/ai-vibes/pull/2). Voici ce que GitHub montre ensuite.
+
+Le commit de signature, ligne par ligne : `TODO` devient un nom, une date et une profondeur de relecture.
+
+![Commit de signature : by, date et depth remplacent TODO dans le bloc review](../images/signature/1-diff.png)
+
+Les six commits de signature. Les cinq premiers restent marqués d'une croix rouge : il reste des fiches non signées. Le sixième, la dernière signature, passe au vert.
+
+![Les six commits de signature dans la PR 2 : croix rouges puis coche verte au dernier](../images/signature/2-commits.png)
+
+Après la dernière signature, tous les contrôles de la pull request passent, sur Linux, macOS et Windows.
+
+![Les contrôles de la PR 2 au vert après la dernière signature](../images/signature/3-checks.png)
+
 ## 4. La pull request
 
 ```bash

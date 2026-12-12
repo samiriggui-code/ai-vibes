@@ -135,7 +135,7 @@ Fonctionne avec tout langage qui vit dans Git (JS/TS, Python, Go, PHP, Ruby, Rus
 
 ## Ce dépôt s'applique sa propre règle
 
-La [landing page](site/) a été écrite par une IA. Elle affiche sa propre fiche, le rapport du validateur et l'état de sa relecture humaine, **même tant que personne ne l'a relue**. Sa pull request est rouge exprès, jusqu'à ce qu'un humain signe.
+La [landing page](site/) a été écrite par une IA. Elle affiche sa propre fiche, le rapport du validateur et l'état de sa relecture humaine, **même tant que personne ne l'a relue**. Sa pull request est rouge exprès, jusqu'à ce qu'un humain signe. Le 12 décembre 2026, le mainteneur a relu et signé les six fiches depuis GitHub, et la CI est passée au vert : [voir les captures](docs/fr/demarrer.md#signer-depuis-le-navigateur-exemple-réel).
 
 <table>
 <tr>

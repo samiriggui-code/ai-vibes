@@ -133,7 +133,7 @@ Works with any language that lives in Git (JS/TS, Python, Go, PHP, Ruby, Rust, J
 
 ## This repository practices what it preaches
 
-The [landing page](site/) was written by an AI. It shows its own card, the validator report and the state of its human review, **even while nobody has reviewed it yet**. Its pull request is red on purpose until a human signs.
+The [landing page](site/) was written by an AI. It shows its own card, the validator report and the state of its human review, **even while nobody has reviewed it yet**. Its pull request is red on purpose until a human signs. On 12 December 2026 the maintainer reviewed and signed the six cards from GitHub, and CI turned green: [see the screenshots](docs/en/getting-started.md#signing-from-the-browser-a-real-example).
 
 <table>
 <tr>

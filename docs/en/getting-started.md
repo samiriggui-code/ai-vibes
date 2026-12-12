@@ -92,6 +92,24 @@ review:
 
 `depth: none` is allowed. The validator accepts it with a warning and the card shows it as is. What ai-vibes refuses is pretending.
 
+### Signing from the browser (a real example)
+
+You do not need a terminal to sign. On GitHub, open the card on your branch, click the pencil ("Edit this file"), replace the three lines of the `review` block, then click **Commit changes…** and keep "Commit directly to the … branch".
+
+That is what this repository's maintainer did on 12 December 2026 for the six cards of [PR 2](https://github.com/samiriggui-code/ai-vibes/pull/2). Here is what GitHub shows afterwards.
+
+The signing commit, line by line: `TODO` becomes a name, a date and a review depth.
+
+![Signing commit: by, date and depth replace TODO in the review block](../images/signature/1-diff.png)
+
+The six signing commits. The first five keep a red cross, because some cards are still unsigned. The sixth, the last signature, turns green.
+
+![The six signing commits in PR 2: red crosses, then a green check on the last one](../images/signature/2-commits.png)
+
+After the last signature, every check of the pull request passes, on Linux, macOS and Windows.
+
+![PR 2 checks green after the last signature](../images/signature/3-checks.png)
+
 ## 4. The pull request
 
 ```bash
