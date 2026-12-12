@@ -104,6 +104,13 @@ The report (`--report`) gains a "Preuve de signature" column and a "Preuves GitH
 
 Limits: checks running at the same time as the validator are "pending" (a warning, not an error). A proof says who signed, not what they read.
 
+### Protect `main`, wait for checks, sign the report
+
+- **`main` protected**: in this repository nothing enters `main` without a pull request, and a pull request cannot be merged until `cards-and-tests` (the validator) is green. GitHub setting: *Settings → Branches → Branch protection rule* on `main`, tick *Require a pull request before merging* (0 approvals, since you cannot approve your own PR) and *Require status checks to pass* with `cards-and-tests`. The workflow therefore runs on every pull request, with no path filter.
+- **Wait for checks**: `proofs.wait_for_checks: 900` makes the validator wait up to 15 minutes while the other tests and Vercel finish. A late failure is caught instead of being a mere warning.
+- **Merges made by the AI**: GitHub shows them under the account of the human whose token the AI uses. The merge commit message tells the truth: `Merged-by: Claude Code (AI)` and `Requested-by: <login>` (rule in `AGENTS.md`).
+- **Signed report**: CI writes the report as JSON and GitHub signs it (Sigstore attestation). Anyone can later check that this exact report came from this workflow, on this commit: download the run's `ai-vibes-report` artifact, then `gh attestation verify ai-vibes-report.json -R samiriggui-code/ai-vibes`. Free for public repositories.
+
 ## What it does not do
 
 Being clear about this is part of the method.

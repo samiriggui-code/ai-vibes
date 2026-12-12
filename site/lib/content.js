@@ -90,7 +90,7 @@ export const T = {
         ["La pull request", "Avec les cases ai-vibes à cocher.", "Pull request n°2."],
         ["Les vérifications automatiques", "Validateur, tests, CodeRabbit, Vercel.", ""],
         ["La relecture humaine", "Un humain lit, dit honnêtement à quel point, et signe d'un clic dans la pull request.", ""],
-        ["Merge et mise en ligne", "Fusion, déploiement, branche supprimée.", ""],
+        ["Merge et mise en ligne", "Fusion seulement si tout est vert (main est protégée), déploiement, rapport signé par GitHub. Si c'est l'IA qui fusionne, le commit de fusion le dit.", ""],
       ],
       ci: {
         none: "Aperçu local : pas de rapport de validation.",
@@ -302,7 +302,7 @@ export const T = {
         ["The pull request", "With the ai-vibes boxes to tick.", "Pull request #2."],
         ["Automated checks", "Validator, tests, CodeRabbit, Vercel.", ""],
         ["Human review", "A human reads, says honestly how closely, and signs with one click in the pull request.", ""],
-        ["Merge and release", "Merge, deploy, delete the branch.", ""],
+        ["Merge and release", "Merge only when everything is green (main is protected), deploy, report signed by GitHub. When the AI merges, the merge commit says so.", ""],
       ],
       ci: {
         none: "Local preview: no validation report.",

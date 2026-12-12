@@ -104,6 +104,13 @@ Le rapport (`--report`) gagne une colonne « Preuve de signature » et un tablea
 
 Limites : les checks qui tournent en même temps que le validateur sont « en cours » (avertissement, pas erreur). La preuve dit qui a signé, pas ce qu'il a lu.
 
+### Protéger `main`, attendre les checks, signer le rapport
+
+- **`main` protégée** : sur ce dépôt, rien n'entre dans `main` sans pull request, et la pull request ne peut pas être fusionnée tant que `cards-and-tests` (le validateur) n'est pas vert. Réglage GitHub : *Settings → Branches → Branch protection rule* sur `main`, cocher *Require a pull request before merging* (0 approbation, puisqu'on ne peut pas approuver sa propre PR) et *Require status checks to pass*, avec `cards-and-tests`. Le workflow tourne donc sur toutes les pull requests, sans filtre de chemins.
+- **Attendre la fin des checks** : `proofs.wait_for_checks: 900` fait patienter le validateur jusqu'à 15 minutes pendant que les autres tests et Vercel finissent. Un échec tardif est attrapé au lieu d'être un simple avertissement.
+- **Fusions faites par l'IA** : GitHub les affiche au nom de l'humain dont l'IA utilise le jeton. Le message du commit de fusion dit la vérité : `Merged-by: Claude Code (AI)` et `Requested-by: <login>` (règle dans `AGENTS.md`).
+- **Rapport signé** : la CI écrit le rapport en JSON et GitHub le signe (attestation Sigstore). N'importe qui peut vérifier plus tard que ce rapport exact sort de ce workflow, sur ce commit : télécharger l'artefact `ai-vibes-report` du run, puis `gh attestation verify ai-vibes-report.json -R samiriggui-code/ai-vibes`. Gratuit pour les dépôts publics.
+
 ## Ce qu'il ne fait pas
 
 Le dire clairement fait partie de la méthode.

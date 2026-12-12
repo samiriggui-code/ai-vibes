@@ -8,5 +8,6 @@ proofs:
   vercel: required        # the Vercel preview deployment succeeded
   coderabbit: optional    # CodeRabbit skips this repository (fewer than 10 stars)
   approval: solo          # one maintainer: the signature commit must be his, verified by GitHub
+  wait_for_checks: 900    # wait up to 15 min for the other checks before judging them
   ignore_checks:
     - Vercel Preview Comments

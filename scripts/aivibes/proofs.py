@@ -8,6 +8,7 @@ Runs once per pull request, after the card rules. Configured in .aivibes/config.
       coderabbit: off       # a "CodeRabbit" status or review exists
       approval: solo        # solo | team | off
       ignore_checks: []     # check run names not to wait for
+      wait_for_checks: 900  # seconds to wait for running checks before judging (0: do not wait)
 
 Each proof is required (missing or failed = error), optional (= warning) or off.
 approval: team  -> review.by (and review.second.by) must be GitHub logins that approved
@@ -23,7 +24,7 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
+import time
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -85,6 +86,22 @@ def http_get(url: str, token: str):
     })
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+# Replaced in tests, so waiting costs no real time.
+sleep = time.sleep
+clock = time.monotonic
+
+
+def waiting(fetch, wait: int, every: int = 20):
+    """Call fetch() until its proof is no longer pending, or `wait` seconds have passed."""
+    deadline = clock() + wait
+    while True:
+        proof = fetch()
+        if proof.status != "pending" or clock() >= deadline:
+            return proof
+        print(f"waiting for {proof.name}: {proof.detail}", flush=True)
+        sleep(every)
 
 
 @dataclass
@@ -205,10 +222,11 @@ def run_proofs(root: Path, config: dict, gh: GitHub | None, changed_cards: dict[
                        "optional")
         return res
     ignore = set(cfg.get("ignore_checks") or [])
+    wait = int(cfg.get("wait_for_checks") or 0)
     if wanted["checks"] != "off":
-        _judge(res, check_runs(gh, ignore), wanted["checks"])
+        _judge(res, waiting(lambda: check_runs(gh, ignore), wait), wanted["checks"])
     if wanted["vercel"] != "off":
-        _judge(res, commit_status(gh, "vercel", "vercel"), wanted["vercel"])
+        _judge(res, waiting(lambda: commit_status(gh, "vercel", "vercel"), wait), wanted["vercel"])
     if wanted["coderabbit"] != "off":
         _judge(res, coderabbit(gh), wanted["coderabbit"])
     mode = wanted["approval"]

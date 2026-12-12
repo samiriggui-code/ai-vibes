@@ -1,0 +1,54 @@
+spec: "0.2"
+id: 2026-12-12-main-protegee-rapport-signe
+criticality: standard
+scope:
+  files:
+    - scripts/aivibes/proofs.py
+    - scripts/validate_fiches.py
+    - tests/test_v03.py
+    - .aivibes/config.yaml
+    - .github/workflows/site.yml
+    - AGENTS.md
+    - site/lib/content.js
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-12"
+purpose: Protect main, wait for the other checks before judging them, mark AI merges, and have GitHub sign the report
+why: >-
+  samir asked to chain the remaining improvements after one-click signing. The 12 December
+  audit showed main was not protected, running checks were only warnings, and merges made by
+  the AI appeared under samir's name.
+how: >-
+  The validator polls GitHub (every 20 s, up to proofs.wait_for_checks seconds) while other
+  checks or Vercel are pending. The site workflow loses its path filter so main can require
+  cards-and-tests on every pull request; branch protection is set after merge (pull request
+  and that check required, no approval count since GitHub forbids approving your own PR,
+  admins can still bypass). The JSON report is signed with actions/attest-build-provenance@v4
+  (Sigstore, free for public repositories). AI merges are marked by a rule in AGENTS.md and
+  the merge commit message. Rejected: a separate workflow_run job to wait for checks (a
+  second check to require and to understand), and signing the Markdown report (JSON is the
+  machine-checkable one).
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - The validator job can now last up to 15 more minutes while it waits for other checks
+  - The workflow token gains id-token write and attestations write (needed to sign the report)
+  - Docs-only pull requests now run the full site job (about 2 minutes)
+  - The merge marking is a convention in the commit message; nothing enforces it
+not_checked:
+  - The attestation step on this repository (first run is this pull request)
+  - Branch protection behaviour with the GitHub merge button (set after this pull request is merged)
+checks:
+  tests: "76 passed (pytest tests/, Linux): 2 new tests for waiting"
+  site: "next build ok, site tests passed"
+tests:
+  - tests/test_v03.py
+review:
+  by: samiriggui-code
+  date: "2026-12-12"
+  depth: full

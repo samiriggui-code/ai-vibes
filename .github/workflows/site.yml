@@ -2,20 +2,19 @@ name: site
 
 # Checks the landing page the way ai-vibes asks every project to:
 # cards valid and honest, every changed file covered, tests green.
+# Runs on every pull request: main is protected and requires this check, so a
+# pull request that skipped it could never be merged.
 on:
   pull_request:
-    paths:
-      - "site/**"
-      - ".aivibes/**"
-      - "scripts/**"
-      - "schema/**"
-      - ".github/workflows/site.yml"
 
 # Read-only token for the proofs (checks, Vercel, signatures); pull-requests: write
 # only to post the one-click signature suggestions.
 permissions:
   contents: read
   pull-requests: write
+  # Signed attestation of the report (Sigstore, stored by GitHub): see the last step.
+  id-token: write
+  attestations: write
   checks: read
   statuses: read
 
@@ -54,7 +53,9 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/validate_fiches.py --base "origin/$BASE_REF" --report ai-vibes-report.md
+        run: >-
+          python scripts/validate_fiches.py --base "origin/$BASE_REF"
+          --report ai-vibes-report.md --report ai-vibes-report.json
 
       # Cards waiting for a human get a "Commit suggestion" button: one click signs them.
       - name: Suggest one-click signatures
@@ -68,3 +69,21 @@ jobs:
       - name: Show the ai-vibes report
         if: always()
         run: cat ai-vibes-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # GitHub signs the JSON report: anyone can check later that this exact report
+      # came from this workflow, on this commit, with: gh attestation verify
+      # ai-vibes-report.json -R samiriggui-code/ai-vibes
+      - name: Sign the report (attestation)
+        if: always() && hashFiles('ai-vibes-report.json') != ''
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: ai-vibes-report.json
+
+      - name: Keep the report
+        if: always() && hashFiles('ai-vibes-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-vibes-report
+          path: |
+            ai-vibes-report.md
+            ai-vibes-report.json
