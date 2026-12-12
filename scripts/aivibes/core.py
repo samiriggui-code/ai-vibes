@@ -190,21 +190,47 @@ def glob_to_regex(pattern: str) -> re.Pattern:
     return re.compile(out + r"\Z")
 
 
-def code_files(root: Path) -> list[str]:
-    """Code files of the project (tracked or new), excluding .aivibes/ itself."""
+def all_files(root: Path) -> list[str]:
+    """Every file of the project (tracked or new, .gitignore respected)."""
     proc = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-        cwd=root, capture_output=True, text=True,
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=root, capture_output=True,
     )
     if proc.returncode == 0:
-        names = proc.stdout.splitlines()
+        names = [n for n in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if n]
     else:
-        names = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
-    return sorted(
-        n for n in set(names)
-        if suffix(n) in CODE_SUFFIXES and not n.startswith(".aivibes/")
-        and (root / n).is_file()
-    )
+        names = [p.relative_to(root).as_posix() for p in root.rglob("*")
+                 if p.is_file() and ".git" not in p.relative_to(root).parts]
+    return sorted(n for n in set(names) if (root / n).is_file())
+
+
+def code_files(root: Path) -> list[str]:
+    """Code files of the project (tracked or new), excluding .aivibes/ itself."""
+    return [n for n in all_files(root)
+            if suffix(n) in CODE_SUFFIXES and not n.startswith(".aivibes/")]
+
+
+def is_pattern(entry: str) -> bool:
+    return any(c in entry for c in "*?{")
+
+
+def expand_scope(entries: list[str], files: list[str]) -> tuple[list[str], list[str]]:
+    """Literal paths are kept as is; patterns (src/pay/**) become the files they match.
+
+    Returns (files, patterns that matched nothing). Files under .aivibes/ never match a pattern.
+    """
+    out: list[str] = []
+    empty: list[str] = []
+    for entry in entries:
+        if not is_pattern(entry):
+            out.append(entry)
+            continue
+        rx = glob_to_regex(entry)
+        hits = [f for f in files if rx.match(f) and not f.startswith(".aivibes/")]
+        if not hits:
+            empty.append(entry)
+        out.extend(hits)
+    return list(dict.fromkeys(out)), empty
 
 
 # --------------------------------------------------------------------------- loading rules
@@ -279,6 +305,47 @@ def apply_config(rules: list[Rule], config: dict) -> list[Rule]:
             r = Rule(r.id, r.description, r.check, level, r.source)
         kept.append(r)
     return kept
+
+
+# --------------------------------------------------------------------------- signatures
+
+REVIEW_LINE = re.compile(r"^[+-]\s+(by|date|depth):")
+
+
+def signature_commit(root: Path, card_path: str) -> str | None:
+    """The last commit that changed a review line (by, date or depth) of this card.
+
+    Read from the diff, line by line: a commit that only puts back a lost `review:`
+    key does not count as a signature, the commit that wrote the values does.
+    """
+    proc = subprocess.run(["git", "log", "--format=%x00%H", "-p", "-U0", "--", card_path],
+                          cwd=root, capture_output=True)
+    if proc.returncode != 0:
+        return None
+    for chunk in proc.stdout.decode("utf-8", "replace").split("\0")[1:]:
+        sha, _, diff = chunk.partition("\n")
+        if any(REVIEW_LINE.match(line) for line in diff.splitlines()):
+            return sha.strip()
+    return None
+
+
+def commits_after(root: Path, since: str, base: str, paths: list[str]) -> list[tuple[str, str, str]]:
+    """Commits of this branch made after `since` that change one of `paths`.
+
+    (sha, author, subject), newest first. Merges and commits already on `base`
+    (other pull requests brought in by a merge) are left out.
+    """
+    if not paths:
+        return []
+    proc = subprocess.run(
+        ["git", "log", "--no-merges", "--format=%H%x00%an%x00%s", f"{since}..HEAD", f"^{base}", "--", *paths],
+        cwd=root, capture_output=True)
+    out = []
+    for line in proc.stdout.decode("utf-8", "replace").splitlines():
+        parts = line.split("\0")
+        if len(parts) == 3:
+            out.append((parts[0], parts[1], parts[2]))
+    return out
 
 
 # --------------------------------------------------------------------------- trust

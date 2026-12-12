@@ -132,12 +132,13 @@ git clone https://github.com/samiriggui-code/ai-vibes.git
 python ai-vibes/scripts/install.py chemin/vers/ton-projet
 ```
 
-L'installeur copie dix fichiers texte dans ton projet, n'écrase jamais un fichier existant (`--dry-run` pour voir avant, `--force` pour écraser), et crée une première fiche pour le validateur copié, parce que du code copié d'ailleurs a lui aussi sa fiche :
+L'installeur copie douze fichiers texte dans ton projet, n'écrase jamais un fichier existant (`--dry-run` pour voir avant, `--force` pour écraser), et crée une première fiche pour le validateur copié, parce que du code copié d'ailleurs a lui aussi sa fiche :
 
 ```text
 copy       AGENTS.md                            les règles que lit ton assistant de code
 copy       scripts/validate_fiches.py           le validateur
-copy       scripts/aivibes/*.py                 ses règles (4 fichiers)
+copy       scripts/aivibes/*.py                 ses règles et les preuves GitHub (5 fichiers)
+copy       scripts/sign_fiches.py               signe les fiches sans toucher au YAML
 copy       scripts/requirements-ai-vibes.txt    ses deux dépendances
 copy       schema/fiche.schema.json             le format de la fiche, pour les machines
 copy       .github/workflows/ai-vibes.yml       lance le validateur à chaque pull request
@@ -211,7 +212,7 @@ Le [parcours pas à pas](docs/fr/parcours-pas-a-pas.md) suit sa construction : b
 
 ## Feuille de route
 
-La v0.2 est un brouillon ouvert : origines plus fines, niveaux de confiance calculés, second relecteur pour le code critique, règles que chacun peut ajouter et rapport fichier par fichier. Ensuite : un outil en ligne de commande `aivibes`. Voir [ROADMAP.md](ROADMAP.md).
+La v0.2 est un brouillon ouvert : origines plus fines, niveaux de confiance calculés, second relecteur pour le code critique, règles que chacun peut ajouter et rapport fichier par fichier. Le validateur v0.3 ajoute ce qu'il faut aux grands projets (motifs, fiche « héritage », `sign_fiches.py`) et des preuves lues chez GitHub : checks, Vercel, CodeRabbit, et qui a vraiment signé chaque fiche ([détails](docs/fr/validateur.md#grands-projets-et-preuves-github-v03)). Ensuite : des attestations signées. Voir [ROADMAP.md](ROADMAP.md).
 
 ## Contribuer
 

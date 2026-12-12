@@ -1,6 +1,12 @@
-# ai-vibes settings for this repository (see SPEC.md, "Counter-review by a second developer").
 second_review:
   project_criticality: standard
-  # Decided by the maintainer on 12 December 2026: no size threshold here.
-  # A second reviewer is still required for cards marked `criticality: critical`.
   large_change_files: "off"
+
+# v0.3: ask GitHub what really happened on each pull request.
+proofs:
+  checks: required        # the other check runs on the PR's head commit are green
+  vercel: required        # the Vercel preview deployment succeeded
+  coderabbit: optional    # CodeRabbit skips this repository (fewer than 10 stars)
+  approval: solo          # one maintainer: the signature commit must be his, verified by GitHub
+  ignore_checks:
+    - Vercel Preview Comments
