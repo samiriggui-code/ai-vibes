@@ -34,6 +34,6 @@ not_checked:
   - Links render correctly on GitHub (checked only as relative paths)
   - .coderabbit.yaml against CodeRabbit's full schema (CodeRabbit accepted the file but has not reviewed yet)
 review:
-  by: TODO
-  date: TODO
-  depth: none
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full
