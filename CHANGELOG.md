@@ -4,6 +4,12 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### Protected main, patient proofs, signed report
+- `proofs.wait_for_checks`: the validator waits for the other checks and Vercel to finish (up to the given seconds) instead of reporting them as pending.
+- `--report` can be given twice (Markdown and JSON). This repository's CI signs the JSON report with a GitHub artifact attestation and keeps both as an artifact.
+- The site workflow runs on every pull request, so `main` can require it. `main` is now protected: pull request and green `cards-and-tests` required.
+- `AGENTS.md`: a merge made by an AI says so in its commit message (`Merged-by`, `Requested-by`).
+
 ### Sign in one click
 - `scripts/suggest_signatures.py` (run by CI): every card waiting for a human gets two GitHub suggestions on its review block, "read all" and "skimmed". Clicking **Commit suggestion** signs under the reviewer's own account, verified, with no YAML to type. Signing logic moved to `scripts/aivibes/signing.py`, shared with `sign_fiches.py`. Installer copies 15 files.
 

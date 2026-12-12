@@ -412,3 +412,28 @@ def test_sign_cli_dates_to_the_minute_by_default(tmp_path, monkeypatch):
     sign_fiches.main(["--by", "samiriggui-code", "--pending"])
     date = yaml.safe_load((cards / "todo.yaml").read_text())["review"]["date"]
     assert len(date) == 16 and date[10] == " "
+
+
+# --------------------------------------------------------------------------- waiting for checks
+
+
+def test_validator_waits_for_running_checks_before_judging(tmp_path, monkeypatch):
+    root, _ = proof_project(tmp_path, {"checks": "required", "wait_for_checks": 600})
+    answers = iter([runs(("tests", "in_progress", None)), runs(("tests", "in_progress", None)),
+                    runs(("tests", "completed", "failure"))])
+    monkeypatch.setattr(proofs, "http_get", lambda url, token: next(answers))
+    slept = []
+    monkeypatch.setattr(proofs, "sleep", slept.append)
+    r = run(root, base="main", allow_pending_review=True, github=gh())
+    assert len(slept) == 2 and [f.rule for f in r.errors] == ["github/checks"]   # the late failure is caught
+
+
+def test_waiting_gives_up_after_the_limit(tmp_path, monkeypatch):
+    root, _ = proof_project(tmp_path, {"checks": "required", "wait_for_checks": 60})
+    monkeypatch.setattr(proofs, "http_get", lambda url, token: runs(("tests", "queued", None)))
+    now = [0.0]
+    monkeypatch.setattr(proofs, "clock", lambda: now[0])
+    monkeypatch.setattr(proofs, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    r = run(root, base="main", allow_pending_review=True, github=gh())
+    assert not r.errors and [f.rule for f in r.warnings if f.rule.startswith("github/")] == ["github/checks"]
+    assert now[0] >= 60

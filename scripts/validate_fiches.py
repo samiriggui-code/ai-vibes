@@ -42,7 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", help="git ref to compare against, to require cards for changed files")
     parser.add_argument("--allow-pending-review", action="store_true",
                         help="do not fail on cards whose review is still TODO")
-    parser.add_argument("--report", help="write a report: path ending in .md or .json")
+    parser.add_argument("--report", action="append", default=[],
+                        help="write a report: path ending in .md or .json (repeat for both)")
     parser.add_argument("--summary", action="store_true",
                         help="also print how many code files are at each trust level")
     parser.add_argument("--no-python-rules", action="store_true",
@@ -71,10 +72,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\n{result.cards} card(s) checked, {len(result.errors)} error(s), "
           f"{len(result.warnings)} warning(s).")
 
-    if args.report:
-        text = to_json(result) if args.report.endswith(".json") else to_markdown(result)
-        Path(args.report).write_text(text, encoding="utf-8")
-        print(f"Report written to {args.report}")
+    for report in args.report:
+        text = to_json(result) if report.endswith(".json") else to_markdown(result)
+        Path(report).write_text(text, encoding="utf-8")
+        print(f"Report written to {report}")
     return 1 if result.errors else 0
 
 
