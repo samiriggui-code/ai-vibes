@@ -49,6 +49,7 @@ checks:
 tests:
   - tests/test_validator.py
   - tests/test_rules.py
+review:
   by: samiriggui-code
   date: 2026-12-12
   depth: full
