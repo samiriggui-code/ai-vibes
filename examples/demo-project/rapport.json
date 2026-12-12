@@ -1,6 +1,8 @@
 {
   "cards": 6,
   "rules": [
+    "builtin/scope-files-exist",
+    "builtin/secrets-in-files",
     "builtin/pending-review",
     "builtin/review-depth-none",
     "builtin/second-review",
@@ -59,7 +61,7 @@
       "file": "lib/session.ts",
       "origin": "ai",
       "trust": "unverified",
-      "reason": "contre-expertise par un second développeur requise (fiche critique)",
+      "reason": "counter-review by a second developer required (critical card)",
       "card": "2026-12-02-session.yaml"
     },
     {
@@ -87,49 +89,49 @@
       "file": "tests/session.test.ts",
       "origin": "ai",
       "trust": "unverified",
-      "reason": "contre-expertise par un second développeur requise (fiche critique)",
+      "reason": "counter-review by a second developer required (critical card)",
       "card": "2026-12-02-session.yaml"
     }
   ],
   "findings": [
     {
       "severity": "error",
-      "message": "contre-expertise par un second développeur requise (fiche critique)",
+      "message": "counter-review by a second developer required (critical card)",
       "rule": "builtin/second-review",
       "card": "2026-12-02-session.yaml",
       "file": ""
     },
     {
       "severity": "warning",
-      "message": "revue humaine pas encore faite (review.by / review.date à TODO)",
+      "message": "human review not filled in (review.by / review.date)",
       "rule": "builtin/pending-review",
       "card": "2026-12-04-cart.yaml",
       "file": ""
     },
     {
       "severity": "warning",
-      "message": "revue humaine pas encore faite (review.by / review.date à TODO)",
+      "message": "human review not filled in (review.by / review.date)",
       "rule": "builtin/pending-review",
       "card": "2026-12-06-date-utils.yaml",
       "file": ""
     },
     {
       "severity": "warning",
-      "message": "code copié dont la source est inconnue",
+      "message": "copied code from an unknown source",
       "rule": "builtin/copied-source",
       "card": "2026-12-06-date-utils.yaml",
       "file": ""
     },
     {
       "severity": "info",
-      "message": "licence du code copié inconnue",
+      "message": "license of the copied code is unknown",
       "rule": "builtin/copied-source",
       "card": "2026-12-06-date-utils.yaml",
       "file": ""
     },
     {
       "severity": "warning",
-      "message": "revue humaine pas encore faite (review.by / review.date à TODO)",
+      "message": "human review not filled in (review.by / review.date)",
       "rule": "builtin/pending-review",
       "card": "2026-12-07-legacy.yaml",
       "file": ""

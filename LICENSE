@@ -1,6 +1,6 @@
 This repository is dual-licensed:
 
-- Code (scripts/, schema/, templates/): MIT License, below.
+- Code (scripts/, schema/, templates/, site/, tests/): MIT License, below.
 - Documentation and specification (*.md, guide/, examples/): Creative Commons
   Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
 

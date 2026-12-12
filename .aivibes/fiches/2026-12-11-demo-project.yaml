@@ -1,0 +1,41 @@
+spec: "0.2"
+id: 2026-12-11-demo-project
+criticality: light
+scope:
+  files:
+    - examples/demo-project/app/api/login/route.ts
+    - examples/demo-project/lib/session.ts
+    - examples/demo-project/lib/cart.ts
+    - examples/demo-project/components/Header.tsx
+    - examples/demo-project/lib/date-utils.js
+    - examples/demo-project/lib/legacy.js
+    - examples/demo-project/scripts/deploy.sh
+    - examples/demo-project/tests/login.test.ts
+    - examples/demo-project/tests/session.test.ts
+    - examples/demo-project/tests/cart.test.ts
+    - examples/demo-project/.aivibes/rules/tests_pour_critique.py
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+purpose: A made-up mini shop whose files are each in a different trust situation, to show the validator's report
+why: samir wants the repository to show the validator concretely, with real runs instead of descriptions
+how: >-
+  Each file is deliberately in one situation (reviewed by two people, no review yet, no test,
+  copied from an unknown source, unknown origin with eval(), critical with one reviewer, no card).
+  The demo's own cards live in examples/demo-project/.aivibes/; this card covers the demo files
+  for this repository's CI. Nothing here is meant to be run.
+capabilities:
+  network: false
+  filesystem: none
+  shell: true   # scripts/deploy.sh is a shell script, even if nothing here runs it
+risks:
+  - Someone copies lib/legacy.js (eval) or the placeholder tests into a real project
+not_checked:
+  - The demo TypeScript does not compile on its own (no package.json, bcryptjs not installed)
+  - The test files are placeholders
+review:
+  by: TODO
+  date: TODO
+  depth: none

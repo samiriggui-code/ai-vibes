@@ -1,0 +1,20 @@
+name: "spec: feedback on the card format"
+description: A field is missing, useless or unclear.
+title: "spec: "
+labels: [spec]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing, useless or unclear
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: A real situation where it matters
+      description: The more concrete, the better.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose

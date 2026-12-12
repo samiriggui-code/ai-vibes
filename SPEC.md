@@ -12,7 +12,7 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 | `criticality` | no | `light` \| `standard` \| `critical` | See criticality levels below. Default `standard` |
 | `id` | yes | string | Unique id, recommended `YYYY-MM-DD-short-slug` |
 | `scope.files` | yes | list of paths | Files created or modified by the change |
-| `scope.hash` | no | string | `sha256:` hash of the listed files' content at review time; lets CI detect stale cards |
+| `scope.hash` | no | string | `sha256:` hash taken at review time; lets CI detect stale cards. Computed over the listed paths sorted, each path's UTF-8 bytes followed by the file's bytes (`<missing>` for an absent file), as in `files_hash` of `scripts/aivibes/core.py` |
 | `origin.type` | yes | `human` \| `ai` \| `mixed` \| `copied` \| `unknown` | Where the code comes from (see Origins) |
 | `origin.copied_from` | if copied | string | URL or place the code was copied from, or `unknown` |
 | `origin.license` | no | string | License of copied code, or `unknown` |
@@ -31,7 +31,7 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 | `capabilities.secrets` | no | list of strings | Names (never values) of secrets used |
 | `capabilities.shell` | yes | boolean | Executes system commands |
 | `data` | no | list of strings | Personal or sensitive data touched |
-| `risks` | yes | list of strings | What could go wrong; may be empty only if `origin.type` is `human` |
+| `risks` | yes | list of strings | What could go wrong; may be empty only if `origin.type` is `human` (enforced by the schema) |
 | `not_checked` | yes | list of strings | What was *not* verified. Honesty field; an empty list is a claim |
 | `checks` | no | map | Results of automated scans (e.g. `sast`, `secrets`, `dependencies`) |
 | `tests` | no | list of paths | Tests covering the change |
@@ -72,8 +72,10 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 One reviewer is enough in most cases. A second developer must also review (`review.second`, a different person) when:
 
 - the card is `criticality: critical`, or
-- the change is large: more files in `scope.files` than `second_review.large_change_files` (default 10), or
+- the change is large: more code files in `scope.files` than `second_review.large_change_files` (default 10), or
 - the whole project is declared critical (`second_review.project_criticality: critical` in `.aivibes/config.yaml`).
+
+This applies to cards in spec 0.2 or later. Cards signed under v0.1 are not failed after the fact.
 
 ## Trust levels
 
@@ -97,6 +99,8 @@ A validator runs rules on every card. Rules come from three places, and each one
 - **Python rules** in `.aivibes/rules/*.py`, using `from aivibes import rule, Finding`. They run in CI with the same rights as tests, so they are reviewed like code.
 
 Each finding has a severity: `error` (fails CI, and the file is 🔴), `warning` or `info`. See `examples/demo-project/` for one of each.
+
+A card states its level in `criticality`. The validator enforces the second reviewer for critical cards; the other columns remain a convention that reviewers enforce.
 
 ## Versioning
 

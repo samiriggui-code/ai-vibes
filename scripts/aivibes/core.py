@@ -21,9 +21,16 @@ import yaml
 SEVERITIES = ("error", "warning", "info")
 
 CODE_SUFFIXES = {
-    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".py", ".go",
-    ".php", ".rb", ".rs", ".java", ".kt", ".cs", ".swift", ".sh", ".sql",
+    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte",
+    ".py", ".go", ".php", ".rb", ".rs", ".java", ".kt", ".cs", ".swift", ".sh", ".sql",
 }
+# Prose only: a page that quotes a network call does not make a network call.
+# Everything else covered by a card (HTML, YAML, config...) is scanned for capabilities.
+DOC_SUFFIXES = {".md", ".markdown", ".rst", ".txt", ".adoc"}
+
+
+def suffix(path: str) -> str:
+    return Path(path).suffix.lower()
 
 # Trust levels, weakest first. A level says which checks happened, never that code is safe.
 TRUST_LEVELS = ("unverified", "declared", "tool-checked", "human-reviewed")
@@ -96,27 +103,40 @@ class Context:
         return self.root / rel
 
     def read(self, rel: str) -> str | None:
+        """Text of a file, or None if it is missing or binary (image, font...)."""
         p = self.root / rel
-        return p.read_text(errors="ignore") if p.is_file() else None
+        if not p.is_file():
+            return None
+        data = p.read_bytes()
+        if b"\0" in data[:8192] and suffix(rel) not in CODE_SUFFIXES:
+            return None  # patterns would match random bytes
+        return data.decode("utf-8", errors="ignore")
 
     def files_hash(self, paths: list[str]) -> str:
         digest = hashlib.sha256()
         for rel in sorted(paths):
             p = self.root / rel
             digest.update(rel.encode())
-            digest.update(p.read_bytes() if p.exists() else b"<missing>")
+            digest.update(p.read_bytes() if p.is_file() else b"<missing>")
         return "sha256:" + digest.hexdigest()
 
     def second_review_required(self, card: dict) -> str | None:
-        """Why a counter-review by a second developer is required, or None."""
+        """Why a counter-review by a second developer is required, or None.
+
+        Only for cards in spec 0.2 or later: v0.1 cards were signed under rules
+        that did not ask for a second reviewer, so they are not failed after the fact.
+        """
+        if str(card.get("spec", "0.1")) == "0.1":
+            return None
         cfg = self.config.get("second_review") or {}
         if str(cfg.get("project_criticality", "standard")) == "critical":
-            return "projet déclaré critique"
+            return "project declared critical"
         if card.get("criticality") == "critical":
-            return "fiche critique"
+            return "critical card"
         limit = int(cfg.get("large_change_files", 10))
-        if len(card.get("scope", {}).get("files", [])) > limit:
-            return f"gros changement (plus de {limit} fichiers)"
+        code = [f for f in card.get("scope", {}).get("files", []) if suffix(f) in CODE_SUFFIXES]
+        if len(code) > limit:
+            return f"large change, more than {limit} code files"
         return None
 
 
@@ -124,7 +144,7 @@ def load_config(root: Path) -> dict:
     p = root / ".aivibes" / "config.yaml"
     if not p.is_file():
         return {}
-    return yaml.safe_load(p.read_text()) or {}
+    return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
 
 
 # --------------------------------------------------------------------------- helpers
@@ -176,10 +196,10 @@ def code_files(root: Path) -> list[str]:
     if proc.returncode == 0:
         names = proc.stdout.splitlines()
     else:
-        names = [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()]
+        names = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
     return sorted(
         n for n in set(names)
-        if Path(n).suffix in CODE_SUFFIXES and not n.startswith(".aivibes/")
+        if suffix(n) in CODE_SUFFIXES and not n.startswith(".aivibes/")
         and (root / n).is_file()
     )
 
@@ -196,7 +216,7 @@ def yaml_rules(root: Path) -> list[Rule]:
     p = root / ".aivibes" / "rules.yaml"
     if not p.is_file():
         return []
-    spec = yaml.safe_load(p.read_text()) or {}
+    spec = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     return [_yaml_rule(r) for r in spec.get("rules", [])]
 
 
@@ -290,6 +310,6 @@ def card_trust(card: dict, findings: list[Finding], ctx: Context) -> tuple[str, 
     reason = ctx.second_review_required(card)
     second = review.get("second") or {}
     if reason and not (second.get("by") and second.get("depth") == "full"):
-        return "tool-checked", f"relu par 1 personne, contre-expertise requise ({reason})"
+        return "tool-checked", "relu par 1 personne, contre-expertise requise"
     who = "2 personnes" if second.get("by") else review["by"]
     return "human-reviewed", f"relu en entier par {who}, {len(tests)} test(s), à jour"

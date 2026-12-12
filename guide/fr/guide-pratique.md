@@ -26,12 +26,14 @@ Pour ceux qui veulent construire eux-mêmes leur app, leur agent ou leur automat
 5. Relire le diff, laisser les tests tourner, fusionner.
 6. Supprimer la branche.
 
+Avant cette commande, ai-vibes doit être installé dans le projet et le changement doit avoir sa fiche dans `.aivibes/fiches/` (voir [Démarrer](../../docs/fr/demarrer.md)) ; sinon retire `.aivibes/fiches/` de la ligne `git add`, ou Git s'arrête avec `pathspec did not match`.
+
 ```bash
 git switch main
 git pull
 git switch -c feat/connexion-email
 # ... modifications ...
-git add app/login
+git add app/login .aivibes/fiches/
 git commit -m "feat(auth): connexion par e-mail et mot de passe"
 git push -u origin feat/connexion-email
 ```

@@ -1,194 +1,304 @@
-"""Tests for the ai-vibes validator. Run: pip install pyyaml jsonschema pytest && pytest"""
+"""Tests for scripts/validate_fiches.py and scripts/install.py, run as CI runs them.
+
+Rule-level tests (trust levels, YAML and Python rules, second review) are in test_rules.py.
+
+Each test builds a throwaway git repository with a copy of the validator and the
+schema, then runs the validator exactly as CI does. Run: python -m pytest -q tests
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-import yaml
 
-REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "scripts"))
+REPO = Path(__file__).resolve().parent.parent
+# Built in two parts so this file itself does not look networked to the validator.
+NETWORK_CALL = "fet" + "ch("
+SHELL_CALL = "child" + "_process"
 
-from aivibes.engine import run, to_json, to_markdown  # noqa: E402
+CODE = "export const total = (items) => items.reduce((s, i) => s + i.price, 0);\n"
 
 
-def card(**over):
-    base = {
-        "spec": "0.2", "id": "2026-12-11-x", "scope": {"files": ["src/a.py"]},
-        "origin": {"type": "ai", "model": "m", "captured": False},
-        "purpose": "does x", "why": "need x",
-        "capabilities": {"network": False, "shell": False},
-        "risks": ["r"], "not_checked": ["n"],
-        "review": {"by": "TODO", "date": "TODO", "depth": "none"},
+def card(**over) -> str:
+    v = {
+        "files": "[src/cart.js]", "type": "ai", "network": "false", "shell": "false",
+        "risks": "[Rounding of prices]", "by": "samir", "date": '"2026-12-11"', "depth": "full",
+        "extra": "",
     }
-    for k, v in over.items():
-        base[k] = v
-    return base
+    v.update(over)
+    return f"""spec: "0.1"
+id: 2026-12-11-cart-total
+scope:
+  files: {v['files']}
+origin:
+  type: {v['type']}
+  model: unknown
+  captured: false
+purpose: Cart total
+why: The checkout page shows the total
+capabilities:
+  network: {v['network']}
+  shell: {v['shell']}
+risks: {v['risks']}
+not_checked: [Discounts]
+review:
+  by: {v['by']}
+  date: {v['date']}
+  depth: {v['depth']}
+{v['extra']}"""
+
+
+def git(cwd: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        cwd=cwd, check=True, capture_output=True,
+    )
 
 
 @pytest.fixture
-def project(tmp_path):
-    (tmp_path / "src").mkdir()
-    (tmp_path / "src" / "a.py").write_text("x = 1\n")
-    (tmp_path / ".aivibes" / "fiches").mkdir(parents=True)
-
-    return Project(tmp_path)
-
-
-class Project(type(Path())):
-    """tmp_path plus add(card) to write a card file."""
-    def add(self, c):
-        p = self / ".aivibes" / "fiches" / f"{c['id']}.yaml"
-        p.write_text(yaml.safe_dump(c, allow_unicode=True))
-
-
-def level(result, file="src/a.py"):
-    return next(f for f in result.files if f.file == file).trust
+def project(tmp_path: Path) -> Path:
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(REPO / "scripts" / "validate_fiches.py", tmp_path / "scripts")
+    shutil.copytree(REPO / "scripts" / "aivibes", tmp_path / "scripts" / "aivibes",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(REPO / "schema", tmp_path / "schema")
+    (tmp_path / "README.md").write_text("demo\n")
+    git(tmp_path, "init", "-q", "-b", "main")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-q", "-m", "base")
+    git(tmp_path, "checkout", "-q", "-b", "feature")
+    return tmp_path
 
 
-def rules_hit(result):
-    return {f.rule for f in result.findings}
+def change(root: Path, code: str = CODE, card_text: str | None = None, name: str = "src/cart.js") -> None:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(code, encoding="utf-8")
+    if card_text is not None:
+        cards = root / ".aivibes" / "fiches"
+        cards.mkdir(parents=True, exist_ok=True)
+        (cards / "2026-12-11-cart-total.yaml").write_text(card_text, encoding="utf-8")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "change")
 
 
-def test_file_without_card_is_unverified(project):
-    r = run(project)
-    assert level(r) == "unverified"
-    assert r.files[0].reason == "aucune fiche ne couvre ce fichier"
+def run(root: Path, *args: str) -> tuple[int, str]:
+    proc = subprocess.run(
+        [sys.executable, "scripts/validate_fiches.py", *args],
+        cwd=root, capture_output=True, text=True,
+    )
+    return proc.returncode, proc.stdout + proc.stderr
 
 
-def test_pending_review_is_error_unless_allowed(project):
-    project.add(card())
-    assert "builtin/pending-review" in {f.rule for f in run(project).errors}
-    r = run(project, allow_pending_review=True)
-    assert not r.errors and level(r) == "declared"
+def test_reviewed_honest_card_passes(project):
+    change(project, card_text=card())
+    code, out = run(project, "--base", "main")
+    assert code == 0, out
+    assert "1 card(s) checked, 0 error(s), 0 warning(s)" in out
 
 
-def test_levels_climb_with_evidence(project):
-    (project / "tests").mkdir()
-    (project / "tests" / "test_a.py").write_text("def test(): pass\n")
-    project.add(card(tests=["tests/test_a.py"], checks={"sast": "0"}))
-    assert level(run(project, allow_pending_review=True)) == "tool-checked"
-    project.add(card(tests=["tests/test_a.py"], checks={"sast": "0"},
-                     review={"by": "alice", "date": "2026-12-11", "depth": "full"}))
-    assert level(run(project)) == "human-reviewed"
+def test_code_without_card_is_refused(project):
+    change(project)
+    code, out = run(project, "--base", "main")
+    assert code == 1
+    assert "src/cart.js: changed but not covered by any card" in out
 
 
-def test_missing_test_file_stays_declared(project):
-    project.add(card(tests=["tests/nope.py"], checks={"sast": "0"}))
-    r = run(project, allow_pending_review=True)
-    assert level(r) == "declared" and "builtin/tests-exist" in rules_hit(r)
+def test_non_ascii_file_name_is_still_checked(project):
+    change(project, name="src/café.js")
+    code, out = run(project, "--base", "main")
+    assert code == 1
+    assert "src/café.js: changed but not covered" in out
 
 
-def test_copied_unknown_source_is_unverified(project):
-    project.add(card(origin={"type": "copied", "copied_from": "unknown", "captured": False}))
-    r = run(project, allow_pending_review=True)
-    assert level(r) == "unverified" and "builtin/copied-source" in rules_hit(r)
+def test_card_that_hides_network_is_refused(project):
+    change(project, code=f"await {NETWORK_CALL}'/api/cart');\n", card_text=card())
+    code, out = run(project)
+    assert code == 1
+    assert "declares network: false but code looks networked" in out
 
 
-def test_copied_requires_copied_from(project):
-    project.add(card(origin={"type": "copied", "captured": False}))
-    assert "builtin/schema" in rules_hit(run(project, allow_pending_review=True))
+def test_declared_network_is_accepted(project):
+    change(project, code=f"await {NETWORK_CALL}'/api/cart');\n", card_text=card(network="true"))
+    assert run(project)[0] == 0
 
 
-def test_unknown_origin_needs_not_checked(project):
-    project.add(card(origin={"type": "unknown", "captured": False}, not_checked=[]))
-    assert "builtin/schema" in rules_hit(run(project, allow_pending_review=True))
+def test_documentation_mentioning_network_calls_is_not_networked(project):
+    (project / "docs").mkdir()
+    (project / "docs" / "guide.md").write_text(f"Never call {NETWORK_CALL} without a card.\n")
+    change(project, card_text=card(files="[src/cart.js, docs/guide.md]"))
+    code, out = run(project)
+    assert code == 0, out
 
 
-def test_critical_card_needs_second_reviewer(project):
-    full = {"by": "alice", "date": "2026-12-11", "depth": "full"}
-    project.add(card(criticality="critical", review=full))
-    assert "builtin/second-review" in {f.rule for f in run(project).errors}
-    project.add(card(criticality="critical", review={**full, "second": {**full}}))
-    errs = run(project).errors
-    assert any("autre personne" in f.message for f in errs)
-    project.add(card(criticality="critical",
-                     review={**full, "second": {"by": "bob", "date": "2026-12-12", "depth": "full"}}))
-    assert not run(project).errors
+def test_html_with_a_network_call_is_networked(project):
+    (project / "src").mkdir(exist_ok=True)
+    (project / "src" / "widget.html").write_text(f"<script>{NETWORK_CALL}'/api')</script>\n")
+    change(project, card_text=card(files="[src/cart.js, src/widget.html]"))
+    code, out = run(project)
+    assert code == 1
+    assert "src/widget.html" in out
 
 
-def test_large_change_needs_second_reviewer(project):
-    (project / ".aivibes" / "config.yaml").write_text("second_review: {large_change_files: 1}\n")
-    (project / "src" / "b.py").write_text("y = 2\n")
-    project.add(card(scope={"files": ["src/a.py", "src/b.py"]},
-                     review={"by": "alice", "date": "2026-12-11", "depth": "full"}))
-    assert "builtin/second-review" in {f.rule for f in run(project).errors}
+def test_code_file_with_a_nul_byte_is_still_scanned(project):
+    change(project, code=f"// \0 hidden\nawait {NETWORK_CALL}'/api');\n", card_text=card())
+    code, out = run(project)
+    assert code == 1
+    assert "looks networked" in out
 
 
-def test_light_card_one_reviewer_is_enough(project):
-    project.add(card(criticality="light", review={"by": "alice", "date": "2026-12-11", "depth": "full"}))
-    assert not run(project).errors
+def test_upper_case_and_mts_extensions_are_covered(project):
+    change(project, name="src/Client.MTS")
+    code, out = run(project, "--base", "main")
+    assert code == 1
+    assert "src/Client.MTS: changed but not covered" in out
 
 
-def test_network_underdeclared(project):
-    (project / "src" / "a.py").write_text("import requests\nrequests.get('https://x')\n")
-    project.add(card())
-    assert "builtin/network-underdeclared" in rules_hit(run(project, allow_pending_review=True))
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows forbids CR in file names")
+def test_file_name_with_carriage_return_is_matched_exactly(project):
+    name = "src/line\rbreak.js"
+    change(project, name=name, card_text=card(files='["src/line\\rbreak.js"]'))
+    code, out = run(project, "--base", "main")
+    assert code == 0, out
 
 
-def test_stale_card(project):
-    project.add(card(scope={"files": ["src/a.py"], "hash": "sha256:old"}))
-    assert "builtin/stale" in rules_hit(run(project, allow_pending_review=True))
+def test_empty_review_is_refused(project):
+    change(project, card_text=card(by='""', date='" "'))
+    code, out = run(project)
+    assert code == 1
+    assert "review" in out
 
 
-def test_yaml_rule_forbid_and_require(project):
-    (project / "src" / "a.py").write_text("eval(input())\n")
-    (project / ".aivibes" / "rules.yaml").write_text(yaml.safe_dump({"rules": [
-        {"id": "no-eval", "message": "no eval", "files": "**/*.{py,js}", "forbid": r"\beval\s*\("},
-        {"id": "need-how", "message": "explain how", "require": "how", "severity": "warning"},
-    ]}))
-    project.add(card())
-    r = run(project, allow_pending_review=True)
-    assert {"no-eval", "need-how"} <= rules_hit(r)
-    assert level(r) == "unverified"
+def test_yaml_alias_bomb_and_cycle_do_not_hang(project):
+    bomb = "checks:\n  a0: &a0 [x, x]\n" + "".join(
+        f"  a{i}: &a{i} [*a{i-1}, *a{i-1}]\n" for i in range(1, 30))
+    change(project, card_text=card(extra=bomb))
+    code, out = run(project)
+    assert code == 0, out
+    cards = project / ".aivibes" / "fiches" / "2026-12-11-cart-total.yaml"
+    cards.write_text(card(extra="checks: &loop {self: *loop}\n"), encoding="utf-8")
+    code, out = run(project)
+    assert "Traceback" not in out
 
 
-def test_python_plugin_and_opt_out(project):
-    folder = project / ".aivibes" / "rules"
-    folder.mkdir()
-    (folder / "mine.py").write_text(
-        "from aivibes import rule, Finding\n"
-        "@rule('mine/no-ai-without-tool')\n"
-        "def check(card, ctx):\n"
-        "    if card['origin']['type'] == 'ai' and not card['origin'].get('tool'):\n"
-        "        yield Finding.warning('say which tool')\n")
-    project.add(card())
-    assert "mine/no-ai-without-tool" in rules_hit(run(project, allow_pending_review=True))
-    off = run(project, allow_pending_review=True, load_python_rules=False)
-    assert "mine/no-ai-without-tool" not in rules_hit(off)
+def test_card_that_hides_shell_is_refused(project):
+    change(project, code=f"const cp = require('{SHELL_CALL}');\n", card_text=card())
+    code, out = run(project)
+    assert code == 1
+    assert "declares shell: false but code runs commands" in out
 
 
-def test_config_turns_rule_off_or_changes_severity(project):
-    (project / "src" / "a.py").write_text("import subprocess\n")
-    project.add(card())
-    cfg = project / ".aivibes" / "config.yaml"
-    cfg.write_text("rules: {builtin/shell-underdeclared: 'off'}\n")
-    assert "builtin/shell-underdeclared" not in rules_hit(run(project, allow_pending_review=True))
-    cfg.write_text("rules: {builtin/shell-underdeclared: warning}\n")
-    r = run(project, allow_pending_review=True)
-    assert not r.errors and "builtin/shell-underdeclared" in rules_hit(r)
+def test_pending_review_fails_strict_and_warns_otherwise(project):
+    change(project, card_text=card(by="TODO", date="TODO", depth="none"))
+    code, out = run(project)
+    assert code == 1 and "human review not filled in" in out
+    code, out = run(project, "--allow-pending-review")
+    assert code == 0 and "WARNING" in out
 
 
-def test_secret_in_card(project):
-    project.add(card(how="key sk-" + "a" * 30))
-    assert "builtin/secrets" in rules_hit(run(project, allow_pending_review=True))
+def test_review_depth_none_is_shown_as_warning(project):
+    change(project, card_text=card(depth="none"))
+    code, out = run(project)
+    assert code == 0
+    assert "validated without reading the code" in out
 
 
-def test_v01_example_card_still_valid(project):
-    example = yaml.safe_load((REPO / "examples" / "fiche-example.yaml").read_text())
-    project.add(example)
-    assert "builtin/schema" not in rules_hit(run(project))
+def test_secret_in_covered_file_is_refused(project):
+    change(project, code='const key = "sk-' + "a" * 30 + '";\n', card_text=card())
+    code, out = run(project)
+    assert code == 1
+    assert "a covered file looks like it contains a secret" in out
 
 
-def test_reports_render(project):
-    project.add(card())
-    r = run(project, allow_pending_review=True)
-    assert "🟠 Déclaré" in to_markdown(r)
-    assert '"declared": 1' in to_json(r)
+def test_secret_in_card_is_refused(project):
+    change(project, card_text=card(extra="how: uses sk-" + "b" * 30 + "\n"))
+    code, out = run(project)
+    assert code == 1
+    assert "looks like it contains a secret" in out
+
+
+def test_ai_card_needs_at_least_one_risk(project):
+    change(project, card_text=card(risks="[]"))
+    code, out = run(project)
+    assert code == 1
+    assert "risks" in out
+
+
+def test_unknown_field_is_refused(project):
+    change(project, card_text=card(extra="capabilites: {}\n"))
+    code, out = run(project)
+    assert code == 1
+    assert "Additional properties" in out
 
 
 def test_unquoted_yaml_date_is_accepted(project):
-    c = card(review={"by": "alice", "date": "DATE", "depth": "full"})
-    project.add(c)
-    p = project / ".aivibes" / "fiches" / f"{c['id']}.yaml"
-    p.write_text(p.read_text().replace("DATE", "2026-12-12"))
-    assert "builtin/schema" not in rules_hit(run(project))
+    change(project, card_text=card(date="2026-12-11"))
+    assert run(project)[0] == 0
+
+
+def test_missing_scope_file_is_reported(project):
+    change(project, card_text=card(files="[src/cart.js, src/gone.js]"))
+    code, out = run(project)
+    assert code == 1
+    assert "not an existing file: src/gone.js" in out
+
+
+def test_stale_card_is_refused(project):
+    change(project, card_text=card(extra=""))
+    path = project / ".aivibes" / "fiches" / "2026-12-11-cart-total.yaml"
+    text = path.read_text().replace("  files: [src/cart.js]", "  files: [src/cart.js]\n  hash: sha256:0000")
+    path.write_text(text)
+    code, out = run(project)
+    assert code == 1
+    assert "stale card" in out
+
+
+def test_installer_copies_files_and_never_overwrites(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    (target / "AGENTS.md").write_text("mine\n")
+    proc = subprocess.run([sys.executable, str(REPO / "scripts" / "install.py"), str(target)],
+                          capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    assert (target / "AGENTS.md").read_text() == "mine\n"
+    for rel in ["scripts/validate_fiches.py", "schema/fiche.schema.json",
+                ".github/workflows/ai-vibes.yml", ".aivibes/fiches/.gitkeep"]:
+        assert (target / rel).exists(), rel
+    assert list((target / ".aivibes" / "fiches").glob("*-install-ai-vibes.yaml"))
+    # The copied validator gets its own card, so the first pull request is covered;
+    # it stays refused until a human signs that card.
+    git(target, "init", "-q", "-b", "main")
+    git(target, "commit", "-q", "--allow-empty", "-m", "base")
+    git(target, "checkout", "-q", "-b", "install")
+    git(target, "add", ".")
+    git(target, "commit", "-q", "-m", "install ai-vibes")
+    strict = subprocess.run([sys.executable, "scripts/validate_fiches.py", "--base", "main"],
+                            cwd=target, capture_output=True, text=True)
+    assert strict.returncode == 1 and "human review not filled in" in strict.stdout, strict.stdout
+    assert "not covered" not in strict.stdout
+    pending = subprocess.run([sys.executable, "scripts/validate_fiches.py", "--base", "main",
+                              "--allow-pending-review"], cwd=target, capture_output=True, text=True)
+    assert pending.returncode == 0, pending.stdout
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need extra rights on Windows")
+def test_installer_never_writes_through_a_dangling_symlink(tmp_path):
+    target = tmp_path / "app"
+    target.mkdir()
+    outside = tmp_path / "outside.md"
+    (target / "AGENTS.md").symlink_to(outside)
+    subprocess.run([sys.executable, str(REPO / "scripts" / "install.py"), str(target), "--force"],
+                   capture_output=True, text=True, check=True)
+    assert not outside.exists()
+
+
+def test_installer_dry_run_changes_nothing(tmp_path):
+    proc = subprocess.run([sys.executable, str(REPO / "scripts" / "install.py"), str(tmp_path), "--dry-run"],
+                          capture_output=True, text=True)
+    assert proc.returncode == 0
+    assert "[dry run] copy" in proc.stdout
+    assert "[dry run] create" in proc.stdout
+    assert list(tmp_path.iterdir()) == []

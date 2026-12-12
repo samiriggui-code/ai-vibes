@@ -43,7 +43,8 @@
           "type": "string",
           "pattern": "^sha256:"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "origin": {
       "type": "object",
@@ -81,6 +82,7 @@
           "type": "string"
         }
       },
+      "additionalProperties": false,
       "if": {
         "properties": {
           "type": {
@@ -152,7 +154,8 @@
         "shell": {
           "type": "boolean"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "data": {
       "type": "array",
@@ -190,10 +193,14 @@
       ],
       "properties": {
         "by": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "date": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "depth": {
           "enum": [
@@ -211,10 +218,14 @@
           ],
           "properties": {
             "by": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
             },
             "date": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
             },
             "depth": {
               "enum": [
@@ -223,9 +234,11 @@
                 "none"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "criticality": {
       "enum": [
@@ -235,7 +248,31 @@
       ]
     }
   },
+  "additionalProperties": false,
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "ai",
+                  "mixed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "risks": {
+            "minItems": 1
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {

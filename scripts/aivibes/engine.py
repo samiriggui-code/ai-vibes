@@ -12,7 +12,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 from .core import (
-    CODE_SUFFIXES, ORIGIN_LABELS, TRUST_LABELS, TRUST_LEVELS, Context, Finding,
+    CODE_SUFFIXES, ORIGIN_LABELS, suffix, TRUST_LABELS, TRUST_LEVELS, Context, Finding,
     apply_config, builtin_rules, card_trust, code_files, load_config, python_rules,
     yaml_rules,
 )
@@ -50,25 +50,42 @@ class Result:
         return [f for f in self.findings if f.severity == "warning"]
 
 
-def _dates_to_str(value):
-    """YAML reads `date: 2026-12-12` (no quotes) as a date; the schema expects text."""
-    if isinstance(value, dict):
-        return {k: _dates_to_str(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_dates_to_str(v) for v in value]
+def dates_as_text(value, _seen=None):
+    """YAML reads an unquoted 2026-12-11 as a date; the schema expects text.
+
+    Shared YAML aliases are converted once and stay shared, and a self-referencing
+    alias does not recurse forever, so a small card cannot blow up memory or time.
+    """
     if isinstance(value, (datetime.date, datetime.datetime)):
         return value.isoformat()
-    return value
+    if not isinstance(value, (dict, list)):
+        return value
+    seen = {} if _seen is None else _seen
+    if id(value) in seen:
+        return seen[id(value)]
+    if isinstance(value, dict):
+        out = {}
+        seen[id(value)] = out
+        for k, v in value.items():
+            out[k] = dates_as_text(v, seen)
+    else:
+        out = []
+        seen[id(value)] = out
+        out.extend(dates_as_text(v, seen) for v in value)
+    return out
 
 
 def changed_files(root: Path, base: str) -> list[str]:
     proc = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"],
-        cwd=root, capture_output=True, text=True,
+        # -z: paths come raw, NUL-separated (non-ASCII names are not quoted).
+        ["git", "diff", "--name-only", "-z", "--diff-filter=ACMR", f"{base}...HEAD"],
+        cwd=root, capture_output=True,  # bytes: text mode would turn a CR in a file name into LF
     )
     if proc.returncode != 0:
-        raise SystemExit(f"ERROR    cannot compare with '{base}': {proc.stderr.strip()}")
-    return [f for f in proc.stdout.splitlines() if Path(f).suffix in CODE_SUFFIXES]
+        err = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise SystemExit(f"ERROR    cannot compare with '{base}': {err}")
+    out = proc.stdout.decode("utf-8", errors="surrogateescape")
+    return [f for f in out.split("\0") if f and suffix(f) in CODE_SUFFIXES]
 
 
 def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
@@ -78,7 +95,7 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
     ctx = Context(root, config, allow_pending_review)
     rules = builtin_rules() + yaml_rules(root) + (python_rules(root) if load_python_rules else [])
     rules = apply_config(rules, config)
-    validator = Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
+    validator = Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
     result = Result(rules=[r.id for r in rules])
 
     cards_dir = root / ".aivibes" / "fiches"
@@ -90,19 +107,19 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
 
     for card_path in card_paths:
         name = card_path.name
-        raw = card_path.read_text()
+        raw = card_path.read_text(encoding="utf-8")
         findings: list[Finding] = []
         for pat in SECRET_PATTERNS:
             if re.search(pat, raw):
-                findings.append(Finding("error", f"semble contenir un secret ({pat})", "builtin/secrets", name))
+                findings.append(Finding("error", f"looks like it contains a secret ({pat})", "builtin/secrets", name))
         try:
-            card = _dates_to_str(yaml.safe_load(raw))
+            card = dates_as_text(yaml.safe_load(raw))
         except yaml.YAMLError as exc:
-            result.findings.append(Finding("error", f"YAML invalide ({exc})", "builtin/schema", name))
+            result.findings.append(Finding("error", f"invalid YAML ({exc})", "builtin/schema", name))
             continue
         schema_errors = list(validator.iter_errors(card))
         for err in schema_errors:
-            where = "/".join(str(x) for x in err.path) or "(racine)"
+            where = "/".join(str(x) for x in err.path) or "(root)"
             findings.append(Finding("error", f"{where}: {err.message}", "builtin/schema", name))
         if not schema_errors:
             for r in rules:
@@ -125,7 +142,7 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
     if base:
         for f in changed_files(root, base):
             if f not in latest:
-                result.findings.append(Finding("error", "modifié mais couvert par aucune fiche",
+                result.findings.append(Finding("error", "changed but not covered by any card",
                                                "builtin/uncovered", "", f))
 
     for rel in sorted(set(code_files(root)) | set(latest)):

@@ -7,6 +7,6 @@ origin: {type: ai, model: any-model-name, captured: false}
 purpose: En-tête de page avec le titre
 why: Même en-tête sur toutes les pages
 capabilities: {network: false, shell: false}
-risks: []
+risks: [Titre trop long qui déborde sur petit écran]
 not_checked: [Affichage sur mobile]
 review: {by: alice-dev, date: "2026-12-05", depth: skimmed}

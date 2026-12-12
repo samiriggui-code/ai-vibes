@@ -12,7 +12,11 @@ Relu par un humain) from evidence it can check. A level says which checks happen
 it never certifies that the code is safe.
 
 With --base <git ref>, also requires a card for every changed code file.
-With --report rapport.md (or .json), writes the file-by-file report.
+With --report rapport.md (or .json), writes the file-by-file report; --summary
+prints the count per trust level.
+
+Every rule also runs on cards in spec 0.1: unquoted YAML dates are read as text,
+binary files and prose (.md, .txt...) are not scanned for capabilities.
 
 Requires: pip install pyyaml jsonschema
 """
@@ -33,10 +37,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-pending-review", action="store_true",
                         help="do not fail on cards whose review is still TODO")
     parser.add_argument("--report", help="write a report: path ending in .md or .json")
+    parser.add_argument("--summary", action="store_true",
+                        help="also print how many code files are at each trust level")
     parser.add_argument("--no-python-rules", action="store_true",
                         help="do not run Python rules from .aivibes/rules/ (YAML rules still run)")
     parser.add_argument("--root", default=".", help="project folder (default: current folder)")
     args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):  # emoji levels on a Windows console
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
     result = run(Path(args.root), args.base, args.allow_pending_review, not args.no_python_rules)
 
@@ -45,14 +54,15 @@ def main(argv: list[str] | None = None) -> int:
             continue
         where = " ".join(x for x in (f.card, f.file) if x)
         print(f"{f.severity.upper():<8} [{f.rule}] {where}: {f.message}")
-    print()
-    print("\n".join(summary_lines(result)))
+    if args.summary or args.report:
+        print()
+        print("\n".join(summary_lines(result)))
     print(f"\n{result.cards} card(s) checked, {len(result.errors)} error(s), "
           f"{len(result.warnings)} warning(s).")
 
     if args.report:
         text = to_json(result) if args.report.endswith(".json") else to_markdown(result)
-        Path(args.report).write_text(text)
+        Path(args.report).write_text(text, encoding="utf-8")
         print(f"Report written to {args.report}")
     return 1 if result.errors else 0
 
