@@ -199,3 +199,11 @@ def test_v01_card_is_not_failed_for_missing_second_reviewer(project):
     c["scope"] = {"files": ["src/a.py"]}
     project.add(c)
     assert "builtin/second-review" not in rules_hit(run(project))
+
+
+def test_size_threshold_can_be_turned_off(project):
+    (project / ".aivibes" / "config.yaml").write_text("second_review: {large_change_files: 'off'}\n")
+    (project / "src" / "b.py").write_text("y = 2\n")
+    project.add(card(scope={"files": ["src/a.py", "src/b.py"]},
+                     review={"by": "alice", "date": "2026-12-11", "depth": "full"}))
+    assert not run(project).errors

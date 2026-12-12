@@ -133,7 +133,10 @@ class Context:
             return "project declared critical"
         if card.get("criticality") == "critical":
             return "critical card"
-        limit = int(cfg.get("large_change_files", 10))
+        limit = cfg.get("large_change_files", 10)
+        if limit in (None, False, "off"):
+            return None  # no size threshold in this project: only critical cards need two
+        limit = int(limit)
         code = [f for f in card.get("scope", {}).get("files", []) if suffix(f) in CODE_SUFFIXES]
         if len(code) > limit:
             return f"large change, more than {limit} code files"

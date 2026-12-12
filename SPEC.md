@@ -72,7 +72,7 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 One reviewer is enough in most cases. A second developer must also review (`review.second`, a different person) when:
 
 - the card is `criticality: critical`, or
-- the change is large: more code files in `scope.files` than `second_review.large_change_files` (default 10), or
+- the change is large: more code files in `scope.files` than `second_review.large_change_files` (default 10; `off` turns this check off), or
 - the whole project is declared critical (`second_review.project_criticality: critical` in `.aivibes/config.yaml`).
 
 This applies to cards in spec 0.2 or later. Cards signed under v0.1 are not failed after the fact.
