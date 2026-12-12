@@ -11,10 +11,11 @@ on:
       - "schema/**"
       - ".github/workflows/site.yml"
 
-# Read-only token: the validator asks GitHub for proofs (checks, Vercel, signatures).
+# Read-only token for the proofs (checks, Vercel, signatures); pull-requests: write
+# only to post the one-click signature suggestions.
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
   checks: read
   statuses: read
 
@@ -54,6 +55,14 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/validate_fiches.py --base "origin/$BASE_REF" --report ai-vibes-report.md
+
+      # Cards waiting for a human get a "Commit suggestion" button: one click signs them.
+      - name: Suggest one-click signatures
+        if: always()
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/suggest_signatures.py --base "origin/$BASE_REF"
 
       # The report, with its GitHub proofs table, shows on the run's summary page.
       - name: Show the ai-vibes report

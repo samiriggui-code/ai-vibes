@@ -64,6 +64,7 @@ Colle le résultat dans `scope.hash` au moment de signer. Si quelqu'un modifie c
 - **Seuls les fichiers modifiés par la pull request** doivent avoir une fiche (`--base`). Le reste du dépôt n'est pas relu à chaque PR.
 - **Des motifs dans `scope.files`** : `src/paiement/**` couvre tout le dossier, `src/**/*.test.ts` tous les tests. Un motif qui ne trouve aucun fichier est une erreur.
 - **Une fiche « héritage »** pour le code d'avant ai-vibes : `scope.files: ["**"]`, `origin.type: unknown`, et dans `not_checked` ce qui n'a jamais été relu. Elle rend l'existant visible (🔴 dans le rapport) sans bloquer personne. Elle ne couvre pas les nouvelles modifications : un fichier modifié dans une PR doit être couvert par une fiche ajoutée ou modifiée dans cette même PR.
+- **Signer en un clic.** Quand une fiche attend un humain, la CI pose deux suggestions GitHub sur son bloc `review:`, dans l'onglet *Files changed* de la PR : « J'ai tout lu » (`depth: full`) et « J'ai survolé » (`depth: skimmed`). Tu cliques **Commit suggestion** sur celle qui est vraie : GitHub écrit le commit sous ton compte, marqué *Verified*, donc la preuve de signature passe. Aucune ligne de YAML à taper, aucune indentation à respecter. Si du code change après ta signature, deux nouvelles suggestions apparaissent sur le nouveau commit.
 - **Signer plusieurs fiches d'un coup**, sans toucher au YAML à la main :
 
 ```bash

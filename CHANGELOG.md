@@ -4,6 +4,9 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### Sign in one click
+- `scripts/suggest_signatures.py` (run by CI): every card waiting for a human gets two GitHub suggestions on its review block, "read all" and "skimmed". Clicking **Commit suggestion** signs under the reviewer's own account, verified, with no YAML to type. Signing logic moved to `scripts/aivibes/signing.py`, shared with `sign_fiches.py`. Installer copies 15 files.
+
 ### Validator v0.3: large projects and proofs
 - `scope.files` accepts glob patterns (`src/payments/**`); a pattern that matches nothing is an error.
 - With `--base`, a changed file must be covered by a card added or changed in the same pull request: a legacy card (`**`, origin `unknown`) shows existing code without covering new changes.

@@ -43,6 +43,7 @@ class GitHub:
     token: str
     api: str = "https://api.github.com"
     job: str = ""
+    head_ref: str = ""
 
     @classmethod
     def from_env(cls) -> "GitHub | None":
@@ -57,7 +58,7 @@ class GitHub:
             return None
         return cls(repo, pr["number"], pr["head"]["sha"], pr["user"]["login"], token,
                    os.environ.get("GITHUB_API_URL", "https://api.github.com"),
-                   os.environ.get("GITHUB_JOB", ""))
+                   os.environ.get("GITHUB_JOB", ""), pr["head"].get("ref", ""))
 
     def get(self, path: str):
         """GET an API path; lists are read page by page (at most 10 pages of 100)."""

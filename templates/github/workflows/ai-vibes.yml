@@ -3,11 +3,13 @@ name: ai-vibes
 on:
   pull_request:
 
-# Read-only token: the validator asks GitHub for proofs (checks, Vercel, signatures)
-# when .aivibes/config.yaml has a proofs: section.
+# The validator asks GitHub for proofs (checks, Vercel, signatures) when
+# .aivibes/config.yaml has a proofs: section. pull-requests: write is only used to
+# post the one-click signature suggestions; remove the last step and set it to read
+# if you do not want them.
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
   checks: read
   statuses: read
 
@@ -32,6 +34,13 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/validate_fiches.py --base "origin/$BASE_REF" --report ai-vibes-report.md
+
+      - name: Suggest one-click signatures
+        if: always()
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/suggest_signatures.py --base "origin/$BASE_REF"
 
       - name: Show the report on the run page
         if: always()

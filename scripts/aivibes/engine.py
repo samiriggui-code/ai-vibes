@@ -200,7 +200,8 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
                 sha, author, subject = later[0]
                 f = Finding("error",
                             f"code changed after the signature ({len(later)} commit(s), latest {sha[:7]} by "
-                            f"{author}: {subject}). Re-read, then sign again: python scripts/sign_fiches.py "
+                            f"{author}: {subject}). Re-read, then sign again: click Commit suggestion on the pull request, "
+                            f"or python scripts/sign_fiches.py "
                             f"--by {review['by']} {rel} (or on GitHub, put the current date and time in "
                             f"review.date, e.g. \"{datetime.datetime.now():%Y-%m-%d %H:%M}\")",
                             "builtin/changed-after-signature", card_name)

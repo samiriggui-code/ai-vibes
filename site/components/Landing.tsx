@@ -79,6 +79,8 @@ export default function Landing({ lang }: { lang: Lang }) {
     [extrait("scripts/aivibes/builtin.py", "NETWORK_PATTERNS = [", "]"), extrait("scripts/aivibes/builtin.py", '@rule("builtin/network-underdeclared"', "code runs commands")],
     [extrait("scripts/aivibes/engine.py", "if base:", "not covered by any card"), extrait("scripts/aivibes/engine.py", "def changed_files", "return [f")],
     [extrait("scripts/aivibes/builtin.py", '@rule("builtin/pending-review"', "validated without reading")],
+    [extrait("scripts/aivibes/proofs.py", "def approval_solo", 'return Proof(f"approval:{name}", "ok"'),
+     extrait("scripts/aivibes/engine.py", "# A signature is worth what was read", "later = commits_after")],
   ];
   const signature = main ? extrait(cardPath, "^review:", "depth:") : null;
   const ref = b.ref;

@@ -64,6 +64,7 @@ Paste the result as `scope.hash` when you sign the card. If anyone changes those
 - **Only files changed by the pull request** need a card (`--base`). The rest of the repository is not re-checked on every PR.
 - **Patterns in `scope.files`**: `src/payments/**` covers the whole folder, `src/**/*.test.ts` every test. A pattern that matches no file is an error.
 - **A legacy card** for code written before ai-vibes: `scope.files: ["**"]`, `origin.type: unknown`, and in `not_checked` what was never reviewed. It makes existing code visible (🔴 in the report) without blocking anyone. It does not cover new changes: a file changed in a PR must be covered by a card added or changed in that same PR.
+- **Sign in one click.** When a card waits for a human, CI posts two GitHub suggestions on its `review:` block, in the PR's *Files changed* tab: "I read all of it" (`depth: full`) and "I skimmed it" (`depth: skimmed`). Click **Commit suggestion** on the true one: GitHub writes the commit under your account, marked *Verified*, so the signature proof passes. No YAML to type, no indentation to get right. If code changes after your signature, two new suggestions appear on the new commit.
 - **Sign many cards at once**, without editing YAML by hand:
 
 ```bash
