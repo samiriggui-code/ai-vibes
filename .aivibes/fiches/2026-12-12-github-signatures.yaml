@@ -33,7 +33,7 @@ not_checked:
   - The page after deployment (checked on a local build only)
   - Screen-reader wording of the new image captions
 tests:
-  - site/tests/test_site.py (now expects 7 GitHub screenshots)
+  - site/tests/test_site.py
 review:
   by: samiriggui-code
   date: 2026-12-12
