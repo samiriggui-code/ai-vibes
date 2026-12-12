@@ -41,6 +41,6 @@ checks:
 tests:
   - tests/test_validator.py
 review:
-  by: TODO
-  date: TODO
-  depth: none
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full
