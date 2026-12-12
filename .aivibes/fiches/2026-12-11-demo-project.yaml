@@ -35,6 +35,7 @@ risks:
 not_checked:
   - The demo TypeScript does not compile on its own (no package.json, bcryptjs not installed)
   - The test files are placeholders
+review:
   by: samiriggui-code
   date: 2026-12-12
   depth: full
