@@ -38,6 +38,6 @@ not_checked:
 tests:
   - site/tests/test_site.py (19 tests, rebuilt and run locally after the change)
 review:
-  by: TODO
-  date: TODO
-  depth: none
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full
