@@ -68,7 +68,7 @@ export const T = {
       state: { ok: "fait", warn: "à revoir", todo: "pas encore" },
       rows: {
         validator: ["Validateur ai-vibes", "La fiche existe, respecte le format, ne ment pas sur le réseau ni les commandes."],
-        tests: ["Tests Python (pytest)", "La page affiche sa fiche et sa relecture telles quelles, ne charge rien d'extérieur."],
+        tests: ["Tests Python (pytest)", "La page affiche sa fiche et sa relecture telles quelles et ne charge rien d'extérieur. Le validateur et l'installateur ont leurs propres tests, sur Linux, macOS et Windows."],
         ai_review: ["Revue IA (Claude)", "Une IA relit le diff et cherche des bugs, avant la relecture humaine."],
         coderabbit: ["CodeRabbit", "Revue automatique de chaque pull request par une IA."],
         vercel: ["Vercel", "Aperçu de chaque pull request, puis mise en ligne."],
@@ -131,7 +131,7 @@ export const T = {
         ["GitHub lance le validateur", "À chaque pull request, GitHub exécute le script. Pas de serveur, pas d'abonnement : trois lignes dans un fichier de workflow."],
         ["Il vérifie que la fiche ne ment pas", "La fiche dit « pas d'accès réseau » ? Le script cherche dans le code les appels réseau les plus courants. S'il en trouve un, il bloque. Même chose pour les commandes système. C'est une recherche de motifs, simple et imparfaite : elle attrape un oubli, pas un tricheur."],
         ["Il vérifie que rien n'échappe", "Il compare la branche avec la branche de base. Chaque fichier de code modifié doit être listé dans une fiche. Un fichier oublié, et la pull request est refusée."],
-        ["Il attend la signature d'un humain", "Tant que personne n'a mis son nom et la date dans le bloc review, le validateur dit non. C'est pour ça que la CI de cette page est rouge en ce moment : elle attend samir, et c'est voulu."],
+        ["Il attend la signature d'un humain", "Tant que personne n'a mis son nom et la date dans le bloc review, le validateur dit non. C'est pour ça que la CI de cette page est restée rouge jusqu'au 12 décembre 2026 : elle attendait la signature de samir, et c'était voulu."],
       ],
       cardLead: "Le bloc que seul un humain a le droit de remplir, dans la fiche de cette page :",
       cases: {
@@ -140,7 +140,7 @@ export const T = {
         items: {
           "sans-fiche": ["Du code sans fiche", "L'IA a modifié src/cart.js mais n'a écrit aucune fiche. Refusé."],
           "fiche-qui-ment": ["Une fiche qui ment", "La fiche, pourtant relue, déclare network: false. Le code appelle une API. Refusé, même avec une signature."],
-          "relecture-manquante": ["Une fiche honnête, pas encore relue", "Tout est en ordre, sauf que personne n'a signé. Refusé : c'est l'état actuel de cette page."],
+          "relecture-manquante": ["Une fiche honnête, pas encore relue", "Tout est en ordre, sauf que personne n'a signé. Refusé : c'était l'état de cette page jusqu'à sa relecture."],
           relue: ["Une fiche honnête et signée", "Le code est couvert, la fiche dit vrai, et le bloc review est rempli. Ici la signature est simulée par le script : personne n'a relu ce code jetable. Le validateur vérifie qu'une signature existe, pas qu'elle est sincère. Accepté."],
         },
         code: "Le code modifié",
@@ -152,12 +152,15 @@ export const T = {
     },
     github: {
       title: "Côté GitHub, en vrai",
-      lead: "Le même mécanisme, sur le dépôt d'ai-vibes lui-même. Captures prises sur GitHub pendant la construction de cette page, sans retouche.",
+      lead: "Le même mécanisme, sur le dépôt d'ai-vibes lui-même. Captures prises sur GitHub le 11 décembre 2026, avant la relecture, puis le 12, quand samir a signé. Sans retouche.",
       shots: [
         ["branches.png", "Les branches", "main n'est jamais touchée directement. L'IA travaille sur sa branche, claude/project-thread-574sn1, et chaque branche a sa pull request. La croix rouge : 0 vérification sur 2 au vert."],
         ["pr.png", "La pull request", "Ce que l'IA propose, d'où vers où, et pourquoi. Rien n'entre dans le projet sans passer par ici."],
-        ["ci-etapes.png", "La CI, étape par étape", "Le site se construit, les 11 tests passent. Seule l'étape « Validate ai-vibes cards » échoue."],
-        ["ci-journal.png", "Ce que le validateur a répondu", "Le log brut de cette étape : trois fiches, trois relectures humaines manquantes, code de sortie 1. La pull request reste bloquée tant que samir n'a pas relu."],
+        ["ci-etapes.png", "La CI, étape par étape", "Le 11 décembre : le site se construit, les 11 tests de l'époque passent. Seule l'étape « Validate ai-vibes cards » échoue."],
+        ["ci-journal.png", "Ce que le validateur a répondu", "Le log brut de cette étape : trois fiches, trois relectures humaines manquantes, code de sortie 1. La pull request est restée bloquée tant que samir n'avait pas relu."],
+        ["signature.png", "La signature humaine", "Le 12 décembre, samir relit et signe depuis l'éditeur de GitHub : TODO devient son nom, la date et la profondeur de relecture."],
+        ["signatures-commits.png", "Une signature par fiche", "Six fiches, six commits. Croix rouge tant qu'il reste une fiche à signer, coche verte à la dernière."],
+        ["ci-verte.png", "Tout passe au vert", "Après la dernière signature, tous les contrôles passent, sur Linux, macOS et Windows. La pull request peut être fusionnée."],
       ],
     },
     tools: {
@@ -276,7 +279,7 @@ export const T = {
       state: { ok: "done", warn: "to fix", todo: "not yet" },
       rows: {
         validator: ["ai-vibes validator", "The card exists, follows the format, and does not lie about network or commands."],
-        tests: ["Python tests (pytest)", "The page shows its card and review as they are, and loads nothing from elsewhere."],
+        tests: ["Python tests (pytest)", "The page shows its card and review as they are and loads nothing from elsewhere. The validator and the installer have their own tests, on Linux, macOS and Windows."],
         ai_review: ["AI review (Claude)", "An AI reads the diff and looks for bugs, before the human review."],
         coderabbit: ["CodeRabbit", "AI review of every pull request."],
         vercel: ["Vercel", "A preview of every pull request, then production."],
@@ -339,7 +342,7 @@ export const T = {
         ["GitHub runs the validator", "On every pull request, GitHub runs the script. No server, no subscription: three lines in a workflow file."],
         ["It checks that the card does not lie", "The card says \"no network access\"? The script looks in the code for the most common network calls. If it finds one, it blocks. Same for system commands. It is pattern matching, simple and imperfect: it catches an oversight, not a cheat."],
         ["It checks that nothing slips through", "It compares the branch with the base branch. Every changed code file must be listed in a card. One forgotten file, and the pull request is refused."],
-        ["It waits for a human signature", "Until someone puts their name and the date in the review block, the validator says no. That is why this page's CI is red right now: it is waiting for samir, and that is on purpose."],
+        ["It waits for a human signature", "Until someone puts their name and the date in the review block, the validator says no. That is why this page's CI stayed red until 12 December 2026: it was waiting for samir's signature, and that was on purpose."],
       ],
       cardLead: "The block only a human may fill in, in this page's card:",
       cases: {
@@ -348,7 +351,7 @@ export const T = {
         items: {
           "sans-fiche": ["Code with no card", "The AI changed src/cart.js but wrote no card. Refused."],
           "fiche-qui-ment": ["A card that lies", "The card, reviewed and all, declares network: false. The code calls an API. Refused, even with a signature."],
-          "relecture-manquante": ["An honest card, not reviewed yet", "Everything is in order, except nobody signed. Refused: this is this page's current state."],
+          "relecture-manquante": ["An honest card, not reviewed yet", "Everything is in order, except nobody signed. Refused: that was this page's state until it was reviewed."],
           relue: ["An honest, signed card", "The code is covered, the card tells the truth, and the review block is filled in. Here the signature is simulated by the script: nobody read this throwaway code. The validator checks that a signature exists, not that it is sincere. Accepted."],
         },
         code: "The changed code",
@@ -360,12 +363,15 @@ export const T = {
     },
     github: {
       title: "On GitHub, for real",
-      lead: "The same mechanism, on the ai-vibes repository itself. Screenshots taken on GitHub while this page was built, untouched.",
+      lead: "The same mechanism, on the ai-vibes repository itself. Screenshots taken on GitHub on 11 December 2026, before the review, then on the 12th, when samir signed. Untouched.",
       shots: [
         ["branches.png", "The branches", "main is never touched directly. The AI works on its own branch, claude/project-thread-574sn1, and each branch has its pull request. The red cross: 0 of 2 checks green."],
         ["pr.png", "The pull request", "What the AI proposes, from where to where, and why. Nothing gets into the project without going through here."],
-        ["ci-etapes.png", "CI, step by step", "The site builds, the 11 tests pass. Only the \"Validate ai-vibes cards\" step fails."],
-        ["ci-journal.png", "What the validator answered", "The raw log of that step: three cards, three missing human reviews, exit code 1. The pull request stays blocked until samir has reviewed."],
+        ["ci-etapes.png", "CI, step by step", "On 11 December: the site builds, the 11 tests of the time pass. Only the \"Validate ai-vibes cards\" step fails."],
+        ["ci-journal.png", "What the validator answered", "The raw log of that step: three cards, three missing human reviews, exit code 1. The pull request stayed blocked until samir had reviewed."],
+        ["signature.png", "The human signature", "On 12 December, samir reviews and signs in GitHub's editor: TODO becomes his name, the date and the review depth."],
+        ["signatures-commits.png", "One signature per card", "Six cards, six commits. A red cross while a card is still unsigned, a green check on the last one."],
+        ["ci-verte.png", "Everything turns green", "After the last signature, every check passes, on Linux, macOS and Windows. The pull request can be merged."],
       ],
     },
     tools: {
