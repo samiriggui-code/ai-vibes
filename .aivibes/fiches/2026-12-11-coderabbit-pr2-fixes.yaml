@@ -72,6 +72,6 @@ not_checked:
   - The page's links pinned to the commit, on the deployed Vercel build (checked on a local build only)
   - The GitLab CI snippet and the pre-push hook in the docs (written, not run)
 review:
-  by: TODO
-  date: TODO
-  depth: none
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full
