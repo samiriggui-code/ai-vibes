@@ -73,6 +73,8 @@ python scripts/sign_fiches.py --by another-login --second .aivibes/fiches/2026-1
 
 Only the `review:` block changes; a `review:` line deleted by mistake is repaired.
 
+- **One signature per PR, at the end.** If code covered by a card changes after your signature, the card turns 🔴 (`builtin/changed-after-signature`) and the error says what to do: re-read, then put the current date and time in `review.date` (for instance `"2026-12-12 14:05"`) or run `sign_fiches.py`. Commits from other PRs brought in by merging `main` do not count.
+
 ### Verify instead of trusting
 
 A card can say "tests green" or "reviewed by samir". With a `proofs:` section in `.aivibes/config.yaml`, the validator asks GitHub, on the pull request's head commit:

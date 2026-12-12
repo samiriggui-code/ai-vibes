@@ -13,7 +13,7 @@ from jsonschema import Draft202012Validator
 
 from .core import (
     CODE_SUFFIXES, ORIGIN_LABELS, suffix, TRUST_LABELS, TRUST_LEVELS, Context, Finding,
-    all_files, apply_config, builtin_rules, card_trust, code_files, expand_scope, load_config,
+    all_files, apply_config, commits_after, signature_commit, builtin_rules, card_trust, code_files, expand_scope, load_config,
     python_rules,
     yaml_rules,
 )
@@ -183,6 +183,29 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
             if f not in covered:
                 result.findings.append(Finding("error", "changed but not covered by any card",
                                                "builtin/uncovered", "", f))
+
+    if base and (config.get("rules") or {}).get("builtin/changed-after-signature") not in ("off", False):
+        # A signature is worth what was read: code changed after it needs a new one.
+        # One signature per pull request, at the end, is the normal rhythm.
+        for card_name, card in valid_cards.items():
+            rel = f".aivibes/fiches/{card_name}"
+            review = card["review"]
+            if rel not in changed_cards or "TODO" in (str(review["by"]), str(review["date"])):
+                continue
+            sig = signature_commit(root, rel)
+            if not sig:
+                continue
+            later = commits_after(root, sig, base, card["scope"]["files"] + list(card.get("tests") or []))
+            if later:
+                sha, author, subject = later[0]
+                f = Finding("error",
+                            f"code changed after the signature ({len(later)} commit(s), latest {sha[:7]} by "
+                            f"{author}: {subject}). Re-read, then sign again: python scripts/sign_fiches.py "
+                            f"--by {review['by']} {rel} (or on GitHub, put the current date and time in "
+                            f"review.date, e.g. \"{datetime.datetime.now():%Y-%m-%d %H:%M}\")",
+                            "builtin/changed-after-signature", card_name)
+                result.findings.append(f)
+                card_findings[card_name].append(f)
 
     # Proofs: what GitHub says happened on this pull request (checks, Vercel, CodeRabbit,
     # who signed). Only the cards of this pull request are checked for a signature.

@@ -96,7 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--by", required=True, help="your GitHub login, as it appears on your commits")
     parser.add_argument("--depth", default="full", choices=["full", "skimmed", "none"],
                         help="how much of the code you actually read (default: full)")
-    parser.add_argument("--date", default=datetime.date.today().isoformat())
+    parser.add_argument("--date", default=datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                        help="default: now, to the minute, so signing again the same day is a real change")
     parser.add_argument("--pending", action="store_true", help="sign every card whose review is still TODO")
     parser.add_argument("--second", action="store_true", help="sign as the second reviewer (review.second)")
     parser.add_argument("--dry-run", action="store_true", help="show what would change, write nothing")

@@ -354,3 +354,61 @@ def test_github_context_is_read_from_the_actions_event(tmp_path, monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN")
     monkeypatch.delenv("GH_TOKEN", raising=False)
     assert GitHub.from_env() is None
+
+
+# --------------------------------------------------------------------------- changed after signature
+
+
+def test_code_changed_after_signature_needs_a_new_one(tmp_path):
+    root, _ = proof_project(tmp_path, {}, SIGNED)
+    assert not run(root, base="main").errors
+
+    (root / "src" / "a.py").write_text("x = 2\n")
+    git(root, "commit", "-qam", "tweak after review", user="Claude", email="c@example.invalid")
+    r = run(root, base="main")
+    err = [f for f in r.errors if f.rule == "builtin/changed-after-signature"]
+    assert err and "by Claude: tweak after review" in err[0].message and "sign_fiches.py" in err[0].message
+    assert status(r, "src/a.py").trust == "unverified"
+
+    # signing again (same person, new date and time) clears it
+    c = yaml.safe_load((root / ".aivibes" / "fiches" / "2026-12-12-x.yaml").read_text())
+    c["review"]["date"] = "2026-12-12 14:05"
+    add(root, c)
+    git(root, "commit", "-qam", "sign again", user="samiriggui-code")
+    assert not run(root, base="main").errors
+
+
+def test_putting_back_a_lost_review_key_is_not_a_signature(tmp_path):
+    root, _ = proof_project(tmp_path, {}, SIGNED)
+    card_path = root / ".aivibes" / "fiches" / "2026-12-12-x.yaml"
+    text = card_path.read_text()
+    signed_sha = git(root, "log", "-1", "--format=%H")
+    card_path.write_text(text.replace("review:\n", ""))
+    git(root, "commit", "-qam", "slip", user="samiriggui-code")
+    card_path.write_text(text)
+    git(root, "commit", "-qam", "restore review key", user="Claude")
+    from aivibes.core import signature_commit
+    assert signature_commit(root, ".aivibes/fiches/2026-12-12-x.yaml") != git(root, "log", "-1", "--format=%H")
+    assert signature_commit(root, ".aivibes/fiches/2026-12-12-x.yaml") in (signed_sha, git(root, "log", "-2", "--format=%H").splitlines()[1])
+
+
+def test_other_pull_requests_merged_in_do_not_count(tmp_path):
+    root, _ = proof_project(tmp_path, {}, SIGNED)
+    git(root, "checkout", "-q", "main")
+    (root / "src").mkdir(exist_ok=True)
+    (root / "src" / "a.py").write_text("x = 1\n# from another PR\n")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "other PR")
+    git(root, "checkout", "-q", "feature")
+    git(root, "merge", "-q", "-X", "theirs", "--no-edit", "main")
+    assert not [f for f in run(root, base="main").errors if f.rule == "builtin/changed-after-signature"]
+
+
+def test_sign_cli_dates_to_the_minute_by_default(tmp_path, monkeypatch):
+    cards = tmp_path / ".aivibes" / "fiches"
+    cards.mkdir(parents=True)
+    (cards / "todo.yaml").write_text(CARD_TEXT)
+    monkeypatch.chdir(tmp_path)
+    sign_fiches.main(["--by", "samiriggui-code", "--pending"])
+    date = yaml.safe_load((cards / "todo.yaml").read_text())["review"]["date"]
+    assert len(date) == 16 and date[10] == " "

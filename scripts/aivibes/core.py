@@ -307,6 +307,47 @@ def apply_config(rules: list[Rule], config: dict) -> list[Rule]:
     return kept
 
 
+# --------------------------------------------------------------------------- signatures
+
+REVIEW_LINE = re.compile(r"^[+-]\s+(by|date|depth):")
+
+
+def signature_commit(root: Path, card_path: str) -> str | None:
+    """The last commit that changed a review line (by, date or depth) of this card.
+
+    Read from the diff, line by line: a commit that only puts back a lost `review:`
+    key does not count as a signature, the commit that wrote the values does.
+    """
+    proc = subprocess.run(["git", "log", "--format=%x00%H", "-p", "-U0", "--", card_path],
+                          cwd=root, capture_output=True)
+    if proc.returncode != 0:
+        return None
+    for chunk in proc.stdout.decode("utf-8", "replace").split("\0")[1:]:
+        sha, _, diff = chunk.partition("\n")
+        if any(REVIEW_LINE.match(line) for line in diff.splitlines()):
+            return sha.strip()
+    return None
+
+
+def commits_after(root: Path, since: str, base: str, paths: list[str]) -> list[tuple[str, str, str]]:
+    """Commits of this branch made after `since` that change one of `paths`.
+
+    (sha, author, subject), newest first. Merges and commits already on `base`
+    (other pull requests brought in by a merge) are left out.
+    """
+    if not paths:
+        return []
+    proc = subprocess.run(
+        ["git", "log", "--no-merges", "--format=%H%x00%an%x00%s", f"{since}..HEAD", f"^{base}", "--", *paths],
+        cwd=root, capture_output=True)
+    out = []
+    for line in proc.stdout.decode("utf-8", "replace").splitlines():
+        parts = line.split("\0")
+        if len(parts) == 3:
+            out.append((parts[0], parts[1], parts[2]))
+    return out
+
+
 # --------------------------------------------------------------------------- trust
 
 

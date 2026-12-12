@@ -73,6 +73,8 @@ python scripts/sign_fiches.py --by autre-login --second .aivibes/fiches/2026-12-
 
 Seul le bloc `review:` change ; une ligne `review:` effacée par erreur est réparée.
 
+- **Une signature par PR, à la fin.** Si du code couvert par une fiche change après ta signature, la fiche passe 🔴 (`builtin/changed-after-signature`) et l'erreur te donne quoi faire : relire, puis mettre la date et l'heure du moment dans `review.date` (par exemple `"2026-12-12 14:05"`) ou lancer `sign_fiches.py`. Les commits d'autres PR ramenés par une fusion de `main` ne comptent pas.
+
 ### Vérifier au lieu de croire
 
 Une fiche peut écrire « tests verts » ou « relu par samir ». Avec une section `proofs:` dans `.aivibes/config.yaml`, le validateur pose la question à GitHub, sur le commit de tête de la pull request :

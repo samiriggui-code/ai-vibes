@@ -31,7 +31,8 @@ how: >-
   commit statuses, reviews and the signature commit from the GitHub REST API with the standard
   library (urllib), so no new dependency. Solo mode checks that the commit which wrote the
   card's by: line is from that GitHub account and verified, because GitHub forbids approving
-  your own pull request. sign_fiches.py rewrites only the review block. Rejected: the PyGithub
+  your own pull request. Code changed after a signature in the same pull request is refused, so a
+  signature always matches what was read; re-signing is one line (date and time). sign_fiches.py rewrites only the review block. Rejected: the PyGithub
   dependency, the GraphQL API (needs more token rights), a waiting loop for running checks
   (pending is reported instead), and artifact attestations (planned for v0.4).
 capabilities:
@@ -43,6 +44,7 @@ risks:
   - Checks still running when the validator runs are only a warning, so a later failure is not caught by this job
   - Solo mode trusts GitHub's account mapping and Verified badge; a stolen account or signing key passes
   - git log -G finds the last commit that changed a by line; a history rewrite or shallow clone (fetch-depth 1) breaks the proof
+  - changed-after-signature ignores conflict resolutions made inside merge commits
   - More than 1,000 check runs or reviews are not read (10 pages of 100)
   - A legacy card with ** can hide that a project has no real review; the report shows those files as unverified
 not_checked:
@@ -51,7 +53,7 @@ not_checked:
   - GitLab and other forges
   - Performance on a repository with 10,000 files
 checks:
-  tests: "64 passed (pytest tests/, Linux): 18 new in tests/test_v03.py"
+  tests: "68 passed (pytest tests/, Linux): 22 new in tests/test_v03.py"
   site: "next build ok, 19 site tests passed"
 tests:
   - tests/test_v03.py

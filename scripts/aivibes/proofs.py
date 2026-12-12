@@ -13,7 +13,7 @@ Each proof is required (missing or failed = error), optional (= warning) or off.
 approval: team  -> review.by (and review.second.by) must be GitHub logins that approved
                    the PR's head commit, other than the PR author (GitHub forbids
                    approving your own PR).
-approval: solo  -> the commit that last wrote review.by must be authored by that same
+approval: solo  -> the commit that last wrote the review (by, date or depth) must be authored by that same
                    GitHub account and verified by GitHub (edits made on github.com are).
 
 Needs, in CI: GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_PATH (a pull_request
@@ -28,7 +28,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .core import Finding
+from .core import Finding, signature_commit
 
 LEVELS = ("required", "optional", "off")
 FAILED_CONCLUSIONS = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
@@ -160,25 +160,18 @@ def coderabbit(gh: GitHub) -> Proof:
     return proof
 
 
-def signature_commit(root: Path, card_path: str) -> str | None:
-    """The last commit that changed a `by:` line in this card."""
-    proc = subprocess.run(["git", "log", "-1", "--format=%H", "-G", "^[[:space:]]*by:", "--", card_path],
-                          cwd=root, capture_output=True, text=True)
-    return proc.stdout.strip() or None
-
-
 def approval_solo(gh: GitHub, root: Path, name: str, card: dict) -> Proof:
     by = str(card["review"]["by"])
     sha = signature_commit(root, f".aivibes/fiches/{name}")
     if not sha:
-        return Proof(f"approval:{name}", "missing", f"no commit found that wrote review.by ({by})")
+        return Proof(f"approval:{name}", "missing", f"no commit found that wrote the review of this card ({by})")
     commit = gh.get(f"commits/{sha}")
     login = (commit.get("author") or {}).get("login")
     verified = (commit.get("commit", {}).get("verification") or {}).get("verified")
     url = commit.get("html_url", "")
     if login != by:
         return Proof(f"approval:{name}", "failed",
-                     f"review.by is {by}, but the commit that wrote it ({sha[:7]}) is by {login or 'an unknown account'}", url)
+                     f"review.by is {by}, but the commit that wrote the review ({sha[:7]}) is by {login or 'an unknown account'}", url)
     if not verified:
         return Proof(f"approval:{name}", "failed", f"signature commit {sha[:7]} by {login} is not verified by GitHub", url)
     return Proof(f"approval:{name}", "ok", f"signed by {login} in verified commit {sha[:7]}", url)
