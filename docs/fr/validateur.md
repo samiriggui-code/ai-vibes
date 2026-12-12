@@ -15,6 +15,8 @@ python scripts/validate_fiches.py [--base <ref git>] [--allow-pending-review]
 | *(aucune)* | Vérifie toutes les fiches. Une fiche sans relecture humaine est une erreur. |
 | `--base origin/main` | Exige en plus que chaque fichier de code modifié depuis `origin/main` soit couvert par une fiche. C'est ce qu'utilise la CI. |
 | `--allow-pending-review` | Une relecture humaine manquante devient un avertissement. Pour travailler en local et pour l'IA, jamais pour le contrôle avant fusion. |
+| `--report rapport.md` | Écrit le rapport fichier par fichier (`.json` pour les machines), avec les preuves GitHub s'il y en a. |
+| `--no-proofs` | Ne demande pas de preuves à GitHub (voir [Vérifier au lieu de croire](#vérifier-au-lieu-de-croire)). |
 
 Lance-le depuis la racine de ton projet : il cherche `.aivibes/fiches/` dans le dossier courant.
 
@@ -54,6 +56,50 @@ python -c "import sys; sys.path.insert(0, 'scripts'); from validate_fiches impor
 ```
 
 Colle le résultat dans `scope.hash` au moment de signer. Si quelqu'un modifie ces fichiers ensuite, la fiche devient périmée et la CI la refuse jusqu'à une nouvelle relecture.
+
+## Grands projets et preuves GitHub (v0.3)
+
+### Un projet de 10 000 fichiers
+
+- **Seuls les fichiers modifiés par la pull request** doivent avoir une fiche (`--base`). Le reste du dépôt n'est pas relu à chaque PR.
+- **Des motifs dans `scope.files`** : `src/paiement/**` couvre tout le dossier, `src/**/*.test.ts` tous les tests. Un motif qui ne trouve aucun fichier est une erreur.
+- **Une fiche « héritage »** pour le code d'avant ai-vibes : `scope.files: ["**"]`, `origin.type: unknown`, et dans `not_checked` ce qui n'a jamais été relu. Elle rend l'existant visible (🔴 dans le rapport) sans bloquer personne. Elle ne couvre pas les nouvelles modifications : un fichier modifié dans une PR doit être couvert par une fiche ajoutée ou modifiée dans cette même PR.
+- **Signer plusieurs fiches d'un coup**, sans toucher au YAML à la main :
+
+```bash
+python scripts/sign_fiches.py --by ton-login-github --pending            # toutes les fiches en TODO
+python scripts/sign_fiches.py --by autre-login --second .aivibes/fiches/2026-12-12-x.yaml
+```
+
+Seul le bloc `review:` change ; une ligne `review:` effacée par erreur est réparée.
+
+### Vérifier au lieu de croire
+
+Une fiche peut écrire « tests verts » ou « relu par samir ». Avec une section `proofs:` dans `.aivibes/config.yaml`, le validateur pose la question à GitHub, sur le commit de tête de la pull request :
+
+```yaml
+proofs:
+  checks: required        # les autres checks de la PR sont verts
+  vercel: required        # le déploiement Vercel de la PR a réussi
+  coderabbit: optional    # CodeRabbit a relu (il ignore les dépôts de moins de 10 étoiles)
+  approval: solo          # solo | team | off
+  ignore_checks: [Vercel Preview Comments]
+```
+
+| Niveau | Preuve absente ou en échec | Preuve pas encore là (en cours) |
+| --- | --- | --- |
+| `required` | erreur | avertissement |
+| `optional` | avertissement | info |
+| `off` | non demandée | |
+
+**Qui a vraiment signé ?** GitHub interdit d'approuver sa propre pull request. Deux modes :
+
+- `approval: team` : `review.by` (et `review.second.by`) doit être un login GitHub qui a cliqué *Approve* sur le dernier commit de la PR, et ce n'est pas l'auteur de la PR.
+- `approval: solo` (un seul mainteneur) : le commit qui a écrit la ligne `by:` de la fiche doit venir du même compte GitHub que `review.by`, et être marqué *Verified* par GitHub. Une modification faite sur github.com l'est toujours. Si quelqu'un d'autre écrit ton nom, la fiche passe 🔴.
+
+Le rapport (`--report`) gagne une colonne « Preuve de signature » et un tableau « Preuves GitHub » avec les liens. Dans la CI, le workflow l'affiche sur la page du run. Il faut un jeton en lecture seule (`GITHUB_TOKEN`, permissions `contents`, `pull-requests`, `checks`, `statuses` en `read`), déjà réglé dans [le modèle de workflow](../../templates/github/workflows/ai-vibes.yml). Sans contexte de pull request (en local par exemple), les preuves sont marquées « non vérifié » : rien n'est inventé. `--no-proofs` les saute.
+
+Limites : les checks qui tournent en même temps que le validateur sont « en cours » (avertissement, pas erreur). La preuve dit qui a signé, pas ce qu'il a lu.
 
 ## Ce qu'il ne fait pas
 

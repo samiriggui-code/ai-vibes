@@ -1,0 +1,234 @@
+"""Proofs: ask GitHub what really happened, instead of trusting what a card says.
+
+Runs once per pull request, after the card rules. Configured in .aivibes/config.yaml:
+
+    proofs:
+      checks: required      # every other check run on the PR's head commit is green
+      vercel: optional      # a "Vercel" commit status is success
+      coderabbit: off       # a "CodeRabbit" status or review exists
+      approval: solo        # solo | team | off
+      ignore_checks: []     # check run names not to wait for
+
+Each proof is required (missing or failed = error), optional (= warning) or off.
+approval: team  -> review.by (and review.second.by) must be GitHub logins that approved
+                   the PR's head commit, other than the PR author (GitHub forbids
+                   approving your own PR).
+approval: solo  -> the commit that last wrote review.by must be authored by that same
+                   GitHub account and verified by GitHub (edits made on github.com are).
+
+Needs, in CI: GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_PATH (a pull_request
+event). Without them, proofs are reported as not checked: nothing is invented.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .core import Finding
+
+LEVELS = ("required", "optional", "off")
+FAILED_CONCLUSIONS = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
+
+
+@dataclass
+class GitHub:
+    repo: str
+    pr: int
+    sha: str
+    author: str
+    token: str
+    api: str = "https://api.github.com"
+    job: str = ""
+
+    @classmethod
+    def from_env(cls) -> "GitHub | None":
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        repo = os.environ.get("GITHUB_REPOSITORY")
+        event_path = os.environ.get("GITHUB_EVENT_PATH")
+        if not (token and repo and event_path and Path(event_path).is_file()):
+            return None
+        event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+        pr = event.get("pull_request")
+        if not pr:
+            return None
+        return cls(repo, pr["number"], pr["head"]["sha"], pr["user"]["login"], token,
+                   os.environ.get("GITHUB_API_URL", "https://api.github.com"),
+                   os.environ.get("GITHUB_JOB", ""))
+
+    def get(self, path: str):
+        """GET an API path; lists are read page by page (at most 10 pages of 100)."""
+        items, page = [], 1
+        while True:
+            sep = "&" if "?" in path else "?"
+            url = f"{self.api}/repos/{self.repo}/{path}{sep}per_page=100&page={page}"
+            data = http_get(url, self.token)
+            if not isinstance(data, list) and not (isinstance(data, dict) and "check_runs" in data):
+                return data
+            chunk = data["check_runs"] if isinstance(data, dict) else data
+            items.extend(chunk)
+            if len(chunk) < 100 or page >= 10:
+                return items
+            page += 1
+
+
+def http_get(url: str, token: str):
+    req = urllib.request.Request(url, headers={
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "ai-vibes-validator",
+    })
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+@dataclass
+class Proof:
+    name: str
+    status: str          # ok | pending | failed | missing | not-checked
+    detail: str
+    url: str = ""
+
+
+@dataclass
+class ProofResult:
+    proofs: list[Proof] = field(default_factory=list)
+    findings: list[Finding] = field(default_factory=list)
+    signed: dict[str, str] = field(default_factory=dict)   # card name -> what proves its signature
+
+
+def _level(cfg: dict, key: str, default: str = "off") -> str:
+    value = cfg.get(key, default)
+    if value is False:
+        return "off"
+    value = str(value)
+    if value not in LEVELS and not (key == "approval" and value in ("solo", "team")):
+        raise SystemExit(f"ERROR    .aivibes/config.yaml: proofs.{key} must be one of {LEVELS}, got {value!r}")
+    return value
+
+
+def _judge(res: ProofResult, proof: Proof, level: str, card: str = "") -> None:
+    res.proofs.append(proof)
+    rule = f"github/{proof.name.split(':')[0]}"
+    if proof.status in ("failed", "missing"):
+        sev = "error" if level in ("required", "solo", "team") else "warning"
+    elif proof.status in ("pending", "not-checked"):
+        sev = "warning" if level in ("required", "solo", "team") else "info"
+    else:
+        return
+    res.findings.append(Finding(sev, f"{proof.detail}", rule, card))
+
+
+def check_runs(gh: GitHub, ignore: set[str]) -> Proof:
+    runs = [r for r in gh.get(f"commits/{gh.sha}/check-runs") if r["name"] not in ignore and r["name"] != gh.job]
+    if not runs:
+        return Proof("checks", "missing", f"no check run on {gh.sha[:7]}")
+    failed = [r["name"] for r in runs if r.get("conclusion") in FAILED_CONCLUSIONS]
+    pending = [r["name"] for r in runs if r["status"] != "completed"]
+    url = f"https://github.com/{gh.repo}/pull/{gh.pr}/checks"
+    if failed:
+        return Proof("checks", "failed", f"check runs failed on {gh.sha[:7]}: {', '.join(sorted(failed))}", url)
+    if pending:
+        return Proof("checks", "pending", f"check runs not finished yet on {gh.sha[:7]}: {', '.join(sorted(pending))}", url)
+    return Proof("checks", "ok", f"{len(runs)} check run(s) green on {gh.sha[:7]}", url)
+
+
+def commit_status(gh: GitHub, name: str, prefix: str) -> Proof:
+    data = gh.get(f"commits/{gh.sha}/status")
+    statuses = [s for s in data.get("statuses", []) if s["context"].lower().startswith(prefix)]
+    if not statuses:
+        return Proof(name, "missing", f"no {prefix} status on {gh.sha[:7]}")
+    s = statuses[0]  # the API lists the latest status per context first
+    state = {"success": "ok", "pending": "pending"}.get(s["state"], "failed")
+    return Proof(name, state, f"{s['context']}: {s['state']} on {gh.sha[:7]} ({s.get('description') or ''})".rstrip(" ()"),
+                 s.get("target_url") or "")
+
+
+def coderabbit(gh: GitHub) -> Proof:
+    proof = commit_status(gh, "coderabbit", "coderabbit")
+    if proof.status == "ok" and "skip" in proof.detail.lower():
+        return Proof("coderabbit", "missing", "CodeRabbit skipped the review on " + gh.sha[:7], proof.url)
+    if proof.status != "ok":
+        reviews = gh.get(f"pulls/{gh.pr}/reviews")
+        if any(r["user"]["login"].startswith("coderabbitai") for r in reviews):
+            return Proof("coderabbit", "ok", "CodeRabbit posted a review on the pull request",
+                         f"https://github.com/{gh.repo}/pull/{gh.pr}")
+    return proof
+
+
+def signature_commit(root: Path, card_path: str) -> str | None:
+    """The last commit that changed a `by:` line in this card."""
+    proc = subprocess.run(["git", "log", "-1", "--format=%H", "-G", "^[[:space:]]*by:", "--", card_path],
+                          cwd=root, capture_output=True, text=True)
+    return proc.stdout.strip() or None
+
+
+def approval_solo(gh: GitHub, root: Path, name: str, card: dict) -> Proof:
+    by = str(card["review"]["by"])
+    sha = signature_commit(root, f".aivibes/fiches/{name}")
+    if not sha:
+        return Proof(f"approval:{name}", "missing", f"no commit found that wrote review.by ({by})")
+    commit = gh.get(f"commits/{sha}")
+    login = (commit.get("author") or {}).get("login")
+    verified = (commit.get("commit", {}).get("verification") or {}).get("verified")
+    url = commit.get("html_url", "")
+    if login != by:
+        return Proof(f"approval:{name}", "failed",
+                     f"review.by is {by}, but the commit that wrote it ({sha[:7]}) is by {login or 'an unknown account'}", url)
+    if not verified:
+        return Proof(f"approval:{name}", "failed", f"signature commit {sha[:7]} by {login} is not verified by GitHub", url)
+    return Proof(f"approval:{name}", "ok", f"signed by {login} in verified commit {sha[:7]}", url)
+
+
+def approval_team(gh: GitHub, approvers: set[str], name: str, card: dict) -> Proof:
+    review = card["review"]
+    names = [str(review["by"])] + ([str(review["second"]["by"])] if review.get("second") else [])
+    url = f"https://github.com/{gh.repo}/pull/{gh.pr}"
+    for who in names:
+        if who == gh.author:
+            return Proof(f"approval:{name}", "failed", f"{who} wrote the pull request and cannot approve it", url)
+        if who not in approvers:
+            return Proof(f"approval:{name}", "missing",
+                         f"{who} has not approved the pull request's head commit {gh.sha[:7]} on GitHub", url)
+    return Proof(f"approval:{name}", "ok", f"approved on GitHub by {', '.join(names)} at {gh.sha[:7]}", url)
+
+
+def run_proofs(root: Path, config: dict, gh: GitHub | None, changed_cards: dict[str, dict]) -> ProofResult:
+    cfg = config.get("proofs") or {}
+    res = ProofResult()
+    wanted = {k: _level(cfg, k) for k in ("checks", "vercel", "coderabbit", "approval")}
+    if all(v == "off" for v in wanted.values()):
+        return res
+    if gh is None:
+        for key, level in wanted.items():
+            if level != "off":
+                _judge(res, Proof(key, "not-checked",
+                                  f"{key}: not checked, no GitHub pull request context (GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH)"),
+                       "optional")
+        return res
+    ignore = set(cfg.get("ignore_checks") or [])
+    if wanted["checks"] != "off":
+        _judge(res, check_runs(gh, ignore), wanted["checks"])
+    if wanted["vercel"] != "off":
+        _judge(res, commit_status(gh, "vercel", "vercel"), wanted["vercel"])
+    if wanted["coderabbit"] != "off":
+        _judge(res, coderabbit(gh), wanted["coderabbit"])
+    mode = wanted["approval"]
+    if mode != "off":
+        approvers = set()
+        if mode == "team":
+            approvers = {r["user"]["login"] for r in gh.get(f"pulls/{gh.pr}/reviews")
+                         if r["state"] == "APPROVED" and r.get("commit_id") == gh.sha}
+        for name, card in changed_cards.items():
+            if "TODO" in (str(card["review"]["by"]), str(card["review"]["date"])):
+                continue  # already reported by builtin/pending-review
+            proof = approval_team(gh, approvers, name, card) if mode == "team" \
+                else approval_solo(gh, root, name, card)
+            _judge(res, proof, mode, name)
+            if proof.status == "ok":
+                res.signed[name] = proof.detail
+    return res

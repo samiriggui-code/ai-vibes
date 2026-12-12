@@ -4,6 +4,13 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### Validator v0.3: large projects and proofs
+- `scope.files` accepts glob patterns (`src/payments/**`); a pattern that matches nothing is an error.
+- With `--base`, a changed file must be covered by a card added or changed in the same pull request: a legacy card (`**`, origin `unknown`) shows existing code without covering new changes.
+- `scripts/sign_fiches.py`: sign one card, every `--pending` card, or as `--second` reviewer; only the review block changes, and a lost `review:` line is repaired.
+- `proofs:` in `.aivibes/config.yaml`: rules `github/checks`, `github/vercel`, `github/coderabbit` and `github/approval` (`solo`: the signature commit is by the signer's account and verified; `team`: the signer approved the head commit and is not the PR author). Report gains a "Preuve de signature" column and a "Preuves GitHub" table; `--no-proofs` skips them.
+- Workflows: read-only `GITHUB_TOKEN` permissions, report shown on the run page. Installer copies 12 files.
+
 ### Spec v0.2
 - Origins `copied` (with `copied_from` and `license`) and `unknown`; `criticality`; `review.second` for a counter-review by another person.
 - Trust level per code file, computed from checkable evidence: 🔴 Non vérifié, 🟠 Déclaré, 🟡 Vérifié par outils, 🟢 Relu par un humain.

@@ -3,6 +3,14 @@ name: ai-vibes
 on:
   pull_request:
 
+# Read-only token: the validator asks GitHub for proofs (checks, Vercel, signatures)
+# when .aivibes/config.yaml has a proofs: section.
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+
 jobs:
   cards:
     runs-on: ubuntu-latest
@@ -22,7 +30,12 @@ jobs:
         # Passed through env and quoted: a branch name is never pasted into the shell.
         env:
           BASE_REF: ${{ github.base_ref }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/validate_fiches.py --base "origin/$BASE_REF" --report ai-vibes-report.md
+
+      - name: Show the report on the run page
+        if: always()
+        run: cat ai-vibes-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Keep the trust report
         if: always()

@@ -31,6 +31,8 @@ FILES = [
     ("scripts/aivibes/core.py", "scripts/aivibes/core.py"),
     ("scripts/aivibes/builtin.py", "scripts/aivibes/builtin.py"),
     ("scripts/aivibes/engine.py", "scripts/aivibes/engine.py"),
+    ("scripts/aivibes/proofs.py", "scripts/aivibes/proofs.py"),
+    ("scripts/sign_fiches.py", "scripts/sign_fiches.py"),
     ("scripts/requirements.txt", "scripts/requirements-ai-vibes.txt"),
     ("schema/fiche.schema.json", "schema/fiche.schema.json"),
     ("templates/github/workflows/ai-vibes.yml", ".github/workflows/ai-vibes.yml"),
@@ -47,6 +49,8 @@ scope:
     - scripts/aivibes/core.py
     - scripts/aivibes/builtin.py
     - scripts/aivibes/engine.py
+    - scripts/aivibes/proofs.py
+    - scripts/sign_fiches.py
 origin:
   type: copied
   copied_from: https://github.com/samiriggui-code/ai-vibes
@@ -60,11 +64,13 @@ how: >-
   Copied unchanged from the ai-vibes repository (https://github.com/samiriggui-code/ai-vibes)
   by scripts/install.py. Written with an AI assistant and reviewed there; read it before signing.
 capabilities:
-  network: false
-  filesystem: read
+  network: true
+  filesystem: write
   shell: true
 risks:
   - Pattern checks catch oversights, not deliberate evasion; a green run does not prove the code is safe
+  - proofs.py sends the CI's GITHUB_TOKEN to the GitHub API (read-only permissions in the workflow)
+  - sign_fiches.py rewrites the review block of cards on disk
 not_checked:
   - Whether this copy matches the version you reviewed upstream
 review:

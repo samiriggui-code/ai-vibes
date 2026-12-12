@@ -11,7 +11,7 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 | `spec` | yes | string | Spec version, `"0.2"` (`"0.1"` still accepted) |
 | `criticality` | no | `light` \| `standard` \| `critical` | See criticality levels below. Default `standard` |
 | `id` | yes | string | Unique id, recommended `YYYY-MM-DD-short-slug` |
-| `scope.files` | yes | list of paths | Files created or modified by the change |
+| `scope.files` | yes | list of paths or patterns | Files created or modified by the change. Since validator v0.3, glob patterns (`src/payments/**`, `*.{js,ts}`) are accepted; each must match at least one file |
 | `scope.hash` | no | string | `sha256:` hash taken at review time; lets CI detect stale cards. Computed over the listed paths sorted, each path's UTF-8 bytes followed by the file's bytes (`<missing>` for an absent file), as in `files_hash` of `scripts/aivibes/core.py` |
 | `origin.type` | yes | `human` \| `ai` \| `mixed` \| `copied` \| `unknown` | Where the code comes from (see Origins) |
 | `origin.copied_from` | if copied | string | URL or place the code was copied from, or `unknown` |
@@ -101,6 +101,20 @@ A validator runs rules on every card. Rules come from three places, and each one
 Each finding has a severity: `error` (fails CI, and the file is 🔴), `warning` or `info`. See `examples/demo-project/` for one of each.
 
 A card states its level in `criticality`. The validator enforces the second reviewer for critical cards; the other columns remain a convention that reviewers enforce.
+
+## Large projects and legacy code
+
+Only files changed by a pull request need a card, and the card must be added or changed in that same pull request. Code written before ai-vibes can get one **legacy card** (`scope.files: ["**"]`, `origin.type: unknown`, `not_checked` saying what was never reviewed): it makes existing code visible as 🔴 without blocking work, and never covers new changes.
+
+## Proofs (validator v0.3)
+
+A card describes; it does not prove. Where a platform can prove something, the validator asks it instead of trusting the card. Proofs are configured per project in `.aivibes/config.yaml` (`proofs:` with `checks`, `vercel`, `coderabbit` set to `required`, `optional` or `off`, and `approval` set to `solo`, `team` or `off`), and read on the pull request's head commit:
+
+- **checks**: every other check run is green; **vercel** / **coderabbit**: their commit status succeeded.
+- **approval: team**: `review.by` (and `review.second.by`) approved the head commit on the platform and did not author the pull request.
+- **approval: solo**: the commit that last wrote the card's `by:` line was made by the account named in `review.by` and is verified (signed) by the platform.
+
+An unproven signature is an error on that card, so its files drop to 🔴. Without a pull request context, proofs are reported as not checked, never assumed. The card format does not change: proofs live in the report, not in the card. Signed attestations of these proofs are planned for v0.4.
 
 ## Versioning
 
