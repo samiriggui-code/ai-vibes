@@ -1,0 +1,48 @@
+name: site
+
+# Checks the landing page the way ai-vibes asks every project to:
+# cards valid and honest, every changed file covered, tests green.
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - ".aivibes/**"
+      - "scripts/**"
+      - "schema/**"
+      - ".github/workflows/site.yml"
+
+jobs:
+  cards-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml jsonschema pytest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the site
+        working-directory: site
+        run: |
+          python tools/cas_validateur.py
+          npm ci
+          npm run build
+
+      - name: Test the built pages
+        run: python -m pytest -q site/tests
+
+      # Strict: fails until a human fills in review.by and review.date.
+      - name: Validate ai-vibes cards
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python scripts/validate_fiches.py --base "origin/$BASE_REF"

@@ -5,8 +5,8 @@ Checks every card in .aivibes/fiches/:
   1. matches the JSON Schema
   2. has a completed human review (unless --allow-pending-review)
   3. is not stale (scope.hash matches the files, when a hash is given)
-  4. does not under-declare network or shell capabilities (simple pattern scan)
-  5. contains nothing that looks like a secret
+  4. does not under-declare network or shell capabilities (simple pattern scan, prose files excluded)
+  5. contains nothing that looks like a secret, nor do the files it covers
 
 With --base <git ref>, also checks that every changed code file is covered by a card.
 
@@ -15,6 +15,7 @@ Requires: pip install pyyaml jsonschema
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import re
@@ -43,9 +44,16 @@ SECRET_PATTERNS = [
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----", r"xox[baprs]-[A-Za-z0-9-]{10,}",
 ]
 CODE_SUFFIXES = {
-    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".py", ".go",
-    ".php", ".rb", ".rs", ".java", ".kt", ".cs", ".swift", ".sh", ".sql",
+    ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".vue", ".svelte",
+    ".py", ".go", ".php", ".rb", ".rs", ".java", ".kt", ".cs", ".swift", ".sh", ".sql",
 }
+# Prose only: a page that quotes a network call does not make a network call.
+# Everything else covered by a card (HTML, YAML, config...) is scanned for capabilities.
+DOC_SUFFIXES = {".md", ".markdown", ".rst", ".txt", ".adoc"}
+
+
+def suffix(path: str) -> str:
+    return Path(path).suffix.lower()
 
 
 def files_hash(paths: list[str]) -> str:
@@ -53,8 +61,33 @@ def files_hash(paths: list[str]) -> str:
     for rel in sorted(paths):
         p = ROOT / rel
         digest.update(rel.encode())
-        digest.update(p.read_bytes() if p.exists() else b"<missing>")
+        digest.update(p.read_bytes() if p.is_file() else b"<missing>")
     return "sha256:" + digest.hexdigest()
+
+
+def dates_as_text(value, _seen=None):
+    """YAML reads an unquoted 2026-12-11 as a date; the schema expects text.
+
+    Shared YAML aliases are converted once and stay shared, and a self-referencing
+    alias does not recurse forever, so a small card cannot blow up memory or time.
+    """
+    if isinstance(value, (datetime.date, datetime.datetime)):
+        return value.isoformat()
+    if not isinstance(value, (dict, list)):
+        return value
+    seen = {} if _seen is None else _seen
+    if id(value) in seen:
+        return seen[id(value)]
+    if isinstance(value, dict):
+        out = {}
+        seen[id(value)] = out
+        for k, v in value.items():
+            out[k] = dates_as_text(v, seen)
+    else:
+        out = []
+        seen[id(value)] = out
+        out.extend(dates_as_text(v, seen) for v in value)
+    return out
 
 
 def scan(paths: list[str], patterns: list[str]) -> list[str]:
@@ -63,7 +96,10 @@ def scan(paths: list[str], patterns: list[str]) -> list[str]:
         p = ROOT / rel
         if not p.is_file():
             continue
-        text = p.read_text(errors="ignore")
+        data = p.read_bytes()
+        if b"\0" in data[:8192] and suffix(rel) not in CODE_SUFFIXES:
+            continue  # binary file (image, font...): patterns would match random bytes
+        text = data.decode(errors="ignore")
         for pat in patterns:
             if re.search(pat, text):
                 hits.append(f"{rel} ({pat})")
@@ -73,13 +109,15 @@ def scan(paths: list[str], patterns: list[str]) -> list[str]:
 
 def changed_files(base: str) -> list[str]:
     proc = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"],
-        capture_output=True, text=True,
+        # -z: paths come raw, NUL-separated (non-ASCII names are not quoted).
+        ["git", "diff", "--name-only", "-z", "--diff-filter=ACMR", f"{base}...HEAD"],
+        capture_output=True,  # bytes: text mode would turn a CR in a file name into LF
     )
     if proc.returncode != 0:
-        sys.exit(f"ERROR    cannot compare with '{base}': {proc.stderr.strip()}")
-    out = proc.stdout
-    return [f for f in out.splitlines() if Path(f).suffix in CODE_SUFFIXES]
+        err = proc.stderr.decode("utf-8", errors="replace").strip()
+        sys.exit(f"ERROR    cannot compare with '{base}': {err}")
+    out = proc.stdout.decode("utf-8", errors="surrogateescape")
+    return [f for f in out.split("\0") if f and suffix(f) in CODE_SUFFIXES]
 
 
 def main() -> int:
@@ -89,7 +127,7 @@ def main() -> int:
                         help="do not fail on cards whose review is still TODO")
     args = parser.parse_args()
 
-    validator = Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
+    validator = Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
     errors: list[str] = []
     warnings: list[str] = []
     covered: set[str] = set()
@@ -97,7 +135,7 @@ def main() -> int:
     cards = sorted(CARDS_DIR.glob("*.y*ml")) if CARDS_DIR.exists() else []
     for card_path in cards:
         name = card_path.name
-        raw = card_path.read_text()
+        raw = card_path.read_text(encoding="utf-8")
         for pat in SECRET_PATTERNS:
             if re.search(pat, raw):
                 errors.append(f"{name}: looks like it contains a secret ({pat})")
@@ -106,6 +144,7 @@ def main() -> int:
         except yaml.YAMLError as exc:
             errors.append(f"{name}: invalid YAML ({exc})")
             continue
+        card = dates_as_text(card)
         schema_errors = list(validator.iter_errors(card))
         for err in schema_errors:
             where = "/".join(str(x) for x in err.path) or "(root)"
@@ -115,6 +154,11 @@ def main() -> int:
 
         files = card["scope"]["files"]
         covered.update(files)
+        for f in files:
+            if not (ROOT / f).is_file():
+                errors.append(f"{name}: scope.files entry is not an existing file: {f}")
+        for hit in scan(files, SECRET_PATTERNS):
+            errors.append(f"{name}: a covered file looks like it contains a secret: {hit}")
         review = card["review"]
 
         if "TODO" in (str(review["by"]), str(review["date"])):
@@ -128,11 +172,12 @@ def main() -> int:
             errors.append(f"{name}: stale card, files changed since review (scope.hash mismatch)")
 
         caps = card["capabilities"]
+        capability_files = [f for f in files if suffix(f) not in DOC_SUFFIXES]
         if not caps["network"]:
-            for hit in scan(files, NETWORK_PATTERNS):
+            for hit in scan(capability_files, NETWORK_PATTERNS):
                 errors.append(f"{name}: declares network: false but code looks networked: {hit}")
         if not caps["shell"]:
-            for hit in scan(files, SHELL_PATTERNS):
+            for hit in scan(capability_files, SHELL_PATTERNS):
                 errors.append(f"{name}: declares shell: false but code runs commands: {hit}")
 
     if args.base:

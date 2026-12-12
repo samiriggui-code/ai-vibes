@@ -9,7 +9,7 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 | `spec` | yes | string | Spec version, `"0.1"` |
 | `id` | yes | string | Unique id, recommended `YYYY-MM-DD-short-slug` |
 | `scope.files` | yes | list of paths | Files created or modified by the change |
-| `scope.hash` | no | string | `sha256:` hash of the listed files' content at review time; lets CI detect stale cards |
+| `scope.hash` | no | string | `sha256:` hash taken at review time; lets CI detect stale cards. Computed over the listed paths sorted, each path's UTF-8 bytes followed by the file's bytes (`<missing>` for an absent file), as in `files_hash` of `scripts/validate_fiches.py` |
 | `origin.type` | yes | `human` \| `ai` \| `mixed` | Who wrote the code |
 | `origin.model` | if ai/mixed | string | Model name as reported by the tool |
 | `origin.tool` | no | string | Editor or agent used |
@@ -26,7 +26,7 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 | `capabilities.secrets` | no | list of strings | Names (never values) of secrets used |
 | `capabilities.shell` | yes | boolean | Executes system commands |
 | `data` | no | list of strings | Personal or sensitive data touched |
-| `risks` | yes | list of strings | What could go wrong; may be empty only if `origin.type` is `human` |
+| `risks` | yes | list of strings | What could go wrong; may be empty only if `origin.type` is `human` (enforced by the schema) |
 | `not_checked` | yes | list of strings | What was *not* verified. Honesty field; an empty list is a claim |
 | `checks` | no | map | Results of automated scans (e.g. `sast`, `secrets`, `dependencies`) |
 | `tests` | no | list of paths | Tests covering the change |
@@ -50,6 +50,8 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 | Light | Docs, styling, renaming | `purpose`, `why`, `origin`, `review` |
 | Standard | Most changes | All required fields |
 | Critical | Auth, payments, personal data, agents with tools | All fields, `review.depth: full`, `checks` mandatory |
+
+These levels are a convention for humans. The v0.1 validator does not know a card's level, so it does not enforce them: reviewers do.
 
 ## Versioning
 

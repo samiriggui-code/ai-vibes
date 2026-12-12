@@ -1,0 +1,21 @@
+name: New check or language
+description: Propose a check the validator should run, or a language it should know.
+labels: [validator]
+body:
+  - type: textarea
+    id: rule
+    attributes:
+      label: What should be checked
+      description: For example, a network call in your language that the validator misses.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: A code sample that should be caught
+      render: text
+  - type: textarea
+    id: false-positive
+    attributes:
+      label: Code that must not be caught
+      render: text

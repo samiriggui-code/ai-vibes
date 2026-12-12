@@ -1,0 +1,33 @@
+spec: "0.1"
+id: 2026-12-11-validator-skip-binary
+scope:
+  files:
+    - scripts/validate_fiches.py
+origin:
+  type: mixed
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-11T15:40:00+01:00"
+purpose: The capability scan skips binary files instead of reading them as text
+why: >-
+  Found while documenting the landing page: PNG screenshots listed in a card
+  made the validator report "code runs commands", because random image bytes
+  matched the shell pattern.
+how: >-
+  A file is treated as binary if its first 8 KB contain a NUL byte, the same
+  heuristic Git uses. Rejected: filtering by file extension (misses unknown
+  formats).
+capabilities:
+  network: false
+  filesystem: read
+  shell: true
+risks:
+  - A text file containing a NUL byte in its first 8 KB would no longer be scanned
+not_checked:
+  - Files in UTF-16, which contain NUL bytes and are now skipped
+tests: []
+review:
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full

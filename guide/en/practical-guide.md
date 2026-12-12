@@ -26,12 +26,14 @@ For anyone who wants to build their own app, agent or automation, with or withou
 5. Review the diff, let tests run, merge.
 6. Delete the branch.
 
+Before this command, ai-vibes must be installed in the project and the change must have its card in `.aivibes/fiches/` (see [Getting started](../../docs/en/getting-started.md)); otherwise drop `.aivibes/fiches/` from the `git add` line, or Git stops with `pathspec did not match`.
+
 ```bash
 git switch main
 git pull
 git switch -c feat/email-login
 # ... changes ...
-git add app/login
+git add app/login .aivibes/fiches/
 git commit -m "feat(auth): email and password login"
 git push -u origin feat/email-login
 ```
