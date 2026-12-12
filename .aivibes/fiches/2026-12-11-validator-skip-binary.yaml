@@ -28,6 +28,6 @@ not_checked:
   - Files in UTF-16, which contain NUL bytes and are now skipped
 tests: []
 review:
-  by: TODO
-  date: TODO
-  depth: none
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full
