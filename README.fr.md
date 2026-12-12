@@ -12,7 +12,7 @@ et si un humain l'a vraiment lue. À chaque pull request, automatiquement.
 [![licence : MIT + CC BY 4.0](https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY%204.0-blue)](LICENSE)
 [![dépendances : PyYAML et jsonschema](https://img.shields.io/badge/d%C3%A9pendances-pyyaml%20%2B%20jsonschema-lightgrey)](scripts/requirements.txt)
 
-[**La page en ligne**](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) · [Démarrage rapide](#démarrage-rapide-2-minutes) · [Documentation](docs/fr/README.md) · [Format de la fiche](SPEC.md) · [Read in English](README.md)
+[**La page en ligne**](https://ai-vibes-virid.vercel.app) · [Démarrage rapide](#démarrage-rapide-2-minutes) · [Documentation](docs/fr/README.md) · [Format de la fiche](SPEC.md) · [Read in English](README.md)
 
 <img src="docs/images/readme/fr-landing.png" alt="La landing page d'ai-vibes" width="820">
 
@@ -62,7 +62,7 @@ review:
 
 Les noms de champs sont en anglais pour être lisibles partout ; le contenu peut être en français.
 
-Ensuite, à chaque pull request, le validateur répond oui ou non. Ces quatre réponses sont des sorties réelles, enregistrées pendant la construction de la [page en ligne](https://ai-vibes-git-claude-project-th-9ae6b5-samiriggui-9243s-projects.vercel.app) :
+Ensuite, à chaque pull request, le validateur répond oui ou non. Ces quatre réponses sont des sorties réelles, enregistrées pendant la construction de la [page en ligne](https://ai-vibes-virid.vercel.app) :
 
 <img src="docs/images/readme/fr-cas.png" alt="Quatre exécutions réelles du validateur : du code sans fiche, une fiche qui ment, une fiche pas encore relue, une fiche honnête et relue" width="820">
 
@@ -135,7 +135,7 @@ Fonctionne avec tout langage qui vit dans Git (JS/TS, Python, Go, PHP, Ruby, Rus
 
 ## Ce dépôt s'applique sa propre règle
 
-La [landing page](site/) a été écrite par une IA. Elle affiche sa propre fiche, le rapport du validateur et l'état de sa relecture humaine, **même tant que personne ne l'a relue**. Sa pull request est rouge exprès, jusqu'à ce qu'un humain signe. Le 12 décembre 2026, le mainteneur a relu et signé les six fiches depuis GitHub, et la CI est passée au vert : [voir les captures](docs/fr/demarrer.md#signer-depuis-le-navigateur-exemple-réel).
+La [landing page](site/) a été écrite par une IA. Elle affiche sa propre fiche, le rapport du validateur et l'état de sa relecture humaine, **même tant que personne ne l'a relue**. Sa pull request est restée rouge exprès, jusqu'à ce qu'un humain signe. Le 12 décembre 2026, le mainteneur a relu et signé les six fiches depuis GitHub, et la CI est passée au vert : [voir les captures](docs/fr/demarrer.md#signer-depuis-le-navigateur-exemple-réel).
 
 <table>
 <tr>

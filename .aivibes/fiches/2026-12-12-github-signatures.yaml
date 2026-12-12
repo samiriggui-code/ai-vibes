@@ -1,0 +1,40 @@
+spec: "0.1"
+id: 2026-12-12-github-signatures
+scope:
+  files:
+    - site/lib/content.js
+    - site/tests/test_site.py
+    - site/public/github/signature.png
+    - site/public/github/signatures-commits.png
+    - site/public/github/ci-verte.png
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-12T12:45:00+01:00"
+purpose: Show on the live page how the story ended, with samir's signatures and the green CI
+why: >-
+  samir found the page incomplete: its "On GitHub, for real" section stopped on 11 December,
+  with a red CI waiting for him, and the tests row only spoke of the page's own tests.
+how: >-
+  Three screenshots taken in a signed-out browser on 12 December (signing commit, the six
+  signing commits, green checks) added after the four of 11 December, whose captions are now
+  dated and in the past tense. The tests row also names the validator and installer suite
+  that runs on Linux, macOS and Windows. Rejected: replacing the 11 December screenshots
+  (they show the red state the method relies on).
+capabilities:
+  network: false
+  filesystem: read
+  shell: false
+risks:
+  - The screenshots freeze GitHub's interface of 12 December 2026; GitHub may look different later.
+not_checked:
+  - The page after deployment (checked on a local build only)
+  - Screen-reader wording of the new image captions
+tests:
+  - site/tests/test_site.py (now expects 7 GitHub screenshots)
+review:
+  by: samiriggui-code
+  date: 2026-12-12
+  depth: full

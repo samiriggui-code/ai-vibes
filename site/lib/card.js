@@ -19,7 +19,14 @@ export function siteCards() {
       const raw = readFileSync(path.join(CARDS, file), "utf8");
       return { file, raw, card: YAML.parse(raw) };
     })
-    .filter(({ card }) => card?.scope?.files?.some((f) => f.startsWith("site/")));
+    .filter(({ card }) => card?.scope?.files?.some((f) => f.startsWith("site/")))
+    // The card that built the page covers the most site files; later fix-up cards
+    // cover a few. Sort by that count (stable, so ties keep file-name order).
+    .sort((a, b) => siteFiles(b.card) - siteFiles(a.card));
+}
+
+function siteFiles(card) {
+  return (card?.scope?.files || []).filter((f) => f.startsWith("site/")).length;
 }
 
 export function validation() {
