@@ -15,7 +15,9 @@ approval: team  -> review.by (and review.second.by) must be GitHub logins that a
                    the PR's head commit, other than the PR author (GitHub forbids
                    approving your own PR).
 approval: solo  -> the commit that last wrote the review (by, date or depth) must be authored by that same
-                   GitHub account and verified by GitHub (edits made on github.com are).
+                   GitHub account and verified by GitHub (edits made on github.com are), or be
+                   written by CI after that account commented "J'ai tout lu" / "J'ai survolé"
+                   on the pull request (see comment_sign.py).
 
 Needs, in CI: GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_PATH (a pull_request
 event). Without them, proofs are reported as not checked: nothing is invented.
@@ -29,6 +31,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .comment_sign import BOT, comment_id, depth_of
 from .core import Finding, signature_commit
 
 LEVELS = ("required", "optional", "off")
@@ -55,6 +58,13 @@ class GitHub:
             return None
         event = json.loads(Path(event_path).read_text(encoding="utf-8"))
         pr = event.get("pull_request")
+        if not pr and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+            # Re-run started after a signature by comment (a push made with the workflow
+            # token starts no pull_request run): find the open pull request of this branch.
+            api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+            owner, branch = repo.split("/")[0], os.environ.get("GITHUB_REF_NAME", "")
+            found = http_get(f"{api}/repos/{repo}/pulls?state=open&head={owner}:{branch}", token) if branch else []
+            pr = found[0] if found else None
         if not pr:
             return None
         return cls(repo, pr["number"], pr["head"]["sha"], pr["user"]["login"], token,
@@ -187,12 +197,48 @@ def approval_solo(gh: GitHub, root: Path, name: str, card: dict) -> Proof:
     login = (commit.get("author") or {}).get("login")
     verified = (commit.get("commit", {}).get("verification") or {}).get("verified")
     url = commit.get("html_url", "")
+    if login == BOT and comment_id(commit.get("commit", {}).get("message", "")):
+        return signed_by_comment(gh, name, card, commit, bool(verified))
     if login != by:
         return Proof(f"approval:{name}", "failed",
                      f"review.by is {by}, but the commit that wrote the review ({sha[:7]}) is by {login or 'an unknown account'}", url)
     if not verified:
         return Proof(f"approval:{name}", "failed", f"signature commit {sha[:7]} by {login} is not verified by GitHub", url)
     return Proof(f"approval:{name}", "ok", f"signed by {login} in verified commit {sha[:7]}", url)
+
+
+def signed_by_comment(gh: GitHub, name: str, card: dict, commit: dict, verified: bool) -> Proof:
+    """A signature written by CI after a "J'ai tout lu" comment: the comment is the proof.
+
+    The commit must be GitHub-verified and made by github-actions; the comment it links
+    must be on this pull request, by review.by, say the same depth as the card, and be
+    posted after the code it signs (the signature commit's parent) was pushed.
+    """
+    review = card["review"]
+    by, sha, url = str(review["by"]), commit.get("sha", ""), commit.get("html_url", "")
+    fail = lambda why: Proof(f"approval:{name}", "failed", why, url)  # noqa: E731
+    if not verified:
+        return fail(f"signature commit {sha[:7]} by {BOT} is not verified by GitHub")
+    cid = comment_id(commit["commit"]["message"])
+    try:
+        comment = gh.get(f"issues/comments/{cid}")
+    except Exception:  # noqa: BLE001  deleted comment, or no access
+        return fail(f"the comment that signed this card (id {cid}) cannot be read on GitHub")
+    who = (comment.get("user") or {}).get("login")
+    url = comment.get("html_url", url)
+    if not str(comment.get("issue_url", "")).endswith(f"/issues/{gh.pr}"):
+        return fail(f"the signing comment {cid} is not on pull request #{gh.pr}")
+    if who != by:
+        return fail(f"review.by is {by}, but the signing comment is by {who or 'an unknown account'}")
+    if depth_of(comment.get("body", "")) != str(review.get("depth")):
+        return fail(f"the comment by {who} does not say the card's depth ({review.get('depth')})")
+    parents = commit.get("parents") or []
+    if parents:
+        seen = gh.get(f"commits/{parents[0]['sha']}")
+        pushed = seen.get("commit", {}).get("committer", {}).get("date", "")
+        if pushed and str(comment.get("created_at", "")) < pushed:
+            return fail(f"the comment by {who} was posted before the code it signs ({parents[0]['sha'][:7]})")
+    return Proof(f"approval:{name}", "ok", f"signed by {who} in a comment, written by CI in verified commit {sha[:7]}", url)
 
 
 def approval_team(gh: GitHub, approvers: set[str], name: str, card: dict) -> Proof:
