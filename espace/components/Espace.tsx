@@ -190,7 +190,7 @@ function Equipe({ e, moi }: Props) {
     <>
       <h1>Équipe</h1>
       <div className="modes">
-        <div className="carte"><div className="tete"><b>Solo</b>{!t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Une signature par fiche, deux si elle est critique. Rien à régler.</p></div>
+        <div className="carte"><div className="tete"><b>Solo</b>{!t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Tu signes tout toi-même.</p></div>
         <div className="carte"><div className="tete"><b>Équipe</b>{t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Chacun signe la partie du code dont il s&apos;occupe. Le sensible passe par un spécialiste.</p></div>
       </div>
       {!t ? <FormEquipe nom={e.nom} branche={e.branche} moi={moi} /> : t.membres.length === 0 ? <div className="avis echec">Le fichier <span className="mono">.aivibes/team.yaml</span> est vide ou illisible.</div> : <>

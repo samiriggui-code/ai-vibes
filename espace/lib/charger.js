@@ -2,7 +2,7 @@
 // what GitHub already lets them see. Kept 20 seconds in memory, per token. Without a token,
 // a public repository is read as anyone can read it (dashboard and cards, no report).
 import { ErreurGitHub, lire, lireOctets, lireTexte, ouNul, chemin } from "./github.js";
-import { construirePR, fichiersDuRapport, lireEquipe, lireFiche } from "./modele.js";
+import { construirePR, estSolo, fichiersDuRapport, lireEquipe, lireFiche } from "./modele.js";
 import { empreinte } from "./session.js";
 import { extraire } from "./zip.js";
 
@@ -29,7 +29,7 @@ export async function charger(token, owner, repo) {
   const base = `repos/${owner}/${repo}`;
   const depot = await lire(token, base);
   const ref = encodeURIComponent(depot.default_branch);
-  const [ouvertes, artefacts, equipe, fiches, signature, fermees] = await Promise.all([
+  const [ouvertes, artefacts, equipe, fiches, signature, fermees, reglages] = await Promise.all([
     lire(token, `${base}/pulls?state=open&sort=updated&direction=desc&per_page=30`),
     // A repository without Actions, or an app without that permission, still has a space.
     lire(token, `${base}/actions/artifacts?name=${RAPPORT}&per_page=100`).catch((e) => { if (e instanceof ErreurGitHub && [403, 404].includes(e.status)) return { artifacts: [] }; throw e; }),
@@ -38,8 +38,10 @@ export async function charger(token, owner, repo) {
     // Without this workflow on the default branch, a signing comment would do nothing.
     ouNul(lireTexte(token, `${base}/contents/.github/workflows/sign-by-comment.yml?ref=${ref}`)),
     lire(token, `${base}/pulls?state=closed&sort=updated&direction=desc&per_page=20`),
+    ouNul(lireTexte(token, `${base}/contents/.aivibes/config.yaml?ref=${ref}`)),
   ]);
   const vivants = (artefacts.artifacts || []).filter((a) => !a.expired);
+  const solo = estSolo(reglages);
   const prs = await parLots(ouvertes, 5, async (pr) => {
     const sha = pr.head.sha;
     const [changes, controles, r] = await Promise.all([
@@ -49,7 +51,7 @@ export async function charger(token, owner, repo) {
     ]);
     const noms = changes.filter((f) => f.status !== "removed" && /^\.aivibes\/fiches\/[^/]+\.ya?ml$/.test(f.filename)).slice(0, 20).map((f) => f.filename);
     const lues = await parLots(noms, 5, async (n) => lireFiche(n.split("/").pop(), await lireTexte(token, `${base}/contents/${chemin(n)}?ref=${sha}`)));
-    return construirePR({ pr, fiches: lues, rapport: r, controles: controles.check_runs || [], changes });
+    return construirePR({ pr, fiches: lues, rapport: r, controles: controles.check_runs || [], changes, solo });
   });
   const dernier = vivants[0];
   const espace = {

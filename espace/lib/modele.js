@@ -45,6 +45,11 @@ const derniers = (controles) => [...[...controles].sort((a, b) => Number(a.id) -
 const ATTENTE = ["action_required", "stale", null, undefined];
 const etatRobot = (c) => c.status !== "completed" || ATTENTE.includes(c.conclusion) ? "attente" : c.conclusion === "success" ? "ok" : ["skipped", "neutral"].includes(c.conclusion) ? "saute" : "echec";
 
+// The project's own setting: alone, one signature is enough even on a critical card.
+export function estSolo(contenu) {
+  try { return YAML.parse(contenu || "")?.second_review?.critical_cards === "solo"; } catch { return false; }
+}
+
 // Which part of the project a pull request changes, from its top folders.
 const PARTIES = { site: "Landing", espace: "Appli", scripts: "Validateur" };
 export function parties(chemins) {
@@ -52,12 +57,12 @@ export function parties(chemins) {
   return [...new Set(p)].map((d) => PARTIES[d] || d).sort();
 }
 
-export function construirePR({ pr, fiches, rapport, controles, changes = [] }) {
+export function construirePR({ pr, fiches, rapport, controles, changes = [], solo = false }) {
   const constats = rapport?.findings || [];
   const confiance = new Map((rapport?.files || []).map((f) => [f.file, f.trust]));
   const cartes = fiches.map((f) => {
     const miens = constats.filter((x) => x.card === f.fichier);
-    const double = f.criticite === "critical" || miens.some((x) => x.rule === "builtin/second-review");
+    const double = (f.criticite === "critical" && !solo) || miens.some((x) => x.rule === "builtin/second-review");
     const aRefaire = miens.some((x) => x.rule === "builtin/changed-after-signature");
     const places = sieges(f, rapport?.team?.[f.fichier], double).map((s) => (aRefaire ? { ...s, par: "" } : s));
     return { ...f, places, aRefaire, constats: miens.filter((x) => !["builtin/pending-review", "team/escalation"].includes(x.rule)) };

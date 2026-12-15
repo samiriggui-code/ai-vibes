@@ -83,6 +83,7 @@ test("queues follow the seats, in a team and alone", () => {
   assert.deepEqual(modele.echelle(equipe).map((s) => s.etat), ["ok", "ok", "ok", "attente", "saute"]);
   const solo = prDe([], null, signee);
   assert.equal(modele.pourMoi(solo, "ada"), false); assert.deepEqual(modele.attendus(solo), ["une autre personne"]);
+  assert.deepEqual(["second_review: {critical_cards: solo}", "a: [", null, "second_review: 3"].map(modele.estSolo), [true, false, false, false]);
   assert.equal(modele.manqueSecond(solo), true); assert.equal(modele.manqueSecond(equipe), false);
   assert.equal(prDe([{ card: "c.yaml", severity: "error", rule: "builtin/copied-source", message: "x" }], [], signee).etat, "bloquee");
   assert.deepEqual(equipe.parties, ["Appli", "Landing"]);
