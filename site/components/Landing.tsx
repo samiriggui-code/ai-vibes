@@ -278,6 +278,23 @@ export default function Landing({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      <section id="signer" className="section large">
+        <h2>{t.signer.title}</h2>
+        <p className="intro">{t.signer.lead}</p>
+        <div className="captures">
+          <figure className="capture">
+            <a href={`/github/${t.signer.shot[0]}`}><img src={`/github/${t.signer.shot[0]}`} alt={t.signer.title} loading="lazy" /></a>
+            <figcaption><p>{t.signer.shot[1]}</p></figcaption>
+          </figure>
+          <ol className="grille numerotee">
+            {t.signer.steps.map(([h, p]: string[]) => <li key={h} className="carte"><h3>{h}</h3><p>{p}</p></li>)}
+          </ol>
+        </div>
+        <h3 className="sous-titre-section">{t.signer.thousandsTitle}</h3>
+        <p className="intro">{t.signer.thousands}</p>
+        <p className="note">{t.signer.honest}</p>
+      </section>
+
       <section className="section">
         <h2>{t.tools.title}</h2>
         <p className="intro">{t.tools.lead}</p>

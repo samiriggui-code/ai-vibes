@@ -1,0 +1,42 @@
+spec: "0.2"
+id: 2026-12-15-landing-signer-en-un-clic
+criticality: standard
+scope:
+  files:
+    - site/components/Landing.tsx
+    - site/lib/content.js
+    - site/public/github/signature-un-clic.png
+    - site/tests/test_site.py
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-15"
+purpose: Show one-click signing on the landing page in its own section, with a real screenshot
+why: >-
+  samir asked on 15 Dec whether the landing page showed the sign button meant to spare him
+  editing cards by hand, even with thousands of cards. It did, but only in two sentences
+  lost in the text, and the screenshots still showed signing by hand.
+how: >-
+  New "Signer en un clic" section (FR and EN) after the GitHub screenshots, with a nav link:
+  a screenshot of the real suggestion posted by CI in pull request 8 (taken signed out, so
+  the button itself is not visible, which the caption says), four steps, an answer to
+  "thousands of cards" (one card per pull request, one legacy card for old code), and an
+  honest note that samir signed PRs 7 and 8 by hand from his iPhone.
+capabilities:
+  network: false
+  filesystem: none
+  shell: false
+risks:
+  - The screenshot does not show the Commit suggestion button (signed-out view of an outdated suggestion)
+not_checked:
+  - The button on the GitHub mobile app (samir did not see it there on 12 Dec)
+checks:
+  site: "next build ok, 19 site tests passed, section checked at 1280 px and 390 px"
+tests:
+  - site/tests/test_site.py
+review:
+  by: samiriggui-code
+  date: "2026-12-15 08:59"
+  depth: skimmed
