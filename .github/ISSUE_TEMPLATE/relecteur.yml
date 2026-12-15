@@ -1,0 +1,87 @@
+name: "Je propose mes relectures / I offer code reviews"
+description: "Développeur : publie ton profil de relecteur. Les équipes te contactent directement. / Developer: publish your reviewer profile."
+title: "[Relecteur] "
+labels: [relecteur]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ce profil est **public**. N'y mets que ce que tu acceptes de montrer à tout le monde : pas d'e-mail, pas de téléphone, pas d'adresse.
+        ai-vibes ne prend aucune commission et n'est partie à aucun accord : les équipes te contactent directement par le lien que tu donnes.
+
+        This profile is **public**. ai-vibes takes no fee and is not a party to any agreement.
+  - type: checkboxes
+    id: specialites
+    attributes:
+      label: "Spécialités / Specialties"
+      description: "Ce que tu sais relire. / What you can review."
+      options:
+        - label: "Sécurité / Security"
+        - label: "Données personnelles, RGPD / Personal data, GDPR"
+        - label: "Architecture"
+        - label: "Performance"
+        - label: "Lisibilité et élégance du code / Readability"
+        - label: "Infrastructure, CI, déploiement / Infrastructure, CI"
+        - label: "Licences et code copié / Licences and copied code"
+        - label: "Accompagner des débutants du vibe coding / Mentoring vibe coders"
+  - type: input
+    id: langages
+    attributes:
+      label: "Langages et frameworks / Languages and frameworks"
+      placeholder: "TypeScript, React, Python, Go…"
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: "Ton expérience, en quelques lignes / Your experience, in a few lines"
+      placeholder: "8 ans de back-end, dont 3 dans le paiement. J'ai relu…"
+    validations:
+      required: true
+  - type: dropdown
+    id: disponibilite
+    attributes:
+      label: "Disponibilité / Availability"
+      options:
+        - "Quelques heures par semaine / A few hours a week"
+        - "Mi-temps / Part time"
+        - "Plein temps / Full time"
+    validations:
+      required: true
+  - type: dropdown
+    id: modalites
+    attributes:
+      label: "Modalités / Terms"
+      description: "À régler directement avec l'équipe. / To agree directly with the team."
+      multiple: true
+      options:
+        - "Freelance, prestation / Freelance"
+        - "Salarié / Employee"
+        - "Bénévole pour l'open source / Volunteer for open source"
+        - "À discuter / To discuss"
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: "Où te contacter : un lien public / Where to reach you: a public link"
+      description: "Site, LinkedIn, Malt, profil GitHub… Pas d'e-mail ni de téléphone ici."
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: input
+    id: langues
+    attributes:
+      label: "Langues parlées / Spoken languages"
+      placeholder: "Français, anglais, arabe…"
+  - type: checkboxes
+    id: accords
+    attributes:
+      label: "Avant de publier / Before you publish"
+      options:
+        - label: "Je comprends qu'ai-vibes ne prend pas de commission, n'encaisse rien et n'est partie à aucun accord. / ai-vibes takes no fee and is not a party."
+          required: true
+        - label: "Signer une relecture veut dire « j'ai relu », pas « ce code est sans défaut ». / Signing a review means I read it, not that the code is flawless."
+          required: true
+        - label: "Ce profil ne contient que des informations que j'accepte de rendre publiques. / This profile only holds what I accept to make public."
+          required: true

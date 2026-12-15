@@ -25,7 +25,6 @@ code, pre, time { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 code { font-size: 0.88em; overflow-wrap: anywhere; }
 a { color: inherit; }
 a:focus-visible { outline: 2px solid var(--ambre); outline-offset: 3px; border-radius: 6px; }
-.scroll { overflow-x: auto; }
 
 /* ---------- Barre ---------- */
 .barre {
@@ -37,11 +36,38 @@ a:focus-visible { outline: 2px solid var(--ambre); outline-offset: 3px; border-r
 }
 .marque-mini { font-family: Georgia, serif; font-weight: 700; font-size: 1.2rem; text-decoration: none; }
 .marque-mini::first-letter { color: var(--vermillon); }
-.liens { display: flex; gap: 1.3rem; flex: 1; white-space: nowrap; }
-.liens a { flex: none; color: var(--muet); text-decoration: none; font-size: 0.92rem; padding: 0.5rem 0; transition: color 0.2s; }
-.liens a:hover { color: var(--texte); }
 .langue { color: var(--ambre); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
-@media (max-width: 760px) { .barre { flex-wrap: wrap; gap: 0 1rem; padding-block: 0.5rem; } .marque-mini { flex: 1; } .liens { order: 3; width: 100%; flex: none; } }
+/* Menu: groups that open on a wide screen, one drawer on a phone. */
+.menu { display: flex; align-items: center; gap: 0.4rem 1.4rem; flex: 1; }
+.menu button, .burger { font: inherit; background: none; border: 0; cursor: pointer; }
+.groupe { position: relative; }
+.groupe > button, .menu .direct { color: #c3c8d6; text-decoration: none; font-size: 0.95rem; padding: 0.5rem 0; }
+.groupe > button:hover, .groupe > button[aria-expanded="true"], .menu .direct:hover { color: var(--texte); }
+.groupe > button i { display: inline-block; margin-left: 0.35rem; font-style: normal; color: var(--ambre); transition: transform 0.2s; }
+.groupe > button[aria-expanded="true"] i { transform: rotate(180deg); }
+.groupe ul { display: none; list-style: none; position: absolute; top: calc(100% + 0.8rem); left: -1rem; width: 20rem; padding: 0.5rem; border-radius: 1rem; background: #0b0d16; border: 1px solid var(--ligne); box-shadow: 0 30px 70px -20px #000; }
+.groupe ul.ouvert { display: block; }
+.groupe li a { display: block; padding: 0.65rem 0.8rem; border-radius: 0.6rem; text-decoration: none; }
+.groupe li a:hover { background: rgba(255, 179, 107, 0.1); }
+.groupe li b { display: block; font-weight: 600; font-size: 0.95rem; }
+.groupe li span { color: var(--muet); font-size: 0.82rem; }
+.menu .adopter { margin-left: auto; padding: 0.4rem 1.1rem; border-radius: 999px; border: 1px solid var(--vermillon); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+.menu .adopter:hover { background: var(--vermillon); }
+.burger { display: none; margin-left: auto; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--ligne); color: var(--texte); font-weight: 600; }
+.burger:focus-visible, .menu button:focus-visible { outline: 2px solid var(--ambre); outline-offset: 3px; border-radius: 6px; }
+@media (max-width: 760px) {
+  .barre { flex-wrap: wrap; padding-block: 0.5rem; }
+  .barre:has(.menu.ouvert) { background: var(--noir); }
+  .burger { display: block; }
+  .menu { display: none; flex: 1 0 100%; flex-direction: column; align-items: stretch; gap: 0; max-height: calc(100dvh - 4.5rem); overflow-y: auto; padding-bottom: 1rem; }
+  .menu.ouvert { display: flex; }
+  .groupe, .menu .direct { border-top: 1px solid var(--ligne); }
+  .groupe > button, .menu .direct { width: 100%; padding: 0.95rem 0.2rem; text-align: left; font-size: 1.1rem; color: var(--texte); }
+  .groupe > button i { float: right; }
+  .groupe ul { position: static; width: auto; padding: 0 0 0.6rem; border: 0; background: none; box-shadow: none; }
+  .menu .adopter { margin: 0.8rem 0 0; padding: 0.8rem; text-align: center; background: var(--vermillon); font-size: 1rem; }
+  .menu .langue { padding: 1rem 0.2rem 0; }
+}
 
 /* ---------- Héros ---------- */
 .heros {
@@ -261,6 +287,14 @@ pre { background: rgba(11, 13, 22, 0.95); border: 1px solid var(--ligne); border
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* ---------- Relecteurs ---------- */
+.titre-relecteurs { font-size: clamp(2rem, 5.5vw, 3.6rem); line-height: 1.1; max-width: 20ch; margin: 0 auto; }
+.principe { max-width: 42rem; margin: 0 auto 2.5rem; padding: 1rem 1.25rem; border-radius: 0.8rem; border: 1px solid var(--vert-sombre); background: rgba(61, 220, 151, 0.06); }
+.grille.deux { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+.boutons.gauche { justify-content: flex-start; margin-top: 1.2rem; }
+.paliers.quatre { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-top: 2rem; }
+.regles { list-style: none; max-width: 42rem; margin: 2rem auto 0; display: grid; gap: 0.8rem; text-align: left; }
+.regles li { padding: 0.9rem 1.1rem; border-radius: 0.8rem; border: 1px solid var(--ligne); background: rgba(11, 13, 22, 0.7); color: #c3c8d6; }
 /* Lire et signer */
 .lecture { text-align: left; }
 .lecture h1 { font-size: clamp(1.8rem, 5vw, 3rem); margin: 0.4rem 0 1rem; }
