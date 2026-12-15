@@ -114,21 +114,3 @@ def test_cli_does_nothing_without_pull_request_context(tmp_path, monkeypatch):
     out = subprocess.run([sys.executable, str(REPO / "scripts" / "suggest_signatures.py"), "--base", "main"],
                          capture_output=True, text=True, cwd=tmp_path)
     assert out.returncode == 0 and "no GitHub pull request context" in out.stdout
-
-
-def test_sign_page_link_when_the_project_has_one(tmp_path, monkeypatch):
-    root = project(tmp_path)
-    (root / ".aivibes" / "config.yaml").write_text("sign_page: https://example.org/signer/\n")
-    fake = Fake()
-    suggest.post(setup(monkeypatch, fake), root, "main", now="2026-12-12 14:00")
-    bodies = [payload["comments"][0]["body"] for _, payload in fake.sent]
-    assert len(bodies) == 2 and all("](https://example.org/signer/)" in b for b in bodies)
-    # the suggestion itself is unchanged: the link sits above it
-    assert all(b.split("```suggestion\n")[1].startswith("review:") for b in bodies)
-
-
-def test_no_sign_page_link_by_default(tmp_path, monkeypatch):
-    root = project(tmp_path)
-    fake = Fake()
-    suggest.post(setup(monkeypatch, fake), root, "main", now="2026-12-12 14:00")
-    assert not any("Signer" in payload["comments"][0]["body"] for _, payload in fake.sent)

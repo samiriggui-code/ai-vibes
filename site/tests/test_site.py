@@ -1,4 +1,4 @@
-"""Tests for the landing page, run against the pages Next.js prerenders at build time.
+"""Tests for the landing page, run against the static export in site/out.
 
 Build first, from the repository root (needs pyyaml, jsonschema and git):
     (cd site && python tools/cas_validateur.py && npm run build)
@@ -13,10 +13,9 @@ import pytest
 import yaml
 
 SITE = Path(__file__).resolve().parent.parent
-# Prerendered HTML (the site is no longer a pure static export: the Signer page has API routes).
-OUT = SITE / ".next" / "server" / "app"
+OUT = SITE / "out"
 CARDS = SITE.parent / ".aivibes" / "fiches"
-PAGES = {"fr": OUT / "index.html", "en": OUT / "en.html"}
+PAGES = {"fr": OUT / "index.html", "en": OUT / "en" / "index.html"}
 
 
 def site_cards() -> list[dict]:

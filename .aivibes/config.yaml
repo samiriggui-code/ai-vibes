@@ -11,8 +11,3 @@ proofs:
   wait_for_checks: 900    # wait up to 15 min for the other checks before judging them
   ignore_checks:
     - Vercel Preview Comments
-
-# A web page with a real "Sign" button (site/app/(fr)/signer): the reviewer signs in
-# with GitHub and taps "J'ai tout lu" or "J'ai survolé"; the commit is made with their
-# own account. The CI suggestions link to it. Remove the line to hide the link.
-sign_page: https://ai-vibes-virid.vercel.app/signer/

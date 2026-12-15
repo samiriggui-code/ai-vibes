@@ -1,7 +1,6 @@
-// The landing page is still prerendered as plain HTML at build time. The site is no
-// longer a pure static export because the "Signer" page needs a few server routes
-// (app/api/): GitHub sign-in and the signing commit.
+// Static export: the site is plain HTML/CSS, served by Vercel (or any static host).
 export default {
+  output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
 };

@@ -5,7 +5,6 @@
 | Page | À lire quand |
 | --- | --- |
 | [Démarrer](demarrer.md) | Tu veux ai-vibes dans ton projet, avec GitHub, une autre CI, ou sans CI |
-| [Signer avec un vrai bouton](signer.md) | Tu veux signer une fiche depuis ton téléphone, sans éditer de fichier |
 | [Le validateur](validateur.md) | Tu veux savoir exactement ce qui est vérifié, comment, et ce qui ne l'est pas |
 | [FAQ](faq.md) | Tu te demandes si c'est pour toi, ou comment ça se compare aux autres outils |
 | [Format de la fiche (SPEC.md)](../../SPEC.md) | Tu écris ou lis des fiches et tu as besoin de chaque champ (en anglais) |
