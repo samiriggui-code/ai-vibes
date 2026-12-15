@@ -75,3 +75,4 @@ pre.yaml{padding:1rem;border-radius:.9rem;background:var(--noir);border:1px soli
  .tuile b{font-size:2.4rem}.tuile span{font-size:.78rem}.tuile{padding:.8rem .5rem;text-align:center}.geant{font-size:5.5rem}.appel .bouton{flex:1 1 100%}
  .echelle li{flex-wrap:wrap;gap:.3rem .7rem;padding:.8rem}.echelle li b{flex:1 1 60%}.echelle .pastille{font-size:.8rem;padding:.2rem .6rem;margin-left:2.1rem}
 }
+.etapes{list-style:none;counter-reset:e;display:flex;flex-wrap:wrap;gap:.8rem}.etapes li{counter-increment:e;display:flex;align-items:center;gap:.7rem;flex:1 1 14rem}.etapes li::before{content:counter(e);font:700 1.8rem/1 Georgia,serif;color:var(--vermillon)}.etapes .bouton{flex:1;padding:0 1rem}

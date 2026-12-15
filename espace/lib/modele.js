@@ -36,7 +36,7 @@ function sieges(fiche, equipe, double) {
     return autres.length ? autres : [auteur];
   }
   const s = [{ role: "Senior Approver", niveau: 1, candidats: [], par: fiche.signatures[0]?.qui || "" }];
-  if (double) s.push({ role: "2e Senior Approver", niveau: 4, candidats: [], par: fiche.signatures[1]?.qui || "", second: true });
+  if (double || fiche.signatures[1]) s.push({ role: "2e Senior Approver", niveau: 4, candidats: [], par: fiche.signatures[1]?.qui || "", second: true });
   return s;
 }
 
@@ -45,9 +45,11 @@ const derniers = (controles) => [...[...controles].sort((a, b) => Number(a.id) -
 const ATTENTE = ["action_required", "stale", null, undefined];
 const etatRobot = (c) => c.status !== "completed" || ATTENTE.includes(c.conclusion) ? "attente" : c.conclusion === "success" ? "ok" : ["skipped", "neutral"].includes(c.conclusion) ? "saute" : "echec";
 
-// The project's own setting: alone, one signature is enough even on a critical card.
-export function estSolo(contenu) {
-  try { return YAML.parse(contenu || "")?.second_review?.critical_cards === "solo"; } catch { return false; }
+// Same rule as the validator: without a team file, one signature is enough, even on a critical card.
+export function estSolo(reglages, equipe) {
+  let choix;
+  try { choix = YAML.parse(reglages || "")?.second_review?.critical_cards; } catch { choix = undefined; }
+  return choix === "solo" || (choix !== "two" && !equipe);
 }
 
 // Which part of the project a pull request changes, from its top folders.
@@ -91,6 +93,10 @@ export const pourMoi = (pr, moi) => pr.cartes.some((c) => {
   const deja = c.signatures.some((s) => s.qui === moi) && !c.aRefaire;
   return c.places.some((s) => !s.par && !deja && (!s.candidats.length || s.candidats.includes(moi)));
 });
+
+// Alone, the owner's signature is enough. A senior they invited can still add theirs.
+export const peutAppuyer = (pr, moi) => Boolean(moi) && pr.cartes.length > 0
+  && pr.cartes.every((c) => c.signatures.length === 1 && c.signatures[0].qui !== moi && !c.aRefaire);
 
 // Only a second, different person is missing: whoever signed first cannot do more.
 export const manqueSecond = (pr) => pr.manque.length > 0 && pr.manque.every((s) => s.second) && pr.cartes.every((c) => c.signatures.length);

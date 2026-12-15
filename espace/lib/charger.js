@@ -41,7 +41,7 @@ export async function charger(token, owner, repo) {
     ouNul(lireTexte(token, `${base}/contents/.aivibes/config.yaml?ref=${ref}`)),
   ]);
   const vivants = (artefacts.artifacts || []).filter((a) => !a.expired);
-  const solo = estSolo(reglages);
+  const solo = estSolo(reglages, equipe != null);
   const prs = await parLots(ouvertes, 5, async (pr) => {
     const sha = pr.head.sha;
     const [changes, controles, r] = await Promise.all([
@@ -56,7 +56,7 @@ export async function charger(token, owner, repo) {
   const dernier = vivants[0];
   const espace = {
     nom: depot.full_name, owner, repo, branche: depot.default_branch, installe: Array.isArray(fiches) || prs.some((p) => p.cartes.length > 0),
-    signable: signature != null, equipe: lireEquipe(equipe), prs,
+    signable: signature != null, ecrit: Boolean(depot.permissions?.push), equipe: lireEquipe(equipe), prs,
     fusionnees: fermees.filter((p) => p.merged_at).sort((a, b) => b.merged_at.localeCompare(a.merged_at)).slice(0, 8)
       .map((p) => ({ numero: p.number, titre: p.title, le: p.merged_at, lien: `https://github.com/${depot.full_name}/pull/${p.number}` })),
     fichiers: fichiersDuRapport(await rapport(token, base, dernier)),

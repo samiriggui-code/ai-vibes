@@ -12,7 +12,7 @@ export function FormEquipe({ nom, branche, moi }: { nom: string; branche: string
   const yaml = equipeYaml({ membres, territoires });
   return (
     <div className="carte">
-      <h2>Passer en équipe : qui fait quoi</h2>
+      <h2>Qui fait quoi</h2>
       <div>
         {membres.map((m, i) => (
           <div className="rang" key={i}>

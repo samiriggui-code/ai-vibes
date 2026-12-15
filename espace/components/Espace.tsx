@@ -1,6 +1,7 @@
 import { signerPR } from "@/app/actions";
-import { NOMS_CONFIANCE, attendus, echelle, manqueSecond, pourMoi } from "@/lib/modele.js";
+import { NOMS_CONFIANCE, attendus, echelle, manqueSecond, pourMoi, peutAppuyer } from "@/lib/modele.js";
 import type { DonneesEspace, PR } from "@/lib/types";
+import { Avis } from "./Avis";
 import { Cadre } from "./Cadre";
 import { Envoi } from "./Envoi";
 import { FormEquipe } from "./FormEquipe";
@@ -88,11 +89,12 @@ const Diff = ({ patch }: { patch: string }) => {
 function File(p: Props & { mes: PR[] }) {
   const { e, moi, base, q, mes } = p;
   const pr = e.prs.find((x) => x.numero === Number(q.pr)) || (mes.length === 1 ? mes[0] : undefined);
-  if (pr) return <Detail {...p} pr={pr} aMoi={pourMoi(pr, moi) && Boolean(moi || !manqueSecond(pr))} />;
+  if (pr) return <Detail {...p} pr={pr} aMoi={pourMoi(pr, moi) && Boolean(moi || !manqueSecond(pr))} appui={!e.equipe && e.ecrit && peutAppuyer(pr, moi)} />;
   return <><h1>À signer</h1><div className="carte">{mes.length ? <div>{mes.map((x) => <LignePR key={x.numero} pr={x} href={`${base}/file?pr=${x.numero}`} />)}</div> : <p>Rien n&apos;attend ta signature.</p>}</div></>;
 }
 
-function Detail({ e, base, q, pr, aMoi, moi, connexion }: Props & { pr: PR; aMoi: boolean }) {
+function Detail({ e, base, q, pr, aMoi: attendu, appui, moi, connexion }: Props & { pr: PR; aMoi: boolean; appui: boolean }) {
+  const aMoi = attendu || appui;
   const signe = /^\d+$/.test(q.signe || "") ? q.signe : undefined;
   const bloc = (t: string, v: string | string[], non = false) => (v.length ? <div className={`bloc ${non ? "non" : ""}`}><b>{t}</b>{Array.isArray(v) ? <ul>{v.map((x, i) => <li key={i}>{x}</li>)}</ul> : v}</div> : null);
   return (
@@ -121,6 +123,8 @@ function Detail({ e, base, q, pr, aMoi, moi, connexion }: Props & { pr: PR; aMoi
         ))}</div>
         {pr.changements.length >= 100 && <p className="doux">Les 100 premiers fichiers. <a href={`${pr.lien}/files`}>Voir tout sur GitHub</a></p>}
       </section>
+      {appui && !attendu ? <div className="avis ok"><b>Ton avis de senior.</b> @{pr.cartes[0].signatures[0].qui} a signé. Si tu as lu le code, ajoute ta signature.</div>
+        : !e.equipe && <Avis depot={e.nom} chemin={`${base}/file?pr=${pr.numero}`} />}
       {pr.etat === "prete" && <div><a className="bouton plein" href={pr.lien}>Fusionner sur GitHub</a></div>}
       {aMoi && !e.signable && <div className="avis alerte">Ce dépôt n&apos;a pas encore la signature par commentaire (<span className="mono">sign-by-comment.yml</span>).</div>}
       {aMoi && pr.fork && <div className="avis alerte">Cette PR vient d&apos;une copie du dépôt : elle ne peut pas être signée ici.</div>}
@@ -184,16 +188,17 @@ function Code({ e, base, q, code, moi }: Props) {
   );
 }
 
-function Equipe({ e, moi }: Props) {
+function Equipe({ e, base, moi }: Props) {
   const t = e.equipe;
   return (
     <>
       <h1>Équipe</h1>
       <div className="modes">
-        <div className="carte"><div className="tete"><b>Solo</b>{!t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Tu signes tout toi-même.</p></div>
+        <div className="carte"><div className="tete"><b>Solo</b>{!t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Tu es ton propre Senior Approver.</p></div>
         <div className="carte"><div className="tete"><b>Équipe</b>{t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Chacun signe la partie du code dont il s&apos;occupe. Le sensible passe par un spécialiste.</p></div>
       </div>
-      {!t ? <FormEquipe nom={e.nom} branche={e.branche} moi={moi} /> : t.membres.length === 0 ? <div className="avis echec">Le fichier <span className="mono">.aivibes/team.yaml</span> est vide ou illisible.</div> : <>
+      {!t && <Avis depot={e.nom} chemin={`${base}/file`} />}
+      {!t ? <details><summary>Passer en équipe</summary><FormEquipe nom={e.nom} branche={e.branche} moi={moi} /></details> : t.membres.length === 0 ? <div className="avis echec">Le fichier <span className="mono">.aivibes/team.yaml</span> est vide ou illisible.</div> : <>
         <section className="carte"><h2>Membres</h2><div>{t.membres.map((m) => <div className="ligne" key={m.login}><span>@{m.login}{m.externe && <span className="doux"> · externe</span>}</span><span className="doux">{m.specialites.join(", ") || "Senior Approver"}</span></div>)}</div></section>
         <section className="carte"><h2>Parties du code</h2><div>{t.territoires.map((x) => <div className="ligne" key={x.nom}><span><b>{x.nom}</b><br /><span className="mono doux">{x.chemins.join(", ")}</span></span><span>{x.proprietaires.map((o) => `@${o}`).join(", ")} {x.critique && <Pastille t={["2 signatures", "echec"]} />}</span></div>)}</div></section>
         {t.specialites.length > 0 && <section className="carte"><h2>Spécialités</h2><div>{t.specialites.map((s) => <div className="ligne" key={s.nom}><b>{s.nom}</b><span className="mono doux">{[...s.capacites, ...s.chemins].join(", ")}</span></div>)}</div></section>}

@@ -83,10 +83,20 @@ test("queues follow the seats, in a team and alone", () => {
   assert.deepEqual(modele.echelle(equipe).map((s) => s.etat), ["ok", "ok", "ok", "attente", "saute"]);
   const solo = prDe([], null, signee);
   assert.equal(modele.pourMoi(solo, "ada"), false); assert.deepEqual(modele.attendus(solo), ["une autre personne"]);
-  assert.deepEqual(["second_review: {critical_cards: solo}", "a: [", null, "second_review: 3"].map(modele.estSolo), [true, false, false, false]);
+  const regle = (choix) => `second_review: {critical_cards: ${choix}}`;
+  assert.deepEqual([[null, false], ["a: [", false], [regle("two"), false], [null, true], [regle("solo"), true]].map((x) => modele.estSolo(...x)), [true, true, false, false, true]);
   assert.equal(modele.manqueSecond(solo), true); assert.equal(modele.manqueSecond(equipe), false);
   assert.equal(prDe([{ card: "c.yaml", severity: "error", rule: "builtin/copied-source", message: "x" }], [], signee).etat, "bloquee");
   assert.deepEqual(equipe.parties, ["Appli", "Landing"]);
+});
+
+test("alone, an invited senior can add a signature, never the owner twice", () => {
+  const signee = { by: "ada", date: "2026-12-15", depth: "full" };
+  const appui = (review, findings = []) => ["ada", "bob", ""].map((q) => modele.peutAppuyer(prDe(findings, null, review), q));
+  assert.deepEqual(appui(signee), [false, true, false]);
+  assert.deepEqual(appui({ ...signee, second: { ...signee, by: "bob" } }), [false, false, false]);
+  assert.deepEqual(appui({ by: "TODO", date: "TODO", depth: "none" }), [false, false, false]);
+  assert.deepEqual(appui(signee, [{ card: "c.yaml", severity: "error", rule: "builtin/changed-after-signature", message: "x" }]), [false, false, false]);
 });
 
 test("a public repository is readable without signing in, and only that", async () => {

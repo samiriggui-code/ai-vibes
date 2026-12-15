@@ -10,6 +10,8 @@ The app to read and sign AI-written code, alone or as a team. It is a screen on 
 | Code et confiance | Every file with its trust level |
 | Équipe et règles | Solo or team; writes a first `.aivibes/team.yaml` and opens it on GitHub |
 
+Alone, you are your own Senior Approver. With a doubt, **Demande à un senior** opens GitHub's invitation page, then shares the link of the pull request; the senior signs in here and adds their signature. For that, the GitHub App must be public ("Any account"): a private one only lets its owner sign in.
+
 With `PUBLIC_REPO`, the app opens on that public repository and anyone can read it; signing needs GitHub sign-in. It never shows invented data.
 
 ## Signing

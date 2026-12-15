@@ -15,6 +15,6 @@ export type Equipe = {
   specialites: { nom: string; chemins: string[]; capacites: string[] }[];
 };
 export type DonneesEspace = {
-  nom: string; owner: string; repo: string; branche: string; installe: boolean; signable: boolean;
+  nom: string; owner: string; repo: string; branche: string; installe: boolean; signable: boolean; ecrit: boolean;
   equipe: Equipe | null; prs: PR[]; fusionnees: { numero: number; titre: string; le: string; lien: string }[]; fichiers: { chemin: string; couleur: string; origine: string; raison: string; fiche: string }[]; rapportDe: { sha: string; date: string } | null;
 };
