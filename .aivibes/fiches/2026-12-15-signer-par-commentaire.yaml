@@ -59,7 +59,7 @@ not_checked:
   - That GitHub counts the workflow_dispatch run for the required check of the pull request
   - Comments typed with an iPhone keyboard (curly apostrophe is handled and tested, autocorrect variants are not)
 checks:
-  tests: "103 passed (pytest tests/, Linux): 25 new in tests/test_comment_sign.py"
+  tests: "104 passed (pytest tests/, Linux): 26 new in tests/test_comment_sign.py"
 tests:
   - tests/test_comment_sign.py
   - tests/test_suggest.py

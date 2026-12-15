@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import subprocess
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -103,7 +104,9 @@ def post(gh, root: Path, base: str, signer: str | None = None, now: str | None =
     """Post the missing suggestions on the pull request. Returns what was done, for the log."""
     from .engine import changed_paths   # late import: engine imports proofs, not this module
     signer = signer or gh.author
-    by_comment = (root / ".github" / "workflows" / "sign-by-comment.yml").is_file()
+    # Comment workflows run from the base branch: only mention signing by comment once it is there.
+    by_comment = subprocess.run(["git", "cat-file", "-e", f"{base}:.github/workflows/sign-by-comment.yml"],
+                                cwd=root, capture_output=True).returncode == 0
     now = now or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
     api = f"{gh.api}/repos/{gh.repo}"
     existing = " ".join(c.get("body") or "" for c in gh.get(f"pulls/{gh.pr}/comments"))
