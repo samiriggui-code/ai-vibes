@@ -92,7 +92,7 @@ test("queues follow the seats, in a team and alone", () => {
 
 test("alone, an invited senior can add a signature, never the owner twice", () => {
   const signee = { by: "ada", date: "2026-12-15", depth: "full" };
-  const appui = (review, findings = []) => ["ada", "bob", ""].map((q) => modele.peutAppuyer(prDe(findings, null, review), q));
+  const appui = (review, findings = []) => ["ada", "bob", ""].map((q) => modele.peutAppuyer(prDe(findings, [], review), q));
   assert.deepEqual(appui(signee), [false, true, false]);
   assert.deepEqual(appui({ ...signee, second: { ...signee, by: "bob" } }), [false, false, false]);
   assert.deepEqual(appui({ by: "TODO", date: "TODO", depth: "none" }), [false, false, false]);

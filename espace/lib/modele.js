@@ -55,7 +55,7 @@ export function estSolo(reglages, equipe) {
 // Which part of the project a pull request changes, from its top folders.
 const PARTIES = { site: "Landing", espace: "Appli", scripts: "Validateur" };
 export function parties(chemins) {
-  const p = chemins.filter((c) => c.includes("/") && !c.startsWith(".") && !/^(docs|tests)\//.test(c)).map((c) => c.split("/")[0]);
+  const p = chemins.filter((c) => c.includes("/") && !c.startsWith(".") && !/^(docs|tests|examples)\//.test(c)).map((c) => c.split("/")[0]);
   return [...new Set(p)].map((d) => PARTIES[d] || d).sort();
 }
 
