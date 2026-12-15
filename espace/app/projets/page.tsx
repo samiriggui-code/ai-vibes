@@ -11,6 +11,7 @@ export default async function Projets() {
   const v = await visite();
   if (!v) redirect("/?erreur=session");
   const liste = await projets(v.token).catch((e: unknown) => { if (e instanceof ErreurGitHub && e.status === 401) redirect("/?erreur=session"); throw e; });
+  if (liste.length === 1) redirect(`/p/${liste[0].nom}`);
   const app = process.env.GITHUB_APP_SLUG;
   return (
     <>

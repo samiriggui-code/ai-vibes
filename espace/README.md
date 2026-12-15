@@ -10,7 +10,7 @@ The app to read and sign AI-written code, alone or as a team. It is a screen on 
 | Code et confiance | Every file with its trust level |
 | Équipe et règles | Solo or team; writes a first `.aivibes/team.yaml` and opens it on GitHub |
 
-`/exemple/solo` and `/exemple/equipe` show invented data without signing in.
+With `PUBLIC_REPO`, the app opens on that public repository and anyone can read it; signing needs GitHub sign-in. It never shows invented data.
 
 ## Signing
 

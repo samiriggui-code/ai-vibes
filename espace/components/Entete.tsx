@@ -1,7 +1,8 @@
-export function Entete({ nom, login }: { nom?: string; login?: string }) {
+export function Entete({ nom, login, entrer }: { nom?: string; login?: string; entrer?: string }) {
   return (
     <header className="entete">
-      <a className="marque" href={login ? "/projets" : "/"}><span className="logo">av</span><span>ai-vibes</span>{nom && <span className="doux mono nom">{nom}</span>}</a>
+      <a className="marque" href="/"><span className="logo">av</span><span>ai-vibes</span>{nom && <span className="doux mono nom">{nom}</span>}</a>
+      {!login && entrer && <a className="bouton plein" href={entrer}>Se connecter</a>}
       {login && (
         <div className="moi">
           <span className="avatar" aria-hidden>{login[0].toUpperCase()}</span><span>{login}</span>

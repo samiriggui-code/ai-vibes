@@ -6,7 +6,7 @@ export type Carte = {
 };
 export type PR = {
   numero: number; titre: string; auteur: string; depuis: string; lien: string; sha: string; fork: boolean; etat: string; niveau: number; rapport: boolean;
-  cartes: Carte[]; manque: Siege[]; erreurs: Constat[]; avertissements: Constat[]; robots: { nom: string; etat: string }[];
+  parties: string[]; cartes: Carte[]; manque: Siege[]; erreurs: Constat[]; avertissements: Constat[]; robots: { nom: string; etat: string }[];
   changements: { chemin: string; statut: string; plus: number; moins: number; patch: string | null; couleur: string | null }[];
 };
 export type Equipe = {
@@ -15,6 +15,6 @@ export type Equipe = {
   specialites: { nom: string; chemins: string[]; capacites: string[] }[];
 };
 export type DonneesEspace = {
-  nom: string; owner: string; repo: string; branche: string; installe: boolean; signable: boolean; exemple?: boolean;
-  equipe: Equipe | null; prs: PR[]; fichiers: { chemin: string; couleur: string; origine: string; raison: string; fiche: string }[]; rapportDe: { sha: string; date: string } | null;
+  nom: string; owner: string; repo: string; branche: string; installe: boolean; signable: boolean;
+  equipe: Equipe | null; prs: PR[]; fusionnees: { numero: number; titre: string; le: string; lien: string }[]; fichiers: { chemin: string; couleur: string; origine: string; raison: string; fiche: string }[]; rapportDe: { sha: string; date: string } | null;
 };

@@ -45,6 +45,13 @@ const derniers = (controles) => [...[...controles].sort((a, b) => Number(a.id) -
 const ATTENTE = ["action_required", "stale", null, undefined];
 const etatRobot = (c) => c.status !== "completed" || ATTENTE.includes(c.conclusion) ? "attente" : c.conclusion === "success" ? "ok" : ["skipped", "neutral"].includes(c.conclusion) ? "saute" : "echec";
 
+// Which part of the project a pull request changes, from its top folders.
+const PARTIES = { site: "Landing", espace: "Appli", scripts: "Validateur" };
+export function parties(chemins) {
+  const p = chemins.filter((c) => c.includes("/") && !c.startsWith(".") && !/^(docs|tests)\//.test(c)).map((c) => c.split("/")[0]);
+  return [...new Set(p)].map((d) => PARTIES[d] || d).sort();
+}
+
 export function construirePR({ pr, fiches, rapport, controles, changes = [] }) {
   const constats = rapport?.findings || [];
   const confiance = new Map((rapport?.files || []).map((f) => [f.file, f.trust]));
@@ -67,6 +74,7 @@ export function construirePR({ pr, fiches, rapport, controles, changes = [] }) {
     lien: `https://github.com/${texte(pr.base?.repo?.full_name)}/pull/${Number(pr.number)}`, sha: texte(pr.head?.sha),
     fork: pr.head?.repo?.full_name !== pr.base?.repo?.full_name, branche: texte(pr.head?.ref),
     changements: changes.map((f) => ({ chemin: texte(f.filename), statut: texte(f.status), plus: Number(f.additions) || 0, moins: Number(f.deletions) || 0, patch: f.patch == null ? null : texte(f.patch), couleur: CONFIANCE[confiance.get(f.filename)] || null })),
+    parties: parties(changes.map((f) => texte(f.filename))),
     cartes, robots, rapport: Boolean(rapport), erreurs, preuves: (rapport?.proofs || []).map((p) => ({ nom: texte(p.name ?? p.id), etat: texte(p.status), detail: texte(p.detail) })),
     regles: liste(rapport?.rules), avertissements: constats.filter((x) => x.severity === "warning" && x.rule !== "builtin/pending-review"),
     niveau: Math.max(1, ...places.map((s) => s.niveau)), manque, etat,

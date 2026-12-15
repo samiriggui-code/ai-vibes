@@ -6,7 +6,6 @@ scope:
     - espace/lib/charger.js
     - espace/lib/modele.js
     - espace/lib/zip.js
-    - espace/lib/exemple.js
     - espace/lib/equipe-yaml.js
     - espace/lib/types.ts
     - espace/components/Espace.tsx
@@ -22,7 +21,6 @@ scope:
     - espace/app/not-found.tsx
     - espace/app/projets/page.tsx
     - espace/app/p/[owner]/[repo]/[[...vue]]/page.tsx
-    - espace/app/exemple/[mode]/[[...vue]]/page.tsx
     - espace/package.json
     - espace/package-lock.json
     - espace/tsconfig.json
@@ -44,7 +42,8 @@ how: >-
   A separate Next.js app in espace/. With the person's token it reads open pull requests, their
   cards and diffs, checks, and the validator's JSON report; levels and trust come from that
   report. Team mode is on when .aivibes/team.yaml exists; the form only prepares that file and
-  opens it on GitHub. The two example pages use invented data through the same code. New
+  opens it on GitHub. The app opens on the project named by PUBLIC_REPO, read from GitHub without
+  signing in when it is public; there is no invented data, as samir asked. New
   dependency: yaml (no dependency of its own) to read the cards. The role is named "Senior Approver"
   instead of "Relecteur", as samir asked.
 capabilities:
@@ -53,14 +52,15 @@ capabilities:
   filesystem: none
 risks:
   - Without the JSON report (default workflow template), the trust screens stay empty and a team's seats are not shown
-  - Data is kept 20 seconds in memory, so a fresh change can show a little late
+  - Data is kept 20 seconds in memory (10 minutes for visitors before the GitHub App exists), so a fresh change can show late
+  - Until the GitHub App exists, GitHub allows 60 visitor reads an hour; beyond that the page shows an error
 not_checked:
-  - A real repository through the app, until the GitHub App exists
+  - A real repository while signed in, until the GitHub App exists (read as a visitor on samiriggui-code/ai-vibes)
   - More than 30 open pull requests, 20 cards or 100 files in one pull request (the rest is not shown)
   - Screen readers
   - The project assistant of the mockup, not built
 checks:
-  tests: "8 tests passed; screens looked at in Chrome at 390 and 1280 px"
+  tests: "10 tests passed; screens looked at in Chrome at 390 and 1280 px"
 tests:
   - espace/tests/espace.test.mjs
 review:

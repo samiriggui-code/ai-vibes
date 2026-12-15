@@ -26,6 +26,7 @@ button{font:inherit;cursor:pointer}
 .ligne{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--trait2);font-size:13px}
 .ligne>:first-child{min-width:0}.ligne.pr{color:inherit;text-decoration:none}.ligne.pr b{font-size:14px}
 .pastille{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:#F1F1EE;color:var(--doux)}
+.partie{margin-right:6px;background:#EFEFEB;color:var(--encre2)}
 .ok{background:#E8F3EC;color:#1E6B34}.alerte{background:#FEF0DB;color:#8A4B00}.echec{background:#FCE8E6;color:#A50E0E}.attente{background:var(--bleu3);color:var(--bleu2)}
 .file{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:20px;align-items:start}
 .liste{display:flex;flex-direction:column;gap:10px}

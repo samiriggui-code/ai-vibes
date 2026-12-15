@@ -6,7 +6,7 @@ type Membre = { login: string; securite: boolean };
 type Territoire = { nom: string; chemins: string; proprietaires: string; critique: boolean };
 const changer = <T,>(l: T[], i: number, v: Partial<T>) => l.map((x, j) => (j === i ? { ...x, ...v } : x));
 
-export function FormEquipe({ nom, branche, moi, exemple }: { nom: string; branche: string; moi: string; exemple: boolean }) {
+export function FormEquipe({ nom, branche, moi }: { nom: string; branche: string; moi: string }) {
   const [membres, setM] = useState<Membre[]>([{ login: moi, securite: false }, { login: "", securite: false }]);
   const [territoires, setT] = useState<Territoire[]>([{ nom: "", chemins: "", proprietaires: "", critique: false }]);
   const yaml = equipeYaml({ membres, territoires });
@@ -34,10 +34,8 @@ export function FormEquipe({ nom, branche, moi, exemple }: { nom: string; branch
         <button type="button" className="lien" onClick={() => setT([...territoires, { nom: "", chemins: "", proprietaires: "", critique: false }])}>Ajouter une partie</button>
       </div>
       <pre className="yaml">{yaml}</pre>
-      {exemple ? <p className="doux">Exemple : rien n&apos;est envoyé.</p> : (
-        <div><a className="bouton plein" href={lienProposer(nom, branche, yaml)} target="_blank" rel="noreferrer">Proposer sur GitHub</a>
+      <div><a className="bouton plein" href={lienProposer(nom, branche, yaml)} target="_blank" rel="noreferrer">Proposer sur GitHub</a>
           <p className="doux" style={{ marginTop: 8 }}>GitHub s&apos;ouvre avec le fichier prêt. Choisis « Create a new branch » : l&apos;équipe se valide par une PR, comme le reste.</p></div>
-      )}
     </div>
   );
 }

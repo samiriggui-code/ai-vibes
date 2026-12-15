@@ -43,7 +43,7 @@ def test_every_site_file_is_covered_by_a_card():
     for path in SITE.rglob("*"):
         rel = path.relative_to(SITE.parent).as_posix()
         if path.is_file() and not ignored & set(path.relative_to(SITE).parts):
-            if path.name in {"validation.txt", "cas-validateur.json", "app-donnees.json", "tsconfig.tsbuildinfo"}:  # build outputs, not committed
+            if path.name in {"validation.txt", "cas-validateur.json", "tsconfig.tsbuildinfo"}:  # build outputs, not committed
                 continue
             assert rel in covered, f"{rel} is not listed in any card's scope.files"
 
@@ -176,20 +176,22 @@ def test_signing_is_not_on_the_site():
     assert not (OUT / "lire").exists()
 
 
-APP = {"fr": OUT / "app" / "index.html", "en": OUT / "en" / "app" / "index.html"}
+def test_the_static_app_page_is_gone():
+    # The real app lives in espace/, with sign-in. The site only explains ai-vibes.
+    assert not (OUT / "app").exists() and not (OUT / "en" / "app").exists()
 
 
-@pytest.mark.parametrize("lang", sorted(APP))
-def test_app_page_shows_the_queue_and_loads_nothing_external(lang):
-    page = APP[lang].read_text(encoding="utf-8")
-    assert 'data-testid="appli"' in page and 'data-testid="prive"' in page
-    assert "chloe-secu" in page, "the example project must be built into the page"
-    assert not [s for s in re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', page)
-                if s.startswith(("http:", "https:", "//"))]
-    assert f'href="{"/app/" if lang == "fr" else "/en/app/"}"' in PAGES[lang].read_text()
-
-
-def test_app_component_sends_and_stores_nothing():
-    source = (SITE / "components" / "AppEquipe.tsx").read_text(encoding="utf-8")
-    for word in ("fetch" + "(", "XMLHttpRequest", "WebSocket", "sendBeacon", "localStorage", "dangerouslySetInnerHTML"):
-        assert word not in source
+def test_forms_ask_for_stack_experience_and_level():
+    for form in ("relecteur.yml", "annonce.yml"):
+        body = {b["id"]: b for b in yaml.safe_load((FORMS / form).read_text())["body"] if "id" in b}
+        for field in ("annees", "langages", "frameworks", "maitrise"):
+            assert body[field]["validations"]["required"], (form, field)
+        langs = " ".join(body["langages"]["attributes"]["options"])
+        assert body["langages"]["attributes"]["multiple"] and all(x in langs for x in ("Python", "Go", "C", "PHP", "Other"))
+        assert {"Next.js", "Vue / Nuxt"} <= set(body["frameworks"]["attributes"]["options"])
+        assert len(body) == len([b for b in yaml.safe_load((FORMS / form).read_text())["body"] if "id" in b]), "ids must be unique"
+        # GitHub refuses a form with the same option twice.
+        for b in body.values():
+            o = b["attributes"].get("options") or []
+            o = [x["label"] if isinstance(x, dict) else x for x in o]
+            assert len(o) == len(set(o))

@@ -17,7 +17,7 @@ const FICHE = `purpose: "Connexion par lien"\nwhy: "Entrer sans mot de passe."\n
 const RAPPORT = JSON.stringify({ cards: 1, files: [{ file: "src/auth.ts", origin: "ai", trust: "tool-checked", reason: "2 tests", card: "connexion.yaml" }, { file: "src/vieux.ts", origin: "unknown", trust: "unverified", reason: "aucune fiche", card: "" }], findings: [{ severity: "error", message: "pas signée", rule: "builtin/pending-review", card: "connexion.yaml", file: "" }], rules: [], proofs: [], team: {} });
 
 export function fauxGitHub({ login = "ada" } = {}) {
-  const etat = { sha: SHA, commentaires: [], revoques: [], codes: new Map(), jetons: new Set(), fork: false };
+  const etat = { sha: SHA, commentaires: [], revoques: [], public: Boolean(process.env.DEPOT_PUBLIC), codes: new Map(), jetons: new Set(), fork: false };
   const depot = { full_name: "ada/app", default_branch: "main", private: true, pushed_at: "2026-12-15T10:00:00Z" };
   const pr = () => ({ number: 7, state: "open", title: "Connexion par lien", user: { login }, created_at: "2026-12-15T08:00:00Z", head: { sha: etat.sha, ref: "claude/connexion", repo: etat.fork ? { full_name: "eve/app" } : depot }, base: { repo: depot } });
   const serveur = createServer(async (req, res) => {
@@ -36,13 +36,15 @@ export function fauxGitHub({ login = "ada" } = {}) {
       return json({ access_token: t, expires_in: 28800 });
     }
     if (req.method === "DELETE" && p === "/applications/client/token") { const t = JSON.parse(corps).access_token; etat.jetons.delete(t); etat.revoques.push(t); res.writeHead(204); return res.end(); }
-    if (!etat.jetons.has((req.headers.authorization || "").replace("Bearer ", ""))) return json({ message: "Bad credentials" }, 401);
+    if (etat.public && p.startsWith("/raw/ada/app/")) { const f = p.replace(/^\/raw\/ada\/app\/[^/]+\//, ""); const d = { ".aivibes/fiches/connexion.yaml": FICHE, ".github/workflows/sign-by-comment.yml": "name: sign" }[f]; return d ? texte(d) : json({}, 404); }
+    const anonyme = etat.public && req.method === "GET" && !p.endsWith("/zip") && !/^Bearer/.test(req.headers.authorization || "");
+    if (!anonyme && !etat.jetons.has((req.headers.authorization || "").replace("Bearer ", ""))) return json({ message: "Bad credentials" }, 401);
     const r = "/repos/ada/app";
     if (req.method === "POST" && p === `${r}/issues/7/comments`) { const c = { id: 100 + etat.commentaires.length, body: JSON.parse(corps).body }; etat.commentaires.push(c); return json(c, 201); }
     if (req.method !== "GET") return json({}, 405);
     const routes = {
       "/user": () => json({ login }), "/user/installations": () => json({ installations: [{ id: 1 }] }), "/user/installations/1/repositories": () => json({ repositories: [depot] }),
-      [r]: () => json(depot), [`${r}/pulls`]: () => json([pr()]), [`${r}/pulls/7`]: () => json(pr()),
+      [r]: () => json(depot), [`${r}/pulls`]: () => json(u.searchParams.get("state") === "closed" ? [{ number: 5, title: "Première", merged_at: "2026-12-14T08:00:00Z" }, { number: 4, title: "Abandon", merged_at: null }] : [pr()]), [`${r}/pulls/7`]: () => json(pr()),
       [`${r}/pulls/7/files`]: () => json([{ filename: "src/auth.ts", status: "added", additions: 1, deletions: 0, patch: "@@ -0,0 +1 @@\n+export const x = '<script>alert(1)</script>';" }, { filename: ".aivibes/fiches/connexion.yaml", status: "added", additions: 9, deletions: 0, patch: "@@" }]),
       [`${r}/commits/${etat.sha}/check-runs`]: () => json({ check_runs: [{ id: 1, name: "tests", status: "completed", conclusion: "failure" }, { id: 2, name: "tests", status: "completed", conclusion: "success" }, { id: 3, name: "ai-vibes", status: "completed", conclusion: "failure" }] }),
       [`${r}/actions/artifacts`]: () => json({ artifacts: [{ id: 5, expired: false, created_at: "2026-12-15T09:00:00Z", workflow_run: { head_sha: SHA } }] }),

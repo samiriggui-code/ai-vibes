@@ -6,4 +6,3 @@ validation.txt
 __pycache__/
 *.tsbuildinfo
 cas-validateur.json
-app-donnees.json

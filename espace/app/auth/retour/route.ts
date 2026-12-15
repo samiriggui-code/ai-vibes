@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { configure, echanger, lire } from "@/lib/github.js";
+import { configure, echanger, lire, retourSur } from "@/lib/github.js";
 import { COOKIE, COOKIE_OAUTH, adresse, options, ouvrir, sceller } from "@/lib/session.js";
 
 // GitHub sends the person back here. The state must be the one this very browser was given.
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   try {
     const { token, duree } = await echanger(code, attendu.verifier);
     const { login } = await lire(token, "user");
-    const r = fin("/projets");
+    const r = fin(retourSur(attendu.vers));
     r.cookies.set(COOKIE, sceller("session", { token, login }, duree), options(duree));
     return r;
   } catch (e) {

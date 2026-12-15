@@ -9,8 +9,17 @@ export class ErreurGitHub extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
+// Without a token, only public repositories answer. The app's own id raises GitHub's limit from
+// 60 reads an hour to 5000; before it exists, answers are kept longer to stay under it.
+const cles = () => process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET;
+const identite = (token) => token ? { authorization: `Bearer ${token}` }
+  : cles() ? { authorization: `Basic ${Buffer.from(`${process.env.GITHUB_CLIENT_ID}:${process.env.GITHUB_CLIENT_SECRET}`).toString("base64")}` } : {};
+
 export const configure = () =>
   Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET && (process.env.SESSION_SECRET || "").length >= 32);
+
+// Where to go back to after signing in: one of our own project pages, nothing else.
+export const retourSur = (v) => (typeof v === "string" && /^\/p\/[\w.-]+\/[\w.-]+(\/[a-z]+)?(\?pr=\d+)?$/.test(v) ? v : "/projets");
 
 export function debutConnexion() {
   const state = aleatoire(), verifier = aleatoire();
@@ -45,8 +54,9 @@ export async function revoquer(token) {
 
 async function demander(token, chemin, { accept = "application/vnd.github+json", corps } = {}) {
   const r = await fetch(`${API()}/${chemin}`, {
-    cache: "no-store", signal: AbortSignal.timeout(15000), method: corps ? "POST" : "GET", body: corps && JSON.stringify(corps),
-    headers: { authorization: `Bearer ${token}`, accept, "x-github-api-version": "2022-11-28", "user-agent": "ai-vibes-espace" },
+    ...(token ? { cache: "no-store" } : { next: { revalidate: cles() ? 60 : 600 } }),
+    signal: AbortSignal.timeout(15000), method: corps ? "POST" : "GET", body: corps && JSON.stringify(corps),
+    headers: { ...identite(token), accept, "x-github-api-version": "2022-11-28", "user-agent": "ai-vibes-espace" },
   });
   if (!r.ok) throw new ErreurGitHub(r.status, `${chemin.split("?")[0]}: ${r.status}`);
   return r;
@@ -54,7 +64,15 @@ async function demander(token, chemin, { accept = "application/vnd.github+json",
 
 export const lire = async (token, chemin) => (await demander(token, chemin)).json();
 export const lireOctets = async (token, chemin) => Buffer.from(await (await demander(token, chemin)).arrayBuffer());
-export const lireTexte = async (token, chemin) => (await demander(token, chemin, { accept: "application/vnd.github.raw+json" })).text();
+export const lireTexte = async (token, chemin) => token ? (await demander(token, chemin, { accept: "application/vnd.github.raw+json" })).text() : lirePublic(chemin);
+
+// A public file does not need the API, and does not count against its limit.
+async function lirePublic(chemin) {
+  const [, depot, fichier, ref] = chemin.match(/^repos\/([^/]+\/[^/]+)\/contents\/([^?]+)\?ref=(.+)$/) || [];
+  const r = await fetch(`${process.env.GITHUB_RAW_URL || "https://raw.githubusercontent.com"}/${depot}/${decodeURIComponent(ref)}/${fichier}`, { next: { revalidate: cles() ? 60 : 600 }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new ErreurGitHub(r.status, `${fichier}: ${r.status}`);
+  return r.text();
+}
 
 // Missing things are normal (no team file, no report yet); anything else is a real error.
 export const ouNul = (p) => p.catch((e) => { if (e instanceof ErreurGitHub && [404, 410].includes(e.status)) return null; throw e; });

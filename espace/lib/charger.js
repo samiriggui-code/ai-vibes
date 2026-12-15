@@ -1,5 +1,6 @@
 // Loads a repository's space from GitHub, with the visitor's own token: they only ever see
-// what GitHub already lets them see. Kept 20 seconds in memory, per token.
+// what GitHub already lets them see. Kept 20 seconds in memory, per token. Without a token,
+// a public repository is read as anyone can read it (dashboard and cards, no report).
 import { ErreurGitHub, lire, lireOctets, lireTexte, ouNul, chemin } from "./github.js";
 import { construirePR, fichiersDuRapport, lireEquipe, lireFiche } from "./modele.js";
 import { empreinte } from "./session.js";
@@ -15,7 +16,7 @@ async function parLots(items, n, f) {
 }
 
 async function rapport(token, base, artefact) {
-  if (!artefact) return null;
+  if (!artefact || !token) return null; // GitHub only gives artifacts to signed-in people
   const zip = await ouNul(lireOctets(token, `${base}/actions/artifacts/${artefact.id}/zip`));
   const brut = zip && extraire(zip, `${RAPPORT}.json`);
   try { return brut ? JSON.parse(brut.toString("utf8")) : null; } catch { return null; }
@@ -28,7 +29,7 @@ export async function charger(token, owner, repo) {
   const base = `repos/${owner}/${repo}`;
   const depot = await lire(token, base);
   const ref = encodeURIComponent(depot.default_branch);
-  const [ouvertes, artefacts, equipe, fiches, signature] = await Promise.all([
+  const [ouvertes, artefacts, equipe, fiches, signature, fermees] = await Promise.all([
     lire(token, `${base}/pulls?state=open&sort=updated&direction=desc&per_page=30`),
     // A repository without Actions, or an app without that permission, still has a space.
     lire(token, `${base}/actions/artifacts?name=${RAPPORT}&per_page=100`).catch((e) => { if (e instanceof ErreurGitHub && [403, 404].includes(e.status)) return { artifacts: [] }; throw e; }),
@@ -36,6 +37,7 @@ export async function charger(token, owner, repo) {
     ouNul(lire(token, `${base}/contents/.aivibes/fiches?ref=${ref}`)),
     // Without this workflow on the default branch, a signing comment would do nothing.
     ouNul(lireTexte(token, `${base}/contents/.github/workflows/sign-by-comment.yml?ref=${ref}`)),
+    lire(token, `${base}/pulls?state=closed&sort=updated&direction=desc&per_page=20`),
   ]);
   const vivants = (artefacts.artifacts || []).filter((a) => !a.expired);
   const prs = await parLots(ouvertes, 5, async (pr) => {
@@ -52,7 +54,10 @@ export async function charger(token, owner, repo) {
   const dernier = vivants[0];
   const espace = {
     nom: depot.full_name, owner, repo, branche: depot.default_branch, installe: Array.isArray(fiches) || prs.some((p) => p.cartes.length > 0),
-    signable: signature != null, equipe: lireEquipe(equipe), prs, fichiers: fichiersDuRapport(await rapport(token, base, dernier)),
+    signable: signature != null, equipe: lireEquipe(equipe), prs,
+    fusionnees: fermees.filter((p) => p.merged_at).sort((a, b) => b.merged_at.localeCompare(a.merged_at)).slice(0, 8)
+      .map((p) => ({ numero: p.number, titre: p.title, le: p.merged_at, lien: `https://github.com/${depot.full_name}/pull/${p.number}` })),
+    fichiers: fichiersDuRapport(await rapport(token, base, dernier)),
     rapportDe: dernier ? { sha: String(dernier.workflow_run?.head_sha || "").slice(0, 7), date: dernier.created_at } : null,
   };
   if (memoire.size > 200) memoire.clear();

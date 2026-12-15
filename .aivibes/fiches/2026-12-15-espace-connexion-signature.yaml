@@ -29,7 +29,9 @@ how: >-
   with AES-256-GCM, at most 8 hours; there is no database. Signing posts one of two fixed
   phrases on the pull request with the person's own token, after checking that the pull request
   is open, not from a fork, and still at the commit shown on screen. sign-by-comment.yml then
-  writes the card as it already does. Signing out revokes the token. Built on Node's crypto and
+  writes the card as it already does. Signing out revokes the token. Visitors can read one public
+  repository chosen on the server (PUBLIC_REPO) and can sign nothing; after signing in, people are
+  only sent back to a project page of the app. Built on Node's crypto and
   fetch rather than an auth library, because a single provider and no user table are needed.
 capabilities:
   network: true
@@ -49,7 +51,7 @@ not_checked:
   - Sign-in and signing against the real GitHub (tested on a fake one, the GitHub App does not exist yet)
   - Organizations that require SSO or approval of GitHub Apps
 checks:
-  tests: "8 tests passed; whole path played in Chrome, phone and desktop sizes"
+  tests: "10 tests passed; whole path played in Chrome, phone and desktop sizes"
 tests:
   - espace/tests/espace.test.mjs
 review:

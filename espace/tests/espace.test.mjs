@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { SHA, fauxGitHub, zip } from "./faux-github.mjs";
 
 const { serveur, etat } = fauxGitHub();
-let gh, session, charge, modele, ex, token;
+let gh, session, charge, modele, token;
 before(async () => {
   await new Promise((r) => serveur.listen(0, r));
   const url = `http://localhost:${serveur.address().port}`;
-  Object.assign(process.env, { GITHUB_WEB_URL: url, GITHUB_API_URL: url, GITHUB_CLIENT_ID: "client", GITHUB_CLIENT_SECRET: "secret", SESSION_SECRET: "s".repeat(40), APP_URL: "http://localhost:3000" });
-  [gh, session, charge, modele, ex] = await Promise.all(["github", "session", "charger", "modele", "exemple"].map((n) => import(`../lib/${n}.js`)));
+  Object.assign(process.env, { GITHUB_WEB_URL: url, GITHUB_API_URL: url, GITHUB_RAW_URL: `${url}/raw`, GITHUB_CLIENT_ID: "client", GITHUB_CLIENT_SECRET: "secret", SESSION_SECRET: "s".repeat(40), APP_URL: "http://localhost:3000" });
+  [gh, session, charge, modele] = await Promise.all(["github", "session", "charger", "modele"].map((n) => import(`../lib/${n}.js`)));
   const d = gh.debutConnexion();
   const r = await fetch(d.url, { redirect: "manual" });
   const retour = new URL(r.headers.get("location"));
@@ -70,12 +70,34 @@ test("cards are data: broken or strange YAML does not break the screen", () => {
   assert.equal(modele.lireEquipe("members: 3").membres.length, 0); assert.equal(modele.lireEquipe(null), null);
 });
 
-test("examples: solo and team queues follow the seats", () => {
-  const eq = ex.exemple("equipe"), solo = ex.exemple("solo");
-  const file = (e, q) => e.prs.filter((p) => modele.pourMoi(p, q)).map((p) => p.numero);
-  assert.deepEqual(file(eq, "sofia"), [412, 407]); assert.deepEqual(file(eq, "thomas"), [412]); assert.deepEqual(file(eq, "claire"), []);
-  assert.deepEqual(file(solo, "sofia"), [412, 407, 405]); assert.equal(eq.prs[2].etat, "bloquee");
-  assert.deepEqual(modele.echelle(eq.prs[0]).map((s) => s.etat), ["ok", "ok", "ok", "attente", "attente"]);
+const prDe = (findings, seats, review, files = ["espace/a.ts", "site/b.ts", "docs/c.md", ".github/x.yml"]) => modele.construirePR({
+  pr: { number: 1, title: "t", user: { login: "ada" }, created_at: "2026-12-15T08:00:00Z", head: { sha: SHA, repo: { full_name: "ada/app" } }, base: { repo: { full_name: "ada/app" } } },
+  fiches: [modele.lireFiche("c.yaml", JSON.stringify({ purpose: "p", criticality: "critical", review }))],
+  rapport: seats && { findings, files: [], team: { "c.yaml": { seats } } }, controles: [], changes: files.map((filename) => ({ filename })),
+});
+
+test("queues follow the seats, in a team and alone", () => {
+  const signee = { by: "ada", date: "2026-12-15", depth: "full" };
+  const equipe = prDe([], [{ seat: "owner:pay", level: 2, candidates: ["ada"], signed_by: "ada" }, { seat: "specialty:secu", level: 3, candidates: ["bob"], signed_by: null }], signee);
+  assert.deepEqual(["ada", "bob", "eve"].map((q) => modele.pourMoi(equipe, q)), [false, true, false]);
+  assert.deepEqual(modele.echelle(equipe).map((s) => s.etat), ["ok", "ok", "ok", "attente", "saute"]);
+  const solo = prDe([], null, signee);
+  assert.equal(modele.pourMoi(solo, "ada"), false); assert.deepEqual(modele.attendus(solo), ["une autre personne"]);
+  assert.equal(prDe([{ card: "c.yaml", severity: "error", rule: "builtin/copied-source", message: "x" }], [], signee).etat, "bloquee");
+  assert.deepEqual(equipe.parties, ["Appli", "Landing"]);
+});
+
+test("a public repository is readable without signing in, and only that", async () => {
+  etat.public = true;
+  const e = await charge.charger(null, "ada", "app");
+  assert.equal(e.prs[0].cartes[0].but, "Connexion par lien"); assert.equal(e.prs[0].rapport, false); assert.equal(e.fichiers.length, 0);
+  assert.equal(modele.pourMoi(e.prs[0], ""), true); assert.deepEqual(e.fusionnees.map((p) => p.numero), [5]);
+  etat.public = false;
+});
+
+test("after signing in, people only come back to one of our pages", () => {
+  for (const v of ["//evil.test", "https://evil.test", "/p/a/b/../../x", "/auth/sortie", "/p/a/b?pr=1&x=//e", null]) assert.equal(gh.retourSur(v), "/projets");
+  for (const v of ["/p/a/b", "/p/a/b/file?pr=12"]) assert.equal(gh.retourSur(v), v);
 });
 
 test("the first team file is one the validator reads", async () => {

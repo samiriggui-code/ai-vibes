@@ -7,7 +7,7 @@ import { FormEquipe } from "./FormEquipe";
 import { Menu } from "./Menu";
 
 type Q = Record<string, string | undefined>;
-type Props = { e: DonneesEspace; moi: string; base: string; vue: string; q: Q; code: string[] | null };
+type Props = { e: DonneesEspace; moi: string; connexion: boolean; base: string; vue: string; q: Q; code: string[] | null };
 export const VUES: Record<string, string> = { "": "Tableau de bord", file: "Ma file de revue", controles: "Contrôles", code: "Code et confiance", equipe: "Équipe et règles" };
 
 const ETATS: Record<string, [string, string]> = {
@@ -26,19 +26,19 @@ const duree = (d: string) => { const h = Math.max(0, Math.floor((Date.now() - Da
 const pluriel = (n: number, un: string, des = `${un}s`) => `${n} ${n > 1 ? des : un}`;
 
 export function Espace(p: Props) {
-  const { e, moi, base, vue } = p;
+  const { e, moi, base, vue, connexion } = p;
   const mes = e.prs.filter((x) => pourMoi(x, moi));
   const membre = e.equipe?.membres.find((m) => m.login === moi);
   return (
     <>
-      <Entete nom={e.nom} login={e.exemple ? undefined : moi} />
-      {e.exemple && <div className="bandeau">Exemple inventé, vu par « sofia ». Rien n&apos;est envoyé. <a href="/exemple/solo">Solo</a> · <a href="/exemple/equipe">Équipe</a> · <a href="/">Se connecter</a></div>}
+      <Entete nom={e.nom} login={moi || undefined} entrer={connexion ? `/auth/login?vers=${encodeURIComponent(base)}` : undefined} />
+      {!moi && <div className="bandeau">Tu regardes en visiteur{connexion ? " : connecte-toi pour signer." : ". La signature dans l'appli arrive avec la connexion GitHub."}</div>}
       <div className="cadre">
         <Menu>
           {Object.entries(VUES).map(([id, nom]) => (
             <a key={id} href={`${base}${id && `/${id}`}`} aria-current={id === vue ? "page" : undefined}>{nom}{id === "file" && mes.length > 0 && <span className="pastille attente">{mes.length}</span>}</a>
           ))}
-          <div className="poste"><b>{e.equipe ? "Mode équipe" : "Mode solo"}</b><br />{e.equipe ? (membre ? membre.specialites.join(", ") || "Senior Approver" : "Tu n'es pas dans la liste de l'équipe.") : "Tu signes toi-même chaque fiche."}</div>
+          <div className="poste"><b>{e.equipe ? "Mode équipe" : "Mode solo"}</b><br />{!moi ? "Visiteur" : e.equipe ? (membre ? membre.specialites.join(", ") || "Senior Approver" : "Tu n'es pas dans la liste de l'équipe.") : "Tu signes toi-même chaque fiche."}</div>
         </Menu>
         <main className="contenu">
           {!e.installe ? <PasInstalle /> : vue === "file" ? <File {...p} mes={mes} /> : vue === "controles" ? <Controles {...p} /> : vue === "code" ? <Code {...p} /> : vue === "equipe" ? <Equipe {...p} /> : <Tableau {...p} mes={mes} />}
@@ -57,43 +57,47 @@ function LignePR({ pr, href }: { pr: PR; href: string }) {
   const qui = pr.etat === "bloquee" ? [...pr.erreurs.map((x) => String(x.message)), ...pr.robots.filter((r) => r.etat === "echec").map((r) => `${r.nom} en échec`)][0] : pr.manque.length ? `Attend ${attendus(pr).join(", ")}` : "";
   return (
     <a className="ligne pr" href={href}>
-      <span><b>#{pr.numero} {pr.titre}</b><br /><span className="doux">{pr.auteur} · ouverte depuis {duree(pr.depuis)}{qui && ` · ${qui}`}</span></span>
+      <span><b>#{pr.numero} {pr.titre}</b><br />{pr.parties.map((x) => <span key={x} className="pastille partie">{x}</span>)}<span className="doux">{pr.auteur} · ouverte depuis {duree(pr.depuis)}{qui && ` · ${qui}`}</span></span>
       <Pastille t={ETATS[pr.etat]} />
     </a>
   );
 }
 
-function Tableau({ e, base, mes }: Props & { mes: PR[] }) {
+function Tableau({ e, base, mes, moi, q }: Props & { mes: PR[] }) {
+  const toutes = [...new Set(e.prs.flatMap((p) => p.parties))].sort();
+  const partie = toutes.includes(q.partie || "") ? q.partie : undefined;
   const nb = (s: string) => e.prs.filter((p) => p.etat === s).length;
   const couleurs = Object.keys(NOMS_CONFIANCE).map((c) => [c, e.fichiers.filter((f) => f.couleur === c).length] as const);
   const chez = new Map<string, number>();
   if (e.equipe) for (const p of e.prs) for (const q of attendus(p)) chez.set(q, (chez.get(q) || 0) + 1);
   const ordre = ["bloquee", "signature", "encours", "sansfiche", "prete"];
-  const tri = [...e.prs].sort((a, b) => ordre.indexOf(a.etat) - ordre.indexOf(b.etat) || a.depuis.localeCompare(b.depuis));
+  const tri = e.prs.filter((p) => !partie || p.parties.includes(partie)).sort((a, b) => ordre.indexOf(a.etat) - ordre.indexOf(b.etat) || a.depuis.localeCompare(b.depuis));
   return (
     <>
       <h1>Tableau de bord</h1>
       <div className="tuiles">
-        <a className="tuile" href={`${base}/file`}><b>{mes.length}</b><span>à signer par toi</span></a>
+        <a className="tuile" href={`${base}/file`}><b>{mes.length}</b><span>à signer{moi && " par toi"}</span></a>
         <div className="tuile"><b>{nb("bloquee")}</b><span>{nb("bloquee") > 1 ? "bloquées" : "bloquée"}</span></div>
         <div className="tuile"><b>{nb("prete")}</b><span>{nb("prete") > 1 ? "prêtes" : "prête"} à fusionner</span></div>
         <div className="tuile"><b>{e.prs.length}</b><span>PR {e.prs.length > 1 ? "ouvertes" : "ouverte"}</span></div>
       </div>
       <section className="carte"><h2>Ce qui attend</h2>
+        {toutes.length > 1 && <div className="puces">{[undefined, ...toutes].map((x) => <a key={x || ""} className="puce" href={x ? `${base}?partie=${encodeURIComponent(x)}` : base} aria-current={x === partie ? "true" : undefined}>{x || "Tout"}</a>)}</div>}
         {tri.length ? <div>{tri.map((p) => <LignePR key={p.numero} pr={p} href={`${base}/file?pr=${p.numero}`} />)}</div> : <p className="doux">Aucune PR ouverte. Rien n&apos;attend personne.</p>}
       </section>
       {chez.size > 0 && <section className="carte"><h2>Chez qui ça attend</h2><div>{[...chez].sort((a, b) => b[1] - a[1]).map(([q, n]) => <div className="ligne" key={q}><span>{q}</span><b>{n} PR</b></div>)}</div></section>}
+      {e.fusionnees.length > 0 && <section className="carte"><h2>Dernières PR fusionnées</h2><div>{e.fusionnees.map((p) => <a className="ligne pr" key={p.numero} href={p.lien}><span><b>#{p.numero} {p.titre}</b><br /><span className="doux">il y a {duree(p.le)}</span></span><Pastille t={["Fusionnée", "ok"]} /></a>)}</div></section>}
       <section className="carte"><h2>Confiance du code</h2>
         {e.fichiers.length ? <>
           <div className="barre" aria-hidden>{couleurs.filter(([, n]) => n).map(([c, n]) => <span key={c} className={c} style={{ flexGrow: n }} />)}</div>
           <div className="legende">{couleurs.map(([c, n]) => <span key={c}><i className={`point ${c}`} /><b>{n}</b> · {NOMS_CONFIANCE[c as keyof typeof NOMS_CONFIANCE]}</span>)}</div>
           <p className="doux">{pluriel(e.fichiers.length, "fichier")}, dernier rapport il y a {duree(e.rapportDe!.date)}. <a href={`${base}/code`}>Voir le code</a></p>
-        </> : <SansRapport />}
+        </> : <SansRapport moi={moi} />}
       </section>
     </>
   );
 }
-const SansRapport = () => <p className="doux">Pas encore de rapport lisible. Il arrive après le prochain passage du validateur sur GitHub, s&apos;il publie <span className="mono">ai-vibes-report.json</span>.</p>;
+const SansRapport = ({ moi }: { moi: string }) => !moi ? <p className="doux">GitHub ne donne le rapport du validateur qu&apos;aux personnes connectées.</p> : <p className="doux">Pas encore de rapport lisible. Il arrive après le prochain passage du validateur sur GitHub, s&apos;il publie <span className="mono">ai-vibes-report.json</span>.</p>;
 
 const Diff = ({ patch }: { patch: string }) => {
   const l = patch.split("\n");
@@ -122,7 +126,7 @@ function File(p: Props & { mes: PR[] }) {
   );
 }
 
-function Detail({ e, base, q, pr, aMoi }: Props & { pr: PR; aMoi: boolean }) {
+function Detail({ e, base, q, pr, aMoi, moi, connexion }: Props & { pr: PR; aMoi: boolean }) {
   const signe = /^\d+$/.test(q.signe || "") ? q.signe : undefined;
   const bloc = (t: string, v: string | string[], non = false) => (v.length ? <div className={`bloc ${non ? "non" : ""}`}><b>{t}</b>{Array.isArray(v) ? <ul>{v.map((x, i) => <li key={i}>{x}</li>)}</ul> : v}</div> : null);
   return (
@@ -152,20 +156,22 @@ function Detail({ e, base, q, pr, aMoi }: Props & { pr: PR; aMoi: boolean }) {
         {pr.changements.length >= 100 && <p className="doux">Les 100 premiers fichiers. <a href={`${pr.lien}/files`}>Voir tout sur GitHub</a></p>}
       </section>
       {pr.etat === "prete" && <div><a className="bouton plein" href={pr.lien}>Fusionner sur GitHub</a></div>}
-      <p className="doux"><a href={`${base}/controles?pr=${pr.numero}`}>Voir les contrôles</a>{!e.exemple && <> · <a href={pr.lien}>Ouvrir sur GitHub</a></>}{aMoi && <> · Signer poste un commentaire sur la PR, à ton nom, et vaut pour toutes ses fiches.</>}</p>
+      <p className="doux"><a href={`${base}/controles?pr=${pr.numero}`}>Voir les contrôles</a> · <a href={pr.lien}>Ouvrir sur GitHub</a>{aMoi && moi && <> · Signer poste un commentaire sur la PR, à ton nom, et vaut pour toutes ses fiches.</>}</p>
       {aMoi && !e.signable && <div className="avis alerte">Ce dépôt n&apos;a pas encore la signature par commentaire (<span className="mono">sign-by-comment.yml</span>).</div>}
       {aMoi && pr.fork && <div className="avis alerte">Cette PR vient d&apos;une copie du dépôt : elle ne peut pas être signée ici.</div>}
-      {aMoi && !signe && e.signable && !pr.fork && (
-        <form className="signer" action={e.exemple ? undefined : signerPR}>
+      {aMoi && !signe && e.signable && !pr.fork && (!moi ? (
+        <div className="signer">{connexion ? <a className="bouton plein" href={`/auth/login?vers=${encodeURIComponent(`${base}/file?pr=${pr.numero}`)}`}>Se connecter pour signer</a> : <a className="bouton plein" href={pr.lien}>Signer sur GitHub</a>}</div>
+      ) : (
+        <form className="signer" action={signerPR}>
           <input type="hidden" name="owner" value={e.owner} /><input type="hidden" name="repo" value={e.repo} /><input type="hidden" name="numero" value={pr.numero} /><input type="hidden" name="sha" value={pr.sha} />
-          <Envoi bloque={Boolean(e.exemple)} />
+          <Envoi />
         </form>
-      )}
+      ))}
     </article>
   );
 }
 
-function Controles({ e, base, q }: Props) {
+function Controles({ e, base, q, moi }: Props) {
   const pr = e.prs.find((x) => x.numero === Number(q.pr)) || e.prs[0];
   const ligne = (cle: string, nom: string, etat: string) => <div className="ligne" key={cle}><span>{nom}</span><Pastille t={ST[etat] || ST.alerte} /></div>;
   return (
@@ -179,7 +185,7 @@ function Controles({ e, base, q }: Props) {
           {pr.manque.length > 0 && pr.robots.some((r) => r.etat === "echec") && <p className="doux">Le contrôle ai-vibes reste rouge tant qu&apos;il manque une signature.</p>}</section>
         <section className="carte"><h2>Règles ai-vibes</h2>{pr.rapport ? <div>
           {pr.erreurs.map((x, i) => ligne(`e${i}`, String(x.message), "echec"))}{pr.avertissements.map((x, i) => ligne(`a${i}`, String(x.message), "alerte"))}
-          {!pr.erreurs.length && ligne("ok", "Aucune règle en échec", "ok")}</div> : <SansRapport />}</section>
+          {!pr.erreurs.length && ligne("ok", "Aucune règle en échec", "ok")}</div> : <SansRapport moi={moi} />}</section>
         <section className="carte"><h2>Signatures humaines</h2><div>{pr.cartes.flatMap((c) => c.places.map((s, i) => ligne(`${c.fichier}${i}`, `${s.role} · ${s.par ? `@${s.par}` : s.candidats.map((x) => `@${x}`).join(" ou ") || "à signer"} · ${c.but}`, s.par ? "ok" : "attente")))}{!pr.cartes.length && <p className="doux">Aucune fiche.</p>}</div></section>
       </>}
     </>
@@ -189,8 +195,8 @@ function Controles({ e, base, q }: Props) {
 const FILTRES: [string, string, (f: DonneesEspace["fichiers"][number]) => boolean][] = [
   ["", "Tout", () => true], ["rouge", "Non vérifié", (f) => f.couleur === "rouge"], ["relire", "Pas relu", (f) => f.couleur !== "vert"], ["ia", "Écrit par l'IA", (f) => ["ai", "mixed"].includes(f.origine)], ["copie", "Copié ou inconnu", (f) => ["copied", "unknown"].includes(f.origine)],
 ];
-function Code({ e, base, q, code }: Props) {
-  if (!e.fichiers.length) return <><h1>Code et confiance</h1><div className="carte"><SansRapport /></div></>;
+function Code({ e, base, q, code, moi }: Props) {
+  if (!e.fichiers.length) return <><h1>Code et confiance</h1><div className="carte"><SansRapport moi={moi} /></div></>;
   const f = FILTRES.find((x) => x[0] === (q.filtre || "")) || FILTRES[0];
   const vus = e.fichiers.filter(f[2]);
   const choisi = e.fichiers.find((x) => x.chemin === q.fichier);
@@ -222,11 +228,11 @@ function Equipe({ e, moi }: Props) {
         <div className="carte"><div className="tete"><b>Solo</b>{!t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Une signature par fiche, deux si elle est critique. Rien à régler.</p></div>
         <div className="carte"><div className="tete"><b>Équipe</b>{t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Chacun signe la partie du code dont il s&apos;occupe. Le sensible passe par un spécialiste.</p></div>
       </div>
-      {!t ? <FormEquipe nom={e.nom} branche={e.branche} moi={moi} exemple={Boolean(e.exemple)} /> : t.membres.length === 0 ? <div className="avis echec">Le fichier <span className="mono">.aivibes/team.yaml</span> est vide ou illisible.</div> : <>
+      {!t ? <FormEquipe nom={e.nom} branche={e.branche} moi={moi} /> : t.membres.length === 0 ? <div className="avis echec">Le fichier <span className="mono">.aivibes/team.yaml</span> est vide ou illisible.</div> : <>
         <section className="carte"><h2>Membres</h2><div>{t.membres.map((m) => <div className="ligne" key={m.login}><span>@{m.login}{m.externe && <span className="doux"> · externe</span>}</span><span className="doux">{m.specialites.join(", ") || "Senior Approver"}</span></div>)}</div></section>
         <section className="carte"><h2>Parties du code</h2><div>{t.territoires.map((x) => <div className="ligne" key={x.nom}><span><b>{x.nom}</b><br /><span className="mono doux">{x.chemins.join(", ")}</span></span><span>{x.proprietaires.map((o) => `@${o}`).join(", ")} {x.critique && <Pastille t={["2 signatures", "echec"]} />}</span></div>)}</div></section>
         {t.specialites.length > 0 && <section className="carte"><h2>Spécialités</h2><div>{t.specialites.map((s) => <div className="ligne" key={s.nom}><b>{s.nom}</b><span className="mono doux">{[...s.capacites, ...s.chemins].join(", ")}</span></div>)}</div></section>}
-        {!e.exemple && <div><a className="bouton" href={`https://github.com/${e.nom}/edit/${encodeURIComponent(e.branche)}/.aivibes/team.yaml`}>Modifier sur GitHub</a></div>}
+        {moi && <div><a className="bouton" href={`https://github.com/${e.nom}/edit/${encodeURIComponent(e.branche)}/.aivibes/team.yaml`}>Modifier sur GitHub</a></div>}
       </>}
     </>
   );
