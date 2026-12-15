@@ -306,3 +306,76 @@ pre { background: rgba(11, 13, 22, 0.95); border: 1px solid var(--ligne); border
 .signature { position: sticky; bottom: 0; padding: 1rem; margin-top: 2rem; background: rgba(5, 6, 10, 0.94); border-top: 1px solid var(--ligne); text-align: center; }
 .signature .progression { margin-bottom: 0.7rem; color: var(--muet); }
 .signature button[disabled] { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ---------- Appli d'équipe ---------- */
+.page-app { max-width: 84rem; }
+.appli { text-align: left; border: 1px solid var(--ligne); border-radius: 1.2rem; background: rgba(11, 13, 22, 0.92); overflow: hidden; }
+.appli button, .appli select, .appli .ouvrir { font: inherit; min-height: 2.75rem; cursor: pointer; }
+.appli button:focus-visible, .appli select:focus-visible, .ouvrir:focus-within, .appli summary:focus-visible { outline: 2px solid var(--ambre); outline-offset: 2px; }
+.appli-barre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.8rem; padding: 1rem; border-bottom: 1px solid var(--ligne); }
+.choix, .onglets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.onglets { padding: 0.8rem 1rem; border-bottom: 1px solid var(--ligne); }
+.choix button, .onglets button, .ouvrir { display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 0.7rem; border: 1px solid var(--ligne); background: none; color: #c3c8d6; }
+.choix button[aria-pressed="true"], .onglets button[aria-pressed="true"] { border-color: var(--ambre); color: var(--texte); background: rgba(255, 179, 107, 0.1); }
+.ouvrir { position: relative; border-style: dashed; color: var(--ambre); }
+.ouvrir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.moi { color: var(--muet); }
+.moi select { margin-left: 0.3rem; padding: 0 0.8rem; border-radius: 0.7rem; border: 1px solid var(--ligne); background: var(--noir-2); color: var(--texte); }
+.alerte { margin: 1rem; padding: 0.8rem 1rem; border-radius: 0.7rem; border: 1px solid var(--vermillon); color: #ffd3c6; background: rgba(255, 74, 28, 0.1); }
+.panneaux { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); min-height: 30rem; }
+.file { list-style: none; border-right: 1px solid var(--ligne); }
+.file li + li { border-top: 1px solid var(--ligne); }
+.file button { display: flex; gap: 0.9rem; width: 100%; padding: 0.9rem 1rem; text-align: left; background: none; border: 0; color: var(--texte); }
+.file button:hover { background: rgba(255, 255, 255, 0.03); }
+.file button[aria-pressed="true"] { background: rgba(255, 179, 107, 0.1); }
+.resume { min-width: 0; }
+.resume b { display: block; font-weight: 600; line-height: 1.35; }
+.resume small { color: var(--muet); font-size: 0.86rem; }
+.niveau { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.6rem; font-weight: 700; color: var(--noir); background: #ffe0c2; }
+.niveau.n3, .niveau.n2 { background: var(--ambre); }
+.niveau.n4, .niveau.nx { background: var(--vermillon); color: #fff; }
+.vide { padding: 2rem 1.2rem; color: var(--muet); }
+.detail { padding: 1.4rem; outline: none; }
+.detail > code { color: var(--muet); }
+.detail h2 { font-size: 1.6rem; max-width: none; margin: 0.3rem 0 0.8rem; }
+.detail h2::after { display: none; }
+.detail h3, .equipe h3 { font-family: inherit; font-size: 1rem; margin: 1.6rem 0 0.6rem; }
+.pourquoi { color: #c3c8d6; max-width: 46rem; }
+.retour { display: none; background: none; border: 0; color: var(--ambre); padding: 0 1rem 0 0; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+.etiquettes span { font-size: 0.82rem; padding: 0.2rem 0.7rem; border-radius: 999px; border: 1px solid var(--ligne); color: #c3c8d6; }
+.etiquettes .crit { border-color: var(--vermillon); color: #ffb9a6; }
+.constats { list-style: none; display: grid; gap: 0.4rem; margin-bottom: 1rem; }
+.constats li { padding: 0.5rem 0.8rem; border-radius: 0.5rem; font-size: 0.9rem; overflow-wrap: anywhere; background: rgba(255, 179, 107, 0.1); color: #ffe0c2; }
+.constats .error { background: rgba(255, 74, 28, 0.14); color: #ffd3c6; }
+.echelle { list-style: none; display: flex; gap: 0.35rem; }
+.echelle li { flex: 1; max-width: 9rem; padding: 0.5rem 0.6rem; border-radius: 0.5rem; border: 1px dashed var(--ligne); color: var(--muet); font-size: 0.82rem; }
+.echelle b { display: block; font-size: 1.05rem; }
+.echelle .atteint { border: 1px solid var(--vert-sombre); background: rgba(61, 220, 151, 0.12); color: var(--vert); }
+.places { list-style: none; margin-top: 0.8rem; display: grid; gap: 0.3rem; color: #c3c8d6; }
+.places .ok { color: var(--vert); }
+.places b { color: var(--ambre); font-weight: 600; }
+.deux-listes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 2rem; }
+.deux-listes ul, .fichiers { padding-left: 1.1rem; color: #c3c8d6; display: grid; gap: 0.3rem; }
+.appli .extrait { border-top: 1px solid var(--ligne); }
+.appli .extrait summary { cursor: pointer; padding: 0.7rem 0; }
+.appli .extrait pre { max-height: 28rem; }
+.signer-ici { margin-top: 1.8rem; padding: 0.1rem 1.2rem 1.2rem; border-radius: 1rem; border: 1px solid var(--vert-sombre); background: rgba(61, 220, 151, 0.05); }
+.signer-ici .bouton { font-size: 1rem; border: 0; padding: 0.7rem 1.5rem; }
+.signer-ici .note { margin: 0.9rem 0 0; }
+.equipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 2rem; padding: 0 1.4rem 1.6rem; }
+.equipe ul { list-style: none; display: grid; gap: 0.7rem; }
+.equipe li { padding: 0.9rem 1rem; border-radius: 0.8rem; border: 1px solid var(--ligne); }
+.equipe li p { color: var(--muet); font-size: 0.9rem; margin: 0.2rem 0 0.5rem; }
+.equipe li em { margin-left: 0.5rem; font-style: normal; font-size: 0.8rem; color: var(--ambre); }
+.equipe li code { color: #c3c8d6; }
+.commande { text-align: left; max-width: 52rem; margin: 2rem auto 0; }
+@media (max-width: 860px) {
+  /* One panel at a time: the list, then the card. */
+  .panneaux { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .file { border-right: 0; }
+  .panneaux:not(.lecture-ouverte) .detail, .lecture-ouverte .file { display: none; }
+  .retour { display: block; }
+  .echelle { flex-direction: column; }
+  .echelle li { max-width: none; display: flex; gap: 0.7rem; align-items: baseline; }
+}

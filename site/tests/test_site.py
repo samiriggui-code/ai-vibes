@@ -43,7 +43,7 @@ def test_every_site_file_is_covered_by_a_card():
     for path in SITE.rglob("*"):
         rel = path.relative_to(SITE.parent).as_posix()
         if path.is_file() and not ignored & set(path.relative_to(SITE).parts):
-            if path.name in {"validation.txt", "cas-validateur.json", "tsconfig.tsbuildinfo"}:  # build outputs, not committed
+            if path.name in {"validation.txt", "cas-validateur.json", "app-donnees.json", "tsconfig.tsbuildinfo"}:  # build outputs, not committed
                 continue
             assert rel in covered, f"{rel} is not listed in any card's scope.files"
 
@@ -182,3 +182,22 @@ def test_read_and_sign_page_buttons_start_grey_and_point_to_github():
     assert re.search(r'<button[^>]*disabled[^>]*data-testid="tout-lu"', html)
     assert 'data-lignes="' in html and 'class="ligne"' in html
     assert "Run workflow" in html and "sign-read.yml" in html and "sign-skimmed.yml" in html
+
+
+APP = {"fr": OUT / "app" / "index.html", "en": OUT / "en" / "app" / "index.html"}
+
+
+@pytest.mark.parametrize("lang", sorted(APP))
+def test_app_page_shows_the_queue_and_loads_nothing_external(lang):
+    page = APP[lang].read_text(encoding="utf-8")
+    assert 'data-testid="appli"' in page and 'data-testid="prive"' in page
+    assert "chloe-secu" in page, "the example project must be built into the page"
+    assert not [s for s in re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', page)
+                if s.startswith(("http:", "https:", "//"))]
+    assert f'href="{"/app/" if lang == "fr" else "/en/app/"}"' in PAGES[lang].read_text()
+
+
+def test_app_component_sends_and_stores_nothing():
+    source = (SITE / "components" / "AppEquipe.tsx").read_text(encoding="utf-8")
+    for word in ("fetch" + "(", "XMLHttpRequest", "WebSocket", "sendBeacon", "localStorage", "dangerouslySetInnerHTML"):
+        assert word not in source

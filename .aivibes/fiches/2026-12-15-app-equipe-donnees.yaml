@@ -1,0 +1,46 @@
+spec: "0.2"
+id: 2026-12-15-app-equipe-donnees
+criticality: standard
+scope:
+  files:
+    - scripts/aivibes/app_export.py
+    - scripts/export_app.py
+    - site/tools/donnees_app.py
+    - site/tools/cas_validateur.py
+    - site/.gitignore
+    - tests/test_app_export.py
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude
+  captured: false
+  date: "2026-12-15"
+purpose: The file the team app opens - cards, who can still move each one forward, and the team
+why: >-
+  On 15 Dec samir asked to start the team app announced in the v0.5 roadmap. The JSON report
+  says which seats are empty, not who can fill them within the two signatures a card holds.
+how: >-
+  app_export.py reuses the validator and team.py, then looks for the smallest groups of people
+  who can fill every empty seat; a card with no such group is marked blocked. export_app.py is
+  its command line. donnees_app.py builds the two examples of the site (the demo shop with a
+  made-up team, and this repository) and is called by cas_validateur.py, so CI and Vercel need
+  no new step. Split from the card of the screens, to be read separately. Rejected: computing
+  this in the browser (harder to test), adding it to the JSON report (it would carry code).
+capabilities:
+  network: false
+  filesystem: write
+  shell: false
+risks:
+  - With --code the exported file holds source code; someone may share it without thinking
+  - Secrets are found by patterns only; an unusual one would be exported with the code
+not_checked:
+  - Speed on a project with thousands of cards
+  - That export_app.py runs from a project where ai-vibes was installed by install.py (it is run from the clone)
+checks:
+  tests: "183 tests passed on Linux, 12 of them for this file"
+tests:
+  - tests/test_app_export.py
+review:
+  by: TODO
+  date: TODO
+  depth: none
