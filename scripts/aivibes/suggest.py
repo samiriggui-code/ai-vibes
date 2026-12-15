@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import subprocess
 import urllib.error
 import urllib.request
@@ -24,6 +25,19 @@ from .core import commits_after, signature_commit
 from .signing import sign_text, split_review
 
 MARKER = "<!-- ai-vibes-sign {card} {sha} {depth} -->"
+READ_MARK = "<!-- ai-vibes-read -->"
+PREVIEW = re.compile(r"\[Preview\]\((https://[A-Za-z0-9.-]+\.vercel\.app)/?\)")
+
+
+def button_comment(repo: str, preview: str | None) -> str:
+    """The pull request's signing buttons: GitHub's green Run workflow button, after reading."""
+    gh = f"https://github.com/{repo}/actions/workflows"
+    read = (f"📖 **[Lire et signer]({preview}/lire/)** : le code de cette pull request, et les boutons "
+            "s'allument quand tu as défilé jusqu'en bas.\n\n" if preview else "")
+    return (f"{READ_MARK}\n**ai-vibes · Signer avec un bouton / Sign with a button**\n\n" + read +
+            f"Ou directement : [✅ J'ai tout lu]({gh}/sign-read.yml) · [👀 J'ai survolé]({gh}/sign-skimmed.yml) "
+            "puis appuie sur **Run workflow** et encore sur le bouton vert **Run workflow**. "
+            "GitHub enregistre qui a appuyé : c'est la preuve.")
 DEPTHS = (("full", "J'ai tout lu / I read all of it"),
           ("skimmed", "J'ai survolé / I skimmed it"))
 
@@ -140,4 +154,12 @@ def post(gh, root: Path, base: str, signer: str | None = None, now: str | None =
                         + ("\n\n" + COMMENT_TIP.strip() if by_comment else ""))
                 http_send("POST", f"{api}/issues/{gh.pr}/comments", gh.token, {"body": text})
                 done.append(f"posted signature instructions ({depth}) for {name}")
+    # The buttons: one comment per pull request, once the button workflows are on the base branch.
+    buttons = subprocess.run(["git", "cat-file", "-e", f"{base}:.github/workflows/sign-read.yml"],
+                             cwd=root, capture_output=True).returncode == 0
+    if done and buttons and READ_MARK not in existing:
+        comments = gh.get(f"issues/{gh.pr}/comments")
+        preview = next((m.group(1) for c in comments for m in [PREVIEW.search(c.get("body") or "")] if m), None)
+        http_send("POST", f"{api}/issues/{gh.pr}/comments", gh.token, {"body": button_comment(gh.repo, preview)})
+        done.append("posted the signing buttons")
     return done

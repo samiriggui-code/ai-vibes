@@ -1,0 +1,71 @@
+spec: "0.2"
+id: 2026-12-15-bouton-signer
+criticality: standard
+scope:
+  files:
+    - .github/workflows/sign-read.yml
+    - .github/workflows/sign-skimmed.yml
+    - templates/github/workflows/sign-read.yml
+    - templates/github/workflows/sign-skimmed.yml
+    - scripts/sign_by_button.py
+    - scripts/sign_by_comment.py
+    - scripts/aivibes/comment_sign.py
+    - scripts/aivibes/proofs.py
+    - scripts/aivibes/suggest.py
+    - scripts/install.py
+    - site/lib/lecture.js
+    - site/components/Signature.tsx
+    - site/app/(fr)/lire/page.tsx
+    - site/app/globals.css
+    - site/tests/test_site.py
+    - docs/fr/signer.md
+    - docs/en/sign.md
+    - CHANGELOG.md
+    - tests/test_button.py
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-15"
+purpose: A real button to sign - GitHub's green Run workflow button, after a reading page whose buttons light up once the code is scrolled
+why: >-
+  On 15 Dec samir refused, again and angrily, to type a comment to sign ("j'ai dit bouton"),
+  and refused a checkbox. He asked that the buttons only become active after scrolling the
+  code, for a skim or a full read: developers are responsible for knowing what is coded.
+how: >-
+  Two workflows with no input to fill (sign-read.yml, sign-skimmed.yml), started by GitHub's
+  Run workflow button from the default branch only. They find the pull request (the number,
+  or the latest open one whose cards wait at its head commit) and call the same signing code
+  as sign by comment (sign_pr, extracted from run), with the run's URL in the commit message.
+  approval solo accepts such a commit when the run is a workflow_dispatch of the button for
+  the card's depth, from the default branch, triggered by review.by, after the code was
+  pushed. The site gets a /lire/ page, built from the cards waiting for a signature in that
+  version (so the pull request's Vercel preview shows that pull request's code): buttons are
+  disabled until the end of the page is reached (skimmed) or every file stayed on screen long
+  enough (read all), then link to the workflows. CI posts one comment per pull request with
+  the reading page (the Vercel preview link from Vercel's own comment) and both buttons.
+  Rejected: a checkbox in a comment (samir wants a button), the Approve button (GitHub forbids
+  approving your own pull request), an OAuth sign-in page (setup refused on 15 Dec), choosing
+  the depth in a dropdown (two workflows mean nothing to fill in).
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - Scrolling proves the code was on screen, not that it was read or understood; GitHub proves who pressed
+  - Without a number, the button signs the most recently updated pull request waiting for a signature; with two waiting, the wrong one could be signed (the answer on the pull request says which)
+  - The Run workflow button only exists once these workflows are on the default branch, so this pull request is signed the old way
+not_checked:
+  - The Run workflow button in the GitHub iPhone app (Safari on github.com is the tested path in the docs)
+  - The real runs on GitHub (they start from main, after the merge)
+  - The /lire/ page with very large pull requests (files over 150 KB or 1500 lines are cut)
+checks:
+  tests: "130 validator tests and site tests passed locally"
+tests:
+  - tests/test_button.py
+  - site/tests/test_site.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

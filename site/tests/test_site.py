@@ -103,3 +103,18 @@ def test_github_screenshots_exist(html):
     for name in re.findall(r'src="/github/([\w-]+\.png)"', html):
         assert (SITE / "public" / "github" / name).exists()
     assert len(re.findall(r'src="/github/', html)) == 8
+
+
+LIRE = OUT / "lire" / "index.html"
+
+
+def test_read_and_sign_page_buttons_start_grey_and_point_to_github():
+    html = LIRE.read_text(encoding="utf-8")
+    if 'data-testid="rien"' in html:
+        assert "Rien à signer" in html
+        return
+    # Server-rendered state: both buttons disabled until the reader scrolls.
+    assert re.search(r'<button[^>]*disabled[^>]*data-testid="survole"', html)
+    assert re.search(r'<button[^>]*disabled[^>]*data-testid="tout-lu"', html)
+    assert 'data-lignes="' in html and 'class="ligne"' in html
+    assert "Run workflow" in html and "sign-read.yml" in html and "sign-skimmed.yml" in html

@@ -119,7 +119,17 @@ def run(api: Api, event: dict, root: Path, base: str, now: str, trusted: Path = 
     depth = depth_of(c.get("body", ""))
     if issue.get("pull_request") is None or not depth:
         return "not a signing comment"
-    pr, who, link = issue["number"], c["user"]["login"], c["html_url"]
+    return sign_pr(api, issue["number"], c["user"]["login"], depth, c["created_at"], c["html_url"], MARK,
+                   root, base, now, trusted, react_to=c.get("id"))
+
+
+def sign_pr(api: Api, pr: int, who: str, depth: str, at: str, link: str, mark: str,
+            root: Path, base: str, now: str, trusted: Path = TRUSTED, react_to: int | None = None) -> str:
+    """Sign the cards of pull request `pr` for `who`, after the gesture at time `at` (comment or button).
+
+    `link` points at the proof of the gesture (the comment, or the button's workflow run) and
+    goes in the commit message after `mark`, where the validator finds and checks it.
+    """
     team, config = load_team(trusted), load_config(trusted)
     perm = api.get(f"collaborators/{who}/permission").get("permission")
     if perm not in ("admin", "maintain", "write") and who not in members(team):
@@ -128,13 +138,13 @@ def run(api: Api, event: dict, root: Path, base: str, now: str, trusted: Path = 
         return f"{who} cannot write and is not in the team: refused"
     pull = api.get(f"pulls/{pr}")
     if pull["state"] != "open" or (pull["head"].get("repo") or {}).get("full_name") != api.repo:
-        api.say(pr, "Cette pull request est fermée ou vient d'un fork : signature impossible par commentaire.")
+        api.say(pr, "Cette pull request est fermée ou vient d'un fork : signature impossible ici.")
         return "closed or fork: refused"
     head = pull["head"]["sha"]
     pushed = api.get(f"commits/{head}")["commit"]["committer"]["date"]
-    if c["created_at"] < pushed:
-        api.say(pr, f"Pas signé : de nouveaux commits sont arrivés après [ton commentaire]({link}). "
-                    "Relis-les, puis écris à nouveau « J'ai tout lu » ou « J'ai survolé ».")
+    if at < pushed:
+        api.say(pr, f"Pas signé : de nouveaux commits sont arrivés après [ta signature]({link}). "
+                    "Relis-les, puis signe à nouveau.")
         return "commits after the comment: refused"
     cards, seconds = to_sign(root, base, who, team, config)
     if not cards and not seconds:
@@ -145,11 +155,12 @@ def run(api: Api, event: dict, root: Path, base: str, now: str, trusted: Path = 
     names = ", ".join(p.rsplit("/", 1)[-1] + (" (2e signature)" if p in seconds else "") for p in signed)
     done = commit(api, pull["head"]["ref"], head, signed,
                   f"sign: {len(signed)} card(s), {depth}, by {who}",
-                  f"{LABEL[depth]} : {names}\n\n{MARK} {link}\nSigner: {who}")
-    try:
-        api.send("POST", f"issues/comments/{c['id']}/reactions", {"content": "+1"})
-    except urllib.error.HTTPError:
-        pass
+                  f"{LABEL[depth]} : {names}\n\n{mark} {link}\nSigner: {who}")
+    if react_to:
+        try:
+            api.send("POST", f"issues/comments/{react_to}/reactions", {"content": "+1"})
+        except urllib.error.HTTPError:
+            pass
     api.say(pr, f"✅ Signé par @{who} ({LABEL[depth]}) : {names}. "
                 f"[Commit {done['oid'][:7]}]({done['url']}). Les vérifications se relancent.")
     try:

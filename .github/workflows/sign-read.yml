@@ -1,0 +1,64 @@
+name: "Signer : j'ai tout lu"
+run-name: "J'ai tout lu, signé par ${{ github.triggering_actor }}"
+
+# The green "Run workflow" button signs the cards of a pull request (full).
+# Press it on github.com (Safari on iPhone works): Run workflow, then Run workflow again.
+# Leave the number empty: the most recent pull request waiting for a signature is signed.
+# GitHub records who pressed the button: that is the proof the validator checks.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Numéro de la pull request (laisse vide : la dernière qui attend une signature)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write        # the signing commit on the pull request's branch
+  pull-requests: write   # the answer on the pull request
+  actions: write         # restart the checks after signing
+
+concurrency:
+  group: sign-button
+
+jobs:
+  sign:
+    # Only from the default branch: a pull request cannot change what the button does.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: trusted
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml
+
+      - name: Find the pull request
+        id: find
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_INPUT: ${{ inputs.pr }}
+        run: python trusted/scripts/sign_by_button.py find >> "$GITHUB_OUTPUT"
+
+      # The pull request is only read as data (its cards and its git history).
+      - uses: actions/checkout@v4
+        if: steps.find.outputs.pr != ''
+        with:
+          path: pr
+          ref: refs/pull/${{ steps.find.outputs.pr }}/head
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Sign
+        if: steps.find.outputs.pr != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.event.repository.default_branch }}
+          PR: ${{ steps.find.outputs.pr }}
+          SIGN_DEPTH: full
+        run: python trusted/scripts/sign_by_button.py sign --pr-root pr --base "origin/$BASE_REF"

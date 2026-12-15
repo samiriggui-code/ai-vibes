@@ -1,6 +1,20 @@
-# Signer une fiche par un commentaire
+# Signer une fiche : le bouton, ou un commentaire
 
 [English version](../en/sign.md) · [Retour à la documentation](README.md)
+
+## Avec le bouton (le plus simple)
+
+Sur chaque pull request, la CI poste un commentaire **« Signer avec un bouton »**.
+
+1. Appuie sur **📖 Lire et signer** : une page affiche le code de la pull request.
+2. Défile. **👀 J'ai survolé** s'allume en bas de la page ; **✅ J'ai tout lu** quand chaque fichier est resté assez longtemps à l'écran.
+3. Appuie sur le bouton allumé. GitHub s'ouvre : appuie sur **Run workflow**, puis sur le bouton vert **Run workflow**.
+
+C'est signé à ton nom en moins d'une minute, et la CI répond « ✅ Signé par … » sur la pull request. GitHub enregistre qui a appuyé sur le bouton : c'est la preuve (`Signed-by-button:` dans le commit). Le défilement montre que tu as parcouru le code, pas que tu l'as compris : savoir ce qui est codé reste la responsabilité du dev.
+
+Sur iPhone, ouvre les liens dans Safari (github.com) : le bouton **Run workflow** y est.
+
+## Avec un commentaire
 
 Aucun réglage, aucun fichier à éditer, ça marche dans l'appli GitHub iPhone.
 
