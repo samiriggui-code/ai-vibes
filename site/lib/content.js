@@ -3,17 +3,27 @@ export const T = {
   fr: {
     lang: "fr",
     other: { href: "/en/", label: "English" },
-    nav: [
-      ["#comparaison", "Comparaison"],
-      ["#verifications", "Vérifications"],
-      ["#methode", "Méthode"],
-      ["#depot", "Le dépôt"],
-      ["#validateur", "Le validateur"],
-      ["#github", "GitHub"],
-      ["#signer", "Signer en un clic"],
-      ["#fiche", "La fiche"],
-      ["/relecteurs/", "Relecteurs"],
-    ],
+    menu: {
+      label: "Menu principal",
+      open: "Menu",
+      close: "Fermer",
+      groups: [
+        ["Comprendre", [
+          ["#comparaison", "Avant / après", "La même page, avec et sans méthode"],
+          ["#methode", "La méthode", "Les 9 étapes d'un changement"],
+          ["#verifications", "Les vérifications", "Ce qui est contrôlé, et ce qui ne l'est pas"],
+          ["#signer", "Signer en un clic", "La relecture humaine, sans YAML"],
+        ]],
+        ["Le projet", [
+          ["#depot", "Le dépôt", "Les fichiers à copier chez soi"],
+          ["#validateur", "Le validateur", "Le script qui dit oui ou non"],
+          ["#github", "Côté GitHub", "Les captures, sans retouche"],
+          ["#fiche", "La fiche complète", "Celle de cette page"],
+        ]],
+      ],
+      links: [["/relecteurs/", "Relecteurs"]],
+      cta: ["#adopter", "Adopter"],
+    },
     github: "GitHub",
     hero: {
       title: "Vibe coder, oui. Sans vérifier, non.",
@@ -190,6 +200,12 @@ export const T = {
         ["Agent Trace", "Enregistre quelles lignes viennent d'une IA.", "ai-vibes ajoute le pourquoi et le niveau de vérification."],
       ],
     },
+    reviewers: {
+      title: "Pas de relecteur dans ton équipe ?",
+      lead: "Des développeurs proposent leurs relectures, des équipes en cherchent. ai-vibes fournit le lieu de rencontre, et rien d'autre : gratuit, sans commission, en test.",
+      cta: ["Trouver un relecteur", "Proposer mes relectures"],
+      href: "/relecteurs/",
+    },
     adopt: {
       title: "Adopter la méthode demain",
       steps: [
@@ -232,17 +248,27 @@ export const T = {
   en: {
     lang: "en",
     other: { href: "/", label: "Français" },
-    nav: [
-      ["#comparaison", "Comparison"],
-      ["#verifications", "Checks"],
-      ["#methode", "Method"],
-      ["#depot", "The repository"],
-      ["#validateur", "The validator"],
-      ["#github", "GitHub"],
-      ["#signer", "One-click signing"],
-      ["#fiche", "The card"],
-      ["/en/reviewers/", "Reviewers"],
-    ],
+    menu: {
+      label: "Main menu",
+      open: "Menu",
+      close: "Close",
+      groups: [
+        ["Understand", [
+          ["#comparaison", "Before / after", "The same page, with and without a method"],
+          ["#methode", "The method", "The 9 steps of a change"],
+          ["#verifications", "The checks", "What is checked, and what is not"],
+          ["#signer", "One-click signing", "Human review, without YAML"],
+        ]],
+        ["The project", [
+          ["#depot", "The repository", "The files to copy into yours"],
+          ["#validateur", "The validator", "The script that says yes or no"],
+          ["#github", "On GitHub", "Untouched screenshots"],
+          ["#fiche", "The full card", "The one for this page"],
+        ]],
+      ],
+      links: [["/en/reviewers/", "Reviewers"]],
+      cta: ["#adopter", "Adopt it"],
+    },
     github: "GitHub",
     hero: {
       title: "Vibe code, yes. Without checking, no.",
@@ -417,6 +443,12 @@ export const T = {
         ["Vercel", "A preview of every pull request, then production.", "The page shows the report of the build that published it."],
         ["Agent Trace", "Records which lines came from an AI.", "ai-vibes adds the why and the level of checking."],
       ],
+    },
+    reviewers: {
+      title: "No reviewer on your team?",
+      lead: "Developers offer their reviews, teams look for them. ai-vibes provides the meeting place and nothing else: free, no fee, in testing.",
+      cta: ["Find a reviewer", "Offer my reviews"],
+      href: "/en/reviewers/",
     },
     adopt: {
       title: "Adopt the method tomorrow",

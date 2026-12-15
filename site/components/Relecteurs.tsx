@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Menu from "./Menu";
 import { GITHUB } from "@/lib/card";
 
 type Lang = "fr" | "en";
@@ -12,7 +12,7 @@ const formulaire = (file: string) => `${GITHUB}/issues/new?template=${file}`;
 
 const T = {
   fr: {
-    home: "/", other: { href: "/en/reviewers/", label: "English" },
+    other: { href: "/en/reviewers/", label: "English" },
     kicker: "RELECTEURS · GRATUIT, EN TEST",
     title: "Des humains pour relire le code écrit par l'IA",
     lead: "L'IA écrit vite. Beaucoup d'équipes ne relisent pas, faute d'experts ou de temps. Et des développeurs se sentent remplacés par l'IA. Ici, les deux se trouvent : les équipes cherchent des relecteurs, les développeurs proposent leurs relectures.",
@@ -36,7 +36,7 @@ const T = {
     footer: "Réalisé par Claude, vérifié avec ai-vibes",
   },
   en: {
-    home: "/en/", other: { href: "/relecteurs/", label: "Français" },
+    other: { href: "/relecteurs/", label: "Français" },
     kicker: "REVIEWERS · FREE, IN TESTING",
     title: "Humans to review the code AI writes",
     lead: "AI writes fast. Many teams do not review, for lack of experts or time. And some developers feel replaced by AI. Here they meet: teams look for reviewers, developers offer their reviews.",
@@ -65,11 +65,7 @@ export default function Relecteurs({ lang }: { lang: Lang }) {
   const t = T[lang];
   return (
     <main>
-      <nav className="barre">
-        <Link href={t.home} className="marque-mini">ai-vibes</Link>
-        <div className="liens scroll" />
-        <Link href={t.other.href} hrefLang={lang === "fr" ? "en" : "fr"} className="langue">{t.other.label}</Link>
-      </nav>
+      <Menu lang={lang} autre={t.other} />
 
       <section className="section" data-testid="relecteurs">
         <p className="marque">{t.kicker}</p>
@@ -81,7 +77,7 @@ export default function Relecteurs({ lang }: { lang: Lang }) {
           {[["dev", "relecteur.yml", "annonce"], ["team", "annonce.yml", "relecteur"]].map(([k, form, other]) => {
             const c = t[k as "dev" | "team"];
             return (
-              <article key={k} className="carte">
+              <article key={k} id={k === "dev" ? "developpeur" : "equipe"} className="carte">
                 <h3>{c.title}</h3>
                 <p>{c.text}</p>
                 <div className="boutons gauche">

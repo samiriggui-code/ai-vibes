@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Flux from "./Flux";
+import Menu from "./Menu";
 import { T } from "@/lib/content";
 import { extrait, taille, cas } from "@/lib/repo";
 import { siteCards, validation, build, reviewState, GITHUB } from "@/lib/card";
@@ -88,13 +88,7 @@ export default function Landing({ lang }: { lang: Lang }) {
 
   return (
     <main>
-      <nav className="barre">
-        <Link href={lang === "fr" ? "/" : "/en/"} className="marque-mini">ai-vibes</Link>
-        <div className="liens scroll">
-          {t.nav.map(([h, l]: string[]) => <a key={h} href={h}>{l}</a>)}
-        </div>
-        <Link href={t.other.href} hrefLang={lang === "fr" ? "en" : "fr"} className="langue">{t.other.label}</Link>
-      </nav>
+      <Menu lang={lang} accueil autre={t.other} />
 
       <header className="heros">
         <Flux />
@@ -302,6 +296,15 @@ export default function Landing({ lang }: { lang: Lang }) {
           {t.tools.items.map(([h, a, plus]: string[]) => (
             <article key={h} className="carte"><h3>{h}</h3><p>{a}</p><p className="plus">{plus}</p></article>
           ))}
+        </div>
+      </section>
+
+      <section className="section large" data-testid="bloc-relecteurs">
+        <h2>{t.reviewers.title}</h2>
+        <p className="intro">{t.reviewers.lead}</p>
+        <div className="boutons">
+          <a className="bouton" href={`${t.reviewers.href}#equipe`}>{t.reviewers.cta[0]}</a>
+          <a className="bouton fantome" href={`${t.reviewers.href}#developpeur`}>{t.reviewers.cta[1]}</a>
         </div>
       </section>
 

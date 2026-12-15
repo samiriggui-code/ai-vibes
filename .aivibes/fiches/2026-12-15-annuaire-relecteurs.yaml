@@ -6,6 +6,8 @@ scope:
     - .github/ISSUE_TEMPLATE/relecteur.yml
     - .github/ISSUE_TEMPLATE/annonce.yml
     - site/components/Relecteurs.tsx
+    - site/components/Menu.tsx
+    - site/components/Landing.tsx
     - site/app/(fr)/relecteurs/page.tsx
     - site/app/(en)/en/reviewers/page.tsx
     - site/app/globals.css
@@ -21,16 +23,21 @@ origin:
   tool: Claude Code
   captured: false
   date: "2026-12-15"
-purpose: Free reviewer directory to bring freelance developers and teams together, as a test
+purpose: Free reviewer directory to bring freelance developers and teams together, as a test, and a site menu that leads to it
 why: >-
   On 15 Dec samir decided to launch for free, "juste pour voir ce que ça donne": bring
   developers and companies closer so projects end with clean, verified, safer code. He
-  provides the tool and the place only: no commission, no payment, no contract.
+  provides the tool and the place only: no commission, no payment, no contract. The link was
+  the last of nine in the menu, off-screen on a phone, so samir asked to arrange the menu.
 how: >-
   Two GitHub issue forms (a developer offers reviews, a team looks for a reviewer), each
   with three required agreements (no fee, deals are between the parties, public info only).
   A Relecteurs / Reviewers page (FR and EN) linking to both forms and both lists, explaining
-  the four steps and the rules, plus a nav link. Docs pages in docs/fr and docs/en.
+  the four steps and the rules. Docs pages in docs/fr and docs/en. Menu.tsx replaces the flat
+  list of links: two groups that open, a direct Reviewers link, an Adopt button, one drawer on
+  a phone; shared by the landing and the reviewers pages. A short block on the landing leads to
+  the two cards of the page. Rejected: the directory inside the landing (another audience), a
+  menu library (one small component is enough), details/summary (does not close on its own).
 capabilities:
   network: false
   filesystem: none
@@ -39,10 +46,12 @@ risks:
   - People may still post an e-mail or private details in an issue despite the form's warning
   - The labels relecteur and annonce must exist on the repo for the lists to work
 not_checked:
+  - Menu on a real phone and with a screen reader (checked in headless Chrome, keyboard Escape included)
+  - Without JavaScript the menu groups do not open (the links are in the HTML, the sections stay reachable by scrolling)
   - Spam or abuse handling on the issues (moderation is manual for now)
   - Legal or tax aspects if a paid access is added later
 checks:
-  site: "next build ok, 129 tests passed (site + validator), page checked at 1280 px and 390 px"
+  site: "next build ok, 168 tests passed (site + validator), menu clicked at 1280 px and 390 px"
 tests:
   - site/tests/test_site.py
 review:
