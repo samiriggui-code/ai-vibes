@@ -70,6 +70,6 @@ tests:
   - site/tests/test_site.py
 # Merged in PR 12 before a human signed it: to be read and signed in PR 11.
 review:
-  by: TODO
-  date: TODO
-  depth: none
+  by: samiriggui-code
+  date: "2026-12-15 15:15"
+  depth: skimmed
