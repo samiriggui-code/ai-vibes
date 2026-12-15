@@ -1,6 +1,6 @@
-name: "Je propose mes relectures / I offer code reviews"
-description: "Développeur : publie ton profil de relecteur. Les équipes te contactent directement. / Developer: publish your reviewer profile."
-title: "[Relecteur] "
+name: "Je suis Senior Approver / I am a Senior Approver"
+description: "Développeur : publie ton expérience, ta stack et tes spécialités. Les équipes te contactent directement. / Developer: publish your experience, stack and specialties."
+title: "[Senior Approver] "
 labels: [relecteur]
 body:
   - type: markdown
@@ -10,32 +10,115 @@ body:
         ai-vibes ne prend aucune commission et n'est partie à aucun accord : les équipes te contactent directement par le lien que tu donnes.
 
         This profile is **public**. ai-vibes takes no fee and is not a party to any agreement.
+  - type: dropdown
+    id: annees
+    attributes:
+      label: "Années d'expérience / Years of experience"
+      description: "En développement professionnel. / In professional development."
+      options:
+        - "3 à 5 ans / 3 to 5 years"
+        - "5 à 10 ans / 5 to 10 years"
+        - "10 à 20 ans / 10 to 20 years"
+        - "Plus de 20 ans / More than 20 years"
+    validations:
+      required: true
+  - type: dropdown
+    id: langages
+    attributes:
+      label: "Langages que tu maîtrises / Languages you master"
+      description: "Choisis seulement ceux sur lesquels tu engagerais ton nom. / Only those you would put your name on."
+      multiple: true
+      options:
+        - "TypeScript / JavaScript"
+        - "Python"
+        - "PHP"
+        - "Go"
+        - "C"
+        - "C++"
+        - "C# / .NET"
+        - "Java"
+        - "Kotlin"
+        - "Swift / Objective-C"
+        - "Rust"
+        - "Ruby"
+        - "Dart"
+        - "Scala"
+        - "Elixir / Erlang"
+        - "SQL"
+        - "Shell / Bash"
+        - "Autre, à préciser / Other, specify below"
+    validations:
+      required: true
+  - type: dropdown
+    id: frameworks
+    attributes:
+      label: "Frameworks et outils / Frameworks and tools"
+      description: "Plusieurs choix possibles. / Several choices possible."
+      multiple: true
+      options:
+        - "Next.js"
+        - "React"
+        - "Vue / Nuxt"
+        - "Angular"
+        - "Svelte / SvelteKit"
+        - "Node.js (Express, NestJS…)"
+        - "Django"
+        - "FastAPI / Flask"
+        - "Laravel"
+        - "Symfony"
+        - "WordPress"
+        - "Spring"
+        - "Rails"
+        - "ASP.NET"
+        - "React Native / Expo"
+        - "Flutter"
+        - "iOS / Android natif"
+        - "Docker / Kubernetes"
+        - "Terraform / Cloud"
+        - "Autre, à préciser / Other, specify below"
+        - "Aucun en particulier / None in particular"
+    validations:
+      required: true
+  - type: textarea
+    id: maitrise
+    attributes:
+      label: "Ton niveau, techno par techno / Your level, one technology at a time"
+      description: "Une ligne par techno : années, et niveau. Expert = tu repères les pièges et tu formes les autres. Confirmé = tu livres seul en production. / One line each: years and level (expert, proficient)."
+      placeholder: |
+        Next.js : 6 ans, expert
+        Python : 12 ans, expert
+        Go : 3 ans, confirmé
+    validations:
+      required: true
   - type: checkboxes
     id: specialites
     attributes:
       label: "Spécialités / Specialties"
-      description: "Ce que tu sais relire. / What you can review."
+      description: "Ce que tu sais approuver. / What you can approve."
       options:
         - label: "Sécurité / Security"
+        - label: "Authentification et paiement / Authentication and payments"
         - label: "Données personnelles, RGPD / Personal data, GDPR"
+        - label: "Bases de données / Databases"
         - label: "Architecture"
         - label: "Performance"
+        - label: "API et intégrations / APIs and integrations"
+        - label: "Front-end et accessibilité / Front end and accessibility"
+        - label: "Mobile"
+        - label: "IA, agents et LLM / AI, agents and LLMs"
+        - label: "Systèmes embarqués / Embedded systems"
+        - label: "Tests et qualité / Tests and quality"
         - label: "Lisibilité et élégance du code / Readability"
         - label: "Infrastructure, CI, déploiement / Infrastructure, CI"
         - label: "Licences et code copié / Licences and copied code"
         - label: "Accompagner des débutants du vibe coding / Mentoring vibe coders"
-  - type: input
-    id: langages
-    attributes:
-      label: "Langages et frameworks / Languages and frameworks"
-      placeholder: "TypeScript, React, Python, Go…"
-    validations:
-      required: true
   - type: textarea
     id: experience
     attributes:
-      label: "Ton expérience, en quelques lignes / Your experience, in a few lines"
-      placeholder: "8 ans de back-end, dont 3 dans le paiement. J'ai relu…"
+      label: "Ton parcours, en quelques lignes / Your background, in a few lines"
+      description: "Les projets, les secteurs, ce que tu as mis en production. Aucun nom de client sans son accord. / Projects, industries, what you shipped. No client name without their consent."
+      placeholder: |
+        20 ans de back-end, dont 8 dans le paiement. J'ai mis en production…
     validations:
       required: true
   - type: dropdown

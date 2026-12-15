@@ -21,7 +21,7 @@ export const T = {
           ["#fiche", "La fiche complète", "Celle de cette page"],
         ]],
       ],
-      links: [["/relecteurs/", "Relecteurs"], ["/app/", "L'appli"]],
+      links: [["/relecteurs/", "Senior Approvers"]],
       cta: ["#adopter", "Adopter"],
     },
     github: "GitHub",
@@ -201,9 +201,9 @@ export const T = {
       ],
     },
     reviewers: {
-      title: "Pas de relecteur dans ton équipe ?",
-      lead: "Des développeurs proposent leurs relectures, des équipes en cherchent. ai-vibes fournit le lieu de rencontre, et rien d'autre : gratuit, sans commission, en test.",
-      cta: ["Trouver un relecteur", "Proposer mes relectures"],
+      title: "Pas de Senior Approver dans ton équipe ?",
+      lead: "Des développeurs d'expérience signent le code écrit par l'IA, des équipes les cherchent : par stack, par niveau, par spécialité. ai-vibes fournit le lieu de rencontre, et rien d'autre : gratuit, sans commission, en test.",
+      cta: ["Trouver un Senior Approver", "Proposer mon expérience"],
       href: "/relecteurs/",
     },
     adopt: {
@@ -266,7 +266,7 @@ export const T = {
           ["#fiche", "The full card", "The one for this page"],
         ]],
       ],
-      links: [["/en/reviewers/", "Reviewers"], ["/en/app/", "The app"]],
+      links: [["/en/reviewers/", "Senior Approvers"]],
       cta: ["#adopter", "Adopt it"],
     },
     github: "GitHub",
@@ -445,9 +445,9 @@ export const T = {
       ],
     },
     reviewers: {
-      title: "No reviewer on your team?",
-      lead: "Developers offer their reviews, teams look for them. ai-vibes provides the meeting place and nothing else: free, no fee, in testing.",
-      cta: ["Find a reviewer", "Offer my reviews"],
+      title: "No Senior Approver on your team?",
+      lead: "Experienced developers sign the code AI writes, teams look for them: by stack, by level, by specialty. ai-vibes provides the meeting place and nothing else: free, no fee, in testing.",
+      cta: ["Find a Senior Approver", "Offer my experience"],
       href: "/en/reviewers/",
     },
     adopt: {
