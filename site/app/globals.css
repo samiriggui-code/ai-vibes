@@ -260,3 +260,29 @@ pre { background: rgba(11, 13, 22, 0.95); border: 1px solid var(--ligne); border
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Page Signer ---------- */
+.signer { max-width: 680px; margin: 0 auto; padding: 1.2rem 1rem 4rem; }
+.signer-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+.signer h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+.signer h2 { font-size: 1.15rem; margin: 2rem 0 0.8rem; }
+.signer h3 { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.95rem; margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+.signer .muet { color: var(--muet); }
+.signer .petit { font-size: 0.85rem; margin: 0.4rem 0; }
+.signer details { margin: 0.6rem 0; font-size: 0.9rem; }
+.signer details ul { padding-left: 1.2rem; margin-top: 0.4rem; list-style: none; }
+.fiche-a-signer { border: 1px solid var(--ligne); border-radius: 14px; padding: 1rem; margin-bottom: 1rem; background: var(--noir-2); }
+.fiche-a-signer.attend { border-color: var(--ambre); }
+.boutons { display: flex; gap: 0.7rem; flex-wrap: wrap; margin-top: 0.8rem; }
+.gros-bouton {
+  display: inline-block; flex: 1; min-width: 140px; min-height: 52px; padding: 0.8rem 1.2rem;
+  border: 0; border-radius: 12px; background: var(--vert); color: #04120b;
+  font: 700 1.05rem system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer;
+  margin-top: 1rem;
+}
+.boutons .gros-bouton { margin-top: 0; }
+.gros-bouton.second { background: transparent; color: var(--texte); border: 2px solid var(--vert); }
+.gros-bouton:disabled { opacity: 0.5; }
+.lien-discret { background: none; border: 0; color: var(--muet); text-decoration: underline; cursor: pointer; font: inherit; }
+.alerte { color: var(--ambre); margin: 0.8rem 0; }
+.ok { color: var(--vert); margin: 0.8rem 0; }

@@ -1,0 +1,80 @@
+spec: "0.2"
+id: 2026-12-15-page-signer
+criticality: standard
+scope:
+  files:
+    - site/app/(fr)/signer/page.tsx
+    - site/app/api/auth/login/route.js
+    - site/app/api/auth/callback/route.js
+    - site/app/api/auth/logout/route.js
+    - site/app/api/fiches/route.js
+    - site/app/api/signer/route.js
+    - site/components/Signer.tsx
+    - site/lib/github.mjs
+    - site/lib/http.mjs
+    - site/lib/session.mjs
+    - site/lib/signing.mjs
+    - site/app/globals.css
+    - site/next.config.mjs
+    - site/.env.example
+    - site/.gitignore
+    - site/tests/test_site.py
+    - site/tests/test_signer.py
+    - scripts/aivibes/suggest.py
+    - tests/test_suggest.py
+    - .aivibes/config.yaml
+    - docs/fr/signer.md
+    - docs/en/sign.md
+    - docs/fr/README.md
+    - docs/en/README.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-15"
+purpose: A real Sign button on the site, usable on an iPhone, that signs a card under the reviewer's own GitHub account
+why: >-
+  samir did not want to edit a file to sign, and the GitHub iPhone app does not show the
+  "Commit suggestion" buttons that CI posts. He asked for a real button.
+how: >-
+  A /signer page on the Vercel site. The reviewer signs in with a GitHub OAuth App, sees the
+  cards of open pull requests that wait for a signature, and taps "J'ai tout lu" or
+  "J'ai survolé". The server writes the review block (same text as scripts/aivibes/signing.py,
+  checked by site/tests/test_signer.py) and commits it with the reviewer's own token through
+  GitHub's GraphQL createCommitOnBranch, which GitHub signs (Verified), with expectedHeadOid so
+  a pull request that moved since the page loaded is refused. The token stays in an AES-GCM
+  encrypted httpOnly cookie, no database. The site stops being a pure static export (Next.js
+  route handlers); the landing pages are still prerendered and the site tests now read them in
+  .next/server/app. CI's suggestions link to the page when config.yaml has sign_page.
+  Rejected: a GitHub App with a button in the Checks tab (its commit would be the app's, not
+  the reviewer's, so approval solo fails, and the iPhone app hides check actions too); a
+  slash command (bot commit, same problem); a second Vercel project (more setup for samir).
+  No new dependency. Criticality left at standard although it handles a GitHub sign-in:
+  critical would need a second developer, and samir is the only maintainer. Say so if wrong.
+capabilities:
+  network: true
+  filesystem: read
+  shell: true   # the tests run node and git; the site code itself runs no command
+risks:
+  - The page holds a GitHub token with public_repo scope (write to all the signer's public repositories) for 8 hours in an encrypted cookie; the code only uses it on the configured repository
+  - Anyone with write access to the repository who signs in can sign as themselves; nobody can sign as someone else, since the commit is theirs
+  - The cookie key is derived from GITHUB_CLIENT_SECRET; rotating the secret signs everyone out
+  - Signing state is read from the last 30 commits of a pull request; older commits count as before the signature
+  - A reviewer can still tap without reading; the button proves who signed, not what was read
+not_checked:
+  - The real GitHub sign-in and a real signing commit (needs the OAuth App and Vercel variables, which only samir can create)
+  - That GitHub marks the createCommitOnBranch commit Verified for a user token (documented by third parties, not seen on this repository yet)
+  - Safari on a real iPhone (layout checked only at build time; GitHub's iOS app does not claim /login/oauth links, per its apple-app-site-association)
+  - Vercel build after leaving static export (checked with a local next build and next start only)
+checks:
+  tests: "78 passed (pytest tests/, Linux), 2 new in tests/test_suggest.py"
+  site: "next build ok; site tests passed, 3 new in site/tests/test_signer.py (JS and Python signing give the same text on every card)"
+tests:
+  - site/tests/test_signer.py
+  - site/tests/test_site.py
+  - tests/test_suggest.py
+review:
+  by: TODO
+  date: TODO
+  depth: none
