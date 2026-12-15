@@ -269,3 +269,14 @@ pre { background: rgba(11, 13, 22, 0.95); border: 1px solid var(--ligne); border
 .paliers.quatre { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-top: 2rem; }
 .regles { list-style: none; max-width: 42rem; margin: 2rem auto 0; display: grid; gap: 0.8rem; text-align: left; }
 .regles li { padding: 0.9rem 1.1rem; border-radius: 0.8rem; border: 1px solid var(--ligne); background: rgba(11, 13, 22, 0.7); color: #c3c8d6; }
+/* Lire et signer */
+.lecture { text-align: left; }
+.lecture h1 { font-size: clamp(1.8rem, 5vw, 3rem); margin: 0.4rem 0 1rem; }
+.fiche-lecture { margin: 2.5rem 0; }
+.fiche-lecture h2 { font-size: 1.2rem; max-width: none; margin: 0 0 0.4rem; }
+.fiche-lecture h2::after { display: none; }
+.fiche-lecture .extrait { margin: 1rem 0; }
+.fiche-lecture pre { max-height: none; }
+.signature { position: sticky; bottom: 0; padding: 1rem; margin-top: 2rem; background: rgba(5, 6, 10, 0.94); border-top: 1px solid var(--ligne); text-align: center; }
+.signature .progression { margin-bottom: 0.7rem; color: var(--muet); }
+.signature button[disabled] { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }

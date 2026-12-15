@@ -31,7 +31,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .comment_sign import BOT, comment_id, depth_of
+from .comment_sign import BOT, BUTTON_WORKFLOWS, comment_id, depth_of, run_id
 from .core import Finding, signature_commit
 
 LEVELS = ("required", "optional", "off")
@@ -189,16 +189,38 @@ def coderabbit(gh: GitHub) -> Proof:
 
 
 def approval_solo(gh: GitHub, root: Path, name: str, card: dict) -> Proof:
-    by = str(card["review"]["by"])
-    sha = signature_commit(root, f".aivibes/fiches/{name}")
+    """Each name in the review block signed it themselves, as GitHub proves.
+
+    One signer: the last commit that wrote the review lines. With review.second (team
+    mode, critical code): the last commit is the second reviewer's, the one before
+    it is the first reviewer's; both are checked.
+    """
+    review = card["review"]
+    second = review.get("second") or {}
+    if second.get("by") and "TODO" not in (str(second["by"]), str(second.get("date"))):
+        later = _prove(gh, root, name, str(second["by"]), str(second.get("depth")), 0)
+        if later.status != "ok":
+            return later
+        first = _prove(gh, root, name, str(review["by"]), str(review.get("depth")), 1)
+        if first.status != "ok":
+            return first
+        return Proof(f"approval:{name}", "ok", f"{first.detail}; then {later.detail}", later.url)
+    return _prove(gh, root, name, str(review["by"]), str(review.get("depth")), 0)
+
+
+def _prove(gh: GitHub, root: Path, name: str, by: str, depth: str, skip: int) -> Proof:
+    sha = signature_commit(root, f".aivibes/fiches/{name}", skip)
     if not sha:
         return Proof(f"approval:{name}", "missing", f"no commit found that wrote the review of this card ({by})")
     commit = gh.get(f"commits/{sha}")
     login = (commit.get("author") or {}).get("login")
     verified = (commit.get("commit", {}).get("verification") or {}).get("verified")
     url = commit.get("html_url", "")
-    if login == BOT and comment_id(commit.get("commit", {}).get("message", "")):
-        return signed_by_comment(gh, name, card, commit, bool(verified))
+    message = commit.get("commit", {}).get("message", "")
+    if login == BOT and comment_id(message):
+        return signed_by_comment(gh, name, {"review": {"by": by, "depth": depth}}, commit, bool(verified))
+    if login == BOT and run_id(message):
+        return signed_by_button(gh, name, by, depth, commit, bool(verified))
     if login != by:
         return Proof(f"approval:{name}", "failed",
                      f"review.by is {by}, but the commit that wrote the review ({sha[:7]}) is by {login or 'an unknown account'}", url)
@@ -239,6 +261,40 @@ def signed_by_comment(gh: GitHub, name: str, card: dict, commit: dict, verified:
         if pushed and str(comment.get("created_at", "")) < pushed:
             return fail(f"the comment by {who} was posted before the code it signs ({parents[0]['sha'][:7]})")
     return Proof(f"approval:{name}", "ok", f"signed by {who} in a comment, written by CI in verified commit {sha[:7]}", url)
+
+
+def signed_by_button(gh: GitHub, name: str, by: str, depth: str, commit: dict, verified: bool) -> Proof:
+    """A signature made with the green "Run workflow" button: the workflow run is the proof.
+
+    The commit must be GitHub-verified and made by github-actions. The run it links must be
+    a manual run (workflow_dispatch) of the button workflow for the card's depth, started by
+    review.by, from the default branch, after the code it signs was pushed.
+    """
+    sha, url = commit.get("sha", ""), commit.get("html_url", "")
+    fail = lambda why: Proof(f"approval:{name}", "failed", why, url)  # noqa: E731
+    if not verified:
+        return fail(f"signature commit {sha[:7]} by {BOT} is not verified by GitHub")
+    rid = run_id(commit["commit"]["message"])
+    try:
+        run = gh.get(f"actions/runs/{rid}")
+        repo = http_get(f"{gh.api}/repos/{gh.repo}", gh.token)
+    except Exception:  # noqa: BLE001
+        return fail(f"the button run that signed this card (id {rid}) cannot be read on GitHub")
+    url = run.get("html_url", url)
+    who = (run.get("triggering_actor") or run.get("actor") or {}).get("login")
+    if run.get("event") != "workflow_dispatch" or run.get("path") != BUTTON_WORKFLOWS.get(depth):
+        return fail(f"run {rid} is not a press of the {depth} Sign button ({run.get('path')}, {run.get('event')})")
+    if run.get("head_branch") != repo.get("default_branch"):
+        return fail(f"run {rid} ran from {run.get('head_branch')}, not from the default branch")
+    if who != by:
+        return fail(f"review.by is {by}, but the Sign button was pressed by {who or 'an unknown account'}")
+    parents = commit.get("parents") or []
+    if parents:
+        seen = gh.get(f"commits/{parents[0]['sha']}")
+        pushed = seen.get("commit", {}).get("committer", {}).get("date", "")
+        if pushed and str(run.get("created_at", "")) < pushed:
+            return fail(f"the Sign button was pressed before the code it signs ({parents[0]['sha'][:7]})")
+    return Proof(f"approval:{name}", "ok", f"signed by {who} with the Sign button, written by CI in verified commit {sha[:7]}", url)
 
 
 def approval_team(gh: GitHub, approvers: set[str], name: str, card: dict) -> Proof:

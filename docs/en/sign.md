@@ -1,6 +1,20 @@
-# Sign a card with a comment
+# Sign a card: the button, or a comment
 
 [Version française](../fr/signer.md) · [Back to the docs](README.md)
+
+## With the button (simplest)
+
+On every pull request, CI posts a **"Sign with a button"** comment.
+
+1. Tap **📖 Lire et signer**: a page shows the pull request's code.
+2. Scroll. **👀 J'ai survolé** (skimmed) lights up at the bottom; **✅ J'ai tout lu** (read all) once every file stayed on screen long enough.
+3. Tap the lit button. GitHub opens: tap **Run workflow**, then the green **Run workflow** button.
+
+It is signed in your name within a minute, and CI answers "✅ Signé par …" on the pull request. GitHub records who pressed the button: that is the proof (`Signed-by-button:` in the commit). Scrolling shows the code was on screen, not that it was understood: knowing what is coded stays the developer's responsibility.
+
+On iPhone, open the links in Safari (github.com): the **Run workflow** button is there.
+
+## With a comment
 
 No setup, no file to edit, works in the GitHub iPhone app.
 
