@@ -1,0 +1,68 @@
+spec: "0.2"
+id: 2026-12-15-moteur-equipe
+criticality: standard
+scope:
+  files:
+    - scripts/aivibes/team.py
+    - scripts/aivibes/builtin.py
+    - scripts/aivibes/core.py
+    - scripts/aivibes/engine.py
+    - scripts/aivibes/proofs.py
+    - scripts/sign_by_comment.py
+    - scripts/install.py
+    - schema/team.schema.json
+    - examples/team.yaml
+    - tests/test_team.py
+    - tests/test_comment_sign.py
+    - docs/fr/equipe.md
+    - docs/en/team.md
+    - docs/fr/README.md
+    - docs/en/README.md
+    - CHANGELOG.md
+    - ROADMAP.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude Code
+  captured: false
+  date: "2026-12-15"
+purpose: Team mode engine (v0.5) - who must read what, computed from an optional .aivibes/team.yaml
+why: >-
+  On 15 Dec samir asked to adapt ai-vibes to large teams (territory owners, specialist
+  reviewers such as security, escalation for critical code) and then said go for both the
+  free reviewer directory and the team app. The app needs an engine that decides who must
+  sign each card; outside reviewers from the directory get the Read role and could not
+  sign by comment before this change.
+how: >-
+  team.py computes seats for a card: owner of each territory it touches (level 2), a
+  specialist when a specialty's paths or capabilities match (level 3), a second person for
+  critical cards or territories (level 4). Seats are filled from review.by and
+  review.second.by; one person can fill several. Rule team/escalation is an error while a
+  seat is empty; team.yaml is checked against schema/team.schema.json and ignored if broken.
+  sign_by_comment reads team.yaml from the trusted default-branch checkout, lets its members
+  sign with the Read role, and writes review.second when a signed card still needs another
+  person. approval solo proves both signatures (last commit = second signer, the one before
+  = first). The JSON report gets a team section for the app. Without team.yaml nothing
+  changes. Rejected: more than two signatures per card (needs a spec change), GitHub teams
+  instead of logins (needs a token with read:org), reading team.yaml from the pull request
+  (its author could add themselves).
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - A member listed in team.yaml on main can sign any pull request by comment, even with the Read role
+  - Proving the two signatures relies on the order of the commits that wrote the review block; a hand edit of the block between them makes the proof fail (safe side)
+  - A card that needs three different seats with three different people cannot be satisfied with two signatures; the error says who is missing
+not_checked:
+  - The real workflow on GitHub with an outside Read collaborator (runs from main, so only after merge)
+  - Large teams with hundreds of territories (performance of glob matching)
+checks:
+  tests: "118 validator tests passed, including 14 new team tests"
+tests:
+  - tests/test_team.py
+  - tests/test_comment_sign.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

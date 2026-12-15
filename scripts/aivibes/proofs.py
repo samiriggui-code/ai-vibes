@@ -189,8 +189,27 @@ def coderabbit(gh: GitHub) -> Proof:
 
 
 def approval_solo(gh: GitHub, root: Path, name: str, card: dict) -> Proof:
-    by = str(card["review"]["by"])
-    sha = signature_commit(root, f".aivibes/fiches/{name}")
+    """Each name in the review block signed it themselves, as GitHub proves.
+
+    One signer: the last commit that wrote the review lines. With review.second (team
+    mode, critical code): the last commit is the second reviewer's, the one before
+    it is the first reviewer's; both are checked.
+    """
+    review = card["review"]
+    second = review.get("second") or {}
+    if second.get("by") and "TODO" not in (str(second["by"]), str(second.get("date"))):
+        later = _prove(gh, root, name, str(second["by"]), str(second.get("depth")), 0)
+        if later.status != "ok":
+            return later
+        first = _prove(gh, root, name, str(review["by"]), str(review.get("depth")), 1)
+        if first.status != "ok":
+            return first
+        return Proof(f"approval:{name}", "ok", f"{first.detail}; then {later.detail}", later.url)
+    return _prove(gh, root, name, str(review["by"]), str(review.get("depth")), 0)
+
+
+def _prove(gh: GitHub, root: Path, name: str, by: str, depth: str, skip: int) -> Proof:
+    sha = signature_commit(root, f".aivibes/fiches/{name}", skip)
     if not sha:
         return Proof(f"approval:{name}", "missing", f"no commit found that wrote the review of this card ({by})")
     commit = gh.get(f"commits/{sha}")
@@ -198,7 +217,7 @@ def approval_solo(gh: GitHub, root: Path, name: str, card: dict) -> Proof:
     verified = (commit.get("commit", {}).get("verification") or {}).get("verified")
     url = commit.get("html_url", "")
     if login == BOT and comment_id(commit.get("commit", {}).get("message", "")):
-        return signed_by_comment(gh, name, card, commit, bool(verified))
+        return signed_by_comment(gh, name, {"review": {"by": by, "depth": depth}}, commit, bool(verified))
     if login != by:
         return Proof(f"approval:{name}", "failed",
                      f"review.by is {by}, but the commit that wrote the review ({sha[:7]}) is by {login or 'an unknown account'}", url)

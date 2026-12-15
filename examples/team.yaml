@@ -1,0 +1,28 @@
+# .aivibes/team.yaml — optional. Copy it into your project's .aivibes/ folder to turn team mode on.
+# Without this file, ai-vibes asks for one signature (two for critical cards), as before.
+# Logins are GitHub logins. Everyone listed here may sign by comment, even with the Read role
+# (an outside reviewer): the file is read from the default branch, never from the pull request.
+
+members:
+  - login: karim-dev            # owns payments
+  - login: lina-secu            # outside reviewer, security
+    specialties: [securite]
+    external: true
+  - login: yanis-front
+    specialties: [lisibilite]
+
+# Level 2: a change that touches a territory needs a signature from one of its owners.
+territories:
+  - name: paiement
+    paths: ["src/payment/**", "app/api/checkout/**"]
+    owners: [karim-dev]
+    criticality: critical       # level 4: two different people must sign
+  - name: front
+    paths: ["app/**/*.tsx", "components/**"]
+    owners: [yanis-front]
+
+# Level 3: a change that touches what a specialty watches needs one of its specialists.
+specialties:
+  securite:
+    paths: ["**/auth/**", ".github/workflows/**"]
+    capabilities: [network, shell, secrets]   # from the card's capabilities block

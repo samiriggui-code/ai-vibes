@@ -4,6 +4,13 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### Team mode (v0.5 engine)
+- Optional `.aivibes/team.yaml` (schema `schema/team.schema.json`, example `examples/team.yaml`): members, territories with owners, specialties watching paths or capabilities.
+- Escalation level per card, computed: 0 robots, 1 one person, 2 territory owner, 3 specialist, 4 two people. Rule `team/escalation` names who must still sign; a broken team file is a `team/schema` error and is ignored.
+- Signing by comment: members of `team.yaml` (read from the default branch) may sign with the Read role, and a comment by a second person fills `review.second` when the card still needs it.
+- `github/approval` in `solo` mode proves both signatures when there is a `review.second`.
+- JSON report gains a `team` section (required level, reached level, seats), meant for the team app. Installer copies 20 files (2 new: `team.py`, `team.schema.json`).
+
 ### Protected main, patient proofs, signed report
 - `proofs.wait_for_checks`: the validator waits for the other checks and Vercel to finish (up to the given seconds) instead of reporting them as pending.
 - `--report` can be given twice (Markdown and JSON). This repository's CI signs the JSON report with a GitHub artifact attestation and keeps both as an artifact.
