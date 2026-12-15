@@ -87,6 +87,9 @@ export const pourMoi = (pr, moi) => pr.cartes.some((c) => {
   return c.places.some((s) => !s.par && !deja && (!s.candidats.length || s.candidats.includes(moi)));
 });
 
+// Only a second, different person is missing: whoever signed first cannot do more.
+export const manqueSecond = (pr) => pr.manque.length > 0 && pr.manque.every((s) => s.second) && pr.cartes.every((c) => c.signatures.length);
+
 export const attendus = (pr) => [...new Set(pr.manque.flatMap((s) => (s.candidats.length ? s.candidats : [s.second ? "une autre personne" : "une signature"])))];
 
 export function echelle(pr) {

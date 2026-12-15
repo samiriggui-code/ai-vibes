@@ -1,5 +1,5 @@
 import { signerPR } from "@/app/actions";
-import { NOMS_CONFIANCE, attendus, echelle, pourMoi } from "@/lib/modele.js";
+import { NOMS_CONFIANCE, attendus, echelle, manqueSecond, pourMoi } from "@/lib/modele.js";
 import type { DonneesEspace, PR } from "@/lib/types";
 import { Cadre } from "./Cadre";
 import { Envoi } from "./Envoi";
@@ -26,7 +26,7 @@ const pluriel = (n: number, un: string, des = `${un}s`) => `${n} ${n > 1 ? des :
 
 export function Espace(p: Props) {
   const { e, moi, base, vue, connexion } = p;
-  const mes = e.prs.filter((x) => pourMoi(x, moi));
+  const mes = e.prs.filter((x) => pourMoi(x, moi) && (moi || !manqueSecond(x)));
   return (
     <Cadre vue={vue} projet={e.nom} login={moi} entrer={connexion ? `/auth/login?vers=${encodeURIComponent(base)}` : undefined}
       vues={Object.entries(VUES).map(([id, nom]) => ({ id, nom, href: `${base}${id && `/${id}`}`, nb: id === "file" ? mes.length : 0 }))}>
@@ -40,8 +40,9 @@ const PasInstalle = () => (
     <div><a className="bouton plein" href="https://github.com/samiriggui-code/ai-vibes#readme">Voir comment l&apos;ajouter</a></div></div>
 );
 
+const etat = (pr: PR): [string, string] => (pr.etat === "signature" && manqueSecond(pr) ? ["Attend une 2e personne", "alerte"] : ETATS[pr.etat]);
 const LignePR = ({ pr, href }: { pr: PR; href: string }) => (
-  <a className="ligne pr" href={href}><span>{pr.titre}<small>#{pr.numero}{pr.parties.length > 0 && ` · ${pr.parties.join(", ")}`}</small></span><Pastille t={ETATS[pr.etat]} /></a>
+  <a className="ligne pr" href={href}><span>{pr.titre}<small>#{pr.numero}{pr.parties.length > 0 && ` · ${pr.parties.join(", ")}`}</small></span><Pastille t={etat(pr)} /></a>
 );
 
 function Tableau({ e, base, mes, moi, q }: Props & { mes: PR[] }) {
@@ -87,7 +88,7 @@ const Diff = ({ patch }: { patch: string }) => {
 function File(p: Props & { mes: PR[] }) {
   const { e, moi, base, q, mes } = p;
   const pr = e.prs.find((x) => x.numero === Number(q.pr)) || (mes.length === 1 ? mes[0] : undefined);
-  if (pr) return <Detail {...p} pr={pr} aMoi={pourMoi(pr, moi)} />;
+  if (pr) return <Detail {...p} pr={pr} aMoi={pourMoi(pr, moi) && Boolean(moi || !manqueSecond(pr))} />;
   return <><h1>À signer</h1><div className="carte">{mes.length ? <div>{mes.map((x) => <LignePR key={x.numero} pr={x} href={`${base}/file?pr=${x.numero}`} />)}</div> : <p>Rien n&apos;attend ta signature.</p>}</div></>;
 }
 
@@ -96,7 +97,8 @@ function Detail({ e, base, q, pr, aMoi, moi, connexion }: Props & { pr: PR; aMoi
   const bloc = (t: string, v: string | string[], non = false) => (v.length ? <div className={`bloc ${non ? "non" : ""}`}><b>{t}</b>{Array.isArray(v) ? <ul>{v.map((x, i) => <li key={i}>{x}</li>)}</ul> : v}</div> : null);
   return (
     <>
-      <div className="tete"><div><h1>{pr.titre}</h1><p className="doux">#{pr.numero}{pr.parties.length > 0 && ` · ${pr.parties.join(", ")}`} · <a href={pr.lien}>Ouvrir sur GitHub</a></p></div><Pastille t={ETATS[pr.etat]} /></div>
+      <div className="tete"><div><h1>{pr.titre}</h1><p className="doux">#{pr.numero}{pr.parties.length > 0 && ` · ${pr.parties.join(", ")}`} · <a href={pr.lien}>Ouvrir sur GitHub</a></p></div><Pastille t={etat(pr)} /></div>
+      {manqueSecond(pr) && <div className="avis alerte"><b>Bloquée : il manque une 2e personne.</b> Cette PR est critique. {pr.cartes[0].signatures[0] && `@${pr.cartes[0].signatures[0].qui} a déjà signé : `}une autre personne doit signer aussi.</div>}
       {signe && <div className="avis ok" role="status"><b>Signature envoyée.</b> GitHub met les fiches à jour dans la minute, puis relance les vérifications. <a href={`${pr.lien}#issuecomment-${signe}`}>Voir ton commentaire</a> · <a href={`${base}/file?pr=${pr.numero}`}>Actualiser</a></div>}
       {q.erreur && ERREURS[q.erreur] && <div className="avis echec" role="alert">{ERREURS[q.erreur]}</div>}
       {!pr.cartes.length && <p>Cette PR n&apos;a pas de fiche : il n&apos;y a rien à signer.</p>}
