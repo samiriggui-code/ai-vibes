@@ -23,7 +23,7 @@ ai-vibes fournit les outils et le lieu de rencontre. **Il ne prend aucune commis
 
 ## Une fois d'accord
 
-1. Ajoute le relecteur comme collaborateur du dépôt avec le rôle **Read** (Settings > Collaborators). Il peut lire et commenter, pas modifier le code.
+1. Ajoute le relecteur comme collaborateur du dépôt avec le rôle **Read** (Settings > Collaborators). Il peut lire et commenter, pas modifier le code. Ajoute aussi son login dans `.aivibes/team.yaml` (voir [Mode équipe](equipe.md)) : c'est ce qui lui permet de signer en lecture seule.
 2. Il relit les pull requests et signe en commentant « J'ai tout lu » ou « J'ai survolé » (voir [Signer par un commentaire](signer.md)).
 3. GitHub prouve qui a signé, et le rapport ai-vibes l'affiche.
 

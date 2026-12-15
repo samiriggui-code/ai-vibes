@@ -23,7 +23,7 @@ const T = {
     how: [
       ["Vous vous trouvez", "Profils et annonces sont publics, sur GitHub. Vous vous contactez par le lien de chacun."],
       ["Vous vous mettez d'accord", "Salaire, prestation ou bénévolat, accord de confidentialité : directement entre vous."],
-      ["L'équipe donne l'accès", "Le relecteur devient collaborateur du dépôt, en lecture seule : il peut commenter, pas modifier le code."],
+      ["L'équipe donne l'accès", "Le relecteur devient collaborateur du dépôt en lecture seule, et l'équipe l'ajoute dans .aivibes/team.yaml : il peut commenter et signer, pas modifier le code."],
       ["Le relecteur signe", "Il commente « J'ai tout lu » ou « J'ai survolé » sur la pull request. GitHub prouve qui a signé, ai-vibes l'affiche."],
     ],
     rulesTitle: "Les règles",
@@ -47,7 +47,7 @@ const T = {
     how: [
       ["You find each other", "Profiles and requests are public, on GitHub. You reach each other through the link each one gives."],
       ["You agree", "Salary, freelance or volunteer work, NDA: directly between you."],
-      ["The team gives access", "The reviewer becomes a read-only collaborator: they can comment, not change the code."],
+      ["The team gives access", "The reviewer becomes a read-only collaborator, and the team adds them to .aivibes/team.yaml: they can comment and sign, not change the code."],
       ["The reviewer signs", "They comment \"J'ai tout lu\" (read it all) or \"J'ai survolé\" (skimmed) on the pull request. GitHub proves who signed, ai-vibes shows it."],
     ],
     rulesTitle: "The rules",

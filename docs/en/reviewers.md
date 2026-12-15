@@ -23,7 +23,7 @@ ai-vibes provides the tools and the meeting place. **It takes no fee, handles no
 
 ## Once you agree
 
-1. Add the reviewer as a repository collaborator with the **Read** role (Settings > Collaborators). They can read and comment, not change the code.
+1. Add the reviewer as a repository collaborator with the **Read** role (Settings > Collaborators). They can read and comment, not change the code. Also add their login to `.aivibes/team.yaml` (see [Team mode](team.md)): that is what lets them sign with the Read role.
 2. They review pull requests and sign by commenting "J'ai tout lu" (read it all) or "J'ai survolé" (skimmed): see [Sign with a comment](sign.md).
 3. GitHub proves who signed, and the ai-vibes report shows it.
 
