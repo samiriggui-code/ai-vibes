@@ -88,6 +88,13 @@ def second_review(card, ctx):
         yield Finding.error("the counter-review must come from another person than review.by")
 
 
+@rule("builtin/solo-critical", "Solo project: a critical card needs a full read, not a skim")
+def solo_critical(card, ctx):
+    review = card["review"]
+    if ctx.solo and card.get("criticality") == "critical" and _review_done(review) and review["depth"] != "full":
+        yield Finding.error(f"critical card signed alone: it must be read in full (review.depth is {review['depth']})")
+
+
 @rule("builtin/stale", "Files have not changed since the review (scope.hash)")
 def stale(card, ctx):
     expected = card["scope"].get("hash")

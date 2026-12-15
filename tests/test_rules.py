@@ -106,6 +106,13 @@ def test_critical_card_needs_second_reviewer(project):
     assert not run(project).errors
 
 
+def test_solo_project_signs_critical_cards_alone_but_only_after_a_full_read(project):
+    (project / ".aivibes" / "config.yaml").write_text("second_review: {critical_cards: solo}\n")
+    for depth, expected in (("full", set()), ("skimmed", {"builtin/solo-critical"})):
+        project.add(card(criticality="critical", review={"by": "alice", "date": "2026-12-11", "depth": depth}))
+        assert {f.rule for f in run(project).errors} == expected
+
+
 def test_large_change_needs_second_reviewer(project):
     (project / ".aivibes" / "config.yaml").write_text("second_review: {large_change_files: 1}\n")
     (project / "src" / "b.py").write_text("y = 2\n")

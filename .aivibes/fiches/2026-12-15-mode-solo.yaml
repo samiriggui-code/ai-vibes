@@ -1,0 +1,44 @@
+spec: "0.2"
+id: 2026-12-15-mode-solo
+criticality: standard
+scope:
+  files:
+    - scripts/aivibes/core.py
+    - scripts/aivibes/builtin.py
+    - .aivibes/config.yaml
+    - tests/test_rules.py
+    - SPEC.md
+    - AGENTS.md
+    - CHANGELOG.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude
+  captured: false
+  date: "2026-12-15"
+purpose: Solo mode - someone who works alone signs critical cards alone, after a full read
+why: >-
+  On 15 Dec samir said he works alone on this project and validates everything himself. The rule
+  of two people blocked his own pull requests for good, since nobody else can sign.
+how: >-
+  New setting second_review.critical_cards: solo, off by default, turned on for this repository.
+  With it, a critical card needs one signature, and a new rule refuses a skim. Files of critical
+  cards can then reach the green trust level after one full read. Projects without the setting
+  keep the rule of two people.
+capabilities:
+  network: true
+  filesystem: read
+  shell: true
+risks:
+  - Sign-in and other critical code of this repository is now read by one person only, and an AI wrote it
+  - If someone joins and the setting stays, critical cards still pass with one signature
+not_checked:
+  - Projects that combine this setting with a team file
+checks:
+  tests: "validator and site tests passed"
+tests:
+  - tests/test_rules.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

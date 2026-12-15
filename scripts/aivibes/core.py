@@ -121,6 +121,15 @@ class Context:
             digest.update(p.read_bytes() if p.is_file() else b"<missing>")
         return "sha256:" + digest.hexdigest()
 
+    @property
+    def solo(self) -> bool:
+        """One person owns this project and answers for everything (config: second_review.critical_cards: solo).
+
+        Their single signature is enough on critical cards, but only a full read counts
+        (builtin/solo-critical). Any other value keeps the rule: two different people.
+        """
+        return str((self.config.get("second_review") or {}).get("critical_cards", "two")) == "solo"
+
     def second_review_required(self, card: dict) -> str | None:
         """Why a counter-review by a second developer is required, or None.
 
@@ -132,7 +141,7 @@ class Context:
         cfg = self.config.get("second_review") or {}
         if str(cfg.get("project_criticality", "standard")) == "critical":
             return "project declared critical"
-        if card.get("criticality") == "critical":
+        if card.get("criticality") == "critical" and not self.solo:
             return "critical card"
         limit = cfg.get("large_change_files", 10)
         if limit in (None, False, "off"):

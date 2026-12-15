@@ -75,6 +75,8 @@ One reviewer is enough in most cases. A second developer must also review (`revi
 - the change is large: more code files in `scope.files` than `second_review.large_change_files` (default 10; `off` turns this check off), or
 - the whole project is declared critical (`second_review.project_criticality: critical` in `.aivibes/config.yaml`).
 
+Someone who works alone can set `second_review.critical_cards: solo`: one signature is then enough on a critical card, but only with `depth: full`. The choice is written in the repository, where everyone can see it. With a team, leave it out.
+
 This applies to cards in spec 0.2 or later. Cards signed under v0.1 are not failed after the fact.
 
 ## Trust levels
