@@ -103,3 +103,43 @@ def test_github_screenshots_exist(html):
     for name in re.findall(r'src="/github/([\w-]+\.png)"', html):
         assert (SITE / "public" / "github" / name).exists()
     assert len(re.findall(r'src="/github/', html)) == 8
+
+
+REVIEWERS = {"fr": OUT / "relecteurs" / "index.html", "en": OUT / "en" / "reviewers" / "index.html"}
+FORMS = SITE.parent / ".github" / "ISSUE_TEMPLATE"
+
+
+@pytest.mark.parametrize("lang", sorted(REVIEWERS))
+def test_reviewers_page_links_to_both_forms_and_lists(lang):
+    page = REVIEWERS[lang].read_text()
+    for form in ("relecteur.yml", "annonce.yml"):
+        assert f"issues/new?template={form}" in page
+        assert (FORMS / form).exists()
+    for label in ("relecteur", "annonce"):
+        assert f"label%3A{label}" in page
+
+
+@pytest.mark.parametrize("lang", sorted(REVIEWERS))
+def test_reviewers_page_says_ai_vibes_is_not_a_party(lang):
+    page = REVIEWERS[lang].read_text()
+    assert 'data-testid="principe"' in page
+    words = {"fr": ["aucune commission", "n'encaisse rien", "partie à aucun accord"],
+             "en": ["no fee", "no payment", "not a party"]}[lang]
+    for w in words:
+        assert w.replace("'", "&#x27;") in page or w in page
+
+
+def test_landing_links_to_reviewers_page():
+    assert 'href="/relecteurs/"' in PAGES["fr"].read_text()
+    assert 'href="/en/reviewers/"' in PAGES["en"].read_text()
+
+
+def test_forms_require_the_no_fee_and_public_agreements():
+    for form in ("relecteur.yml", "annonce.yml"):
+        data = yaml.safe_load((FORMS / form).read_text())
+        accords = next(b for b in data["body"] if b.get("id") == "accords")
+        options = accords["attributes"]["options"]
+        assert len(options) == 3 and all(o.get("required") for o in options)
+        assert any("commission" in o["label"] for o in options)
+        contact = next(b for b in data["body"] if b.get("id") == "contact")
+        assert "e-mail" in contact["attributes"]["description"]

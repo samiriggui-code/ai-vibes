@@ -1,0 +1,84 @@
+name: "Je cherche un relecteur / Looking for a reviewer"
+description: "Équipe ou entreprise : décris le besoin de relecture. Les relecteurs te contactent directement. / Team: describe the review you need."
+title: "[Annonce] "
+labels: [annonce]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cette annonce est **publique**. Ne colle ni code, ni secret, ni nom de client. Décris seulement le besoin.
+        ai-vibes ne prend aucune commission et n'est partie à aucun accord : les relecteurs te contactent par le lien que tu donnes.
+
+        This post is **public**. Do not paste code, secrets or client names. ai-vibes takes no fee and is not a party to any agreement.
+  - type: input
+    id: projet
+    attributes:
+      label: "Le projet, en une phrase / The project, in one sentence"
+      placeholder: "Application de réservation d'hôtels, écrite en grande partie avec l'IA"
+    validations:
+      required: true
+  - type: checkboxes
+    id: besoin
+    attributes:
+      label: "Spécialités recherchées / Specialties needed"
+      options:
+        - label: "Sécurité / Security"
+        - label: "Données personnelles, RGPD / Personal data, GDPR"
+        - label: "Architecture"
+        - label: "Performance"
+        - label: "Lisibilité et élégance du code / Readability"
+        - label: "Infrastructure, CI, déploiement / Infrastructure, CI"
+        - label: "Licences et code copié / Licences and copied code"
+        - label: "Accompagner une équipe débutante / Mentoring a beginner team"
+  - type: input
+    id: langages
+    attributes:
+      label: "Langages et frameworks / Languages and frameworks"
+      placeholder: "TypeScript, Next.js, Postgres…"
+    validations:
+      required: true
+  - type: input
+    id: volume
+    attributes:
+      label: "Volume estimé / Expected volume"
+      placeholder: "Environ 10 pull requests par semaine"
+  - type: dropdown
+    id: modalites
+    attributes:
+      label: "Modalités proposées / Terms offered"
+      multiple: true
+      options:
+        - "Freelance, prestation / Freelance"
+        - "Salarié / Employee"
+        - "Projet open source, bénévole / Open source, volunteer"
+        - "À discuter / To discuss"
+    validations:
+      required: true
+  - type: dropdown
+    id: aivibes
+    attributes:
+      label: "Le projet utilise-t-il ai-vibes ? / Does the project use ai-vibes?"
+      options:
+        - "Oui / Yes"
+        - "Pas encore / Not yet"
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: "Où vous contacter : un lien public / Where to reach you: a public link"
+      description: "Site, page carrière, LinkedIn… Pas d'e-mail ni de téléphone ici."
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: checkboxes
+    id: accords
+    attributes:
+      label: "Avant de publier / Before you publish"
+      options:
+        - label: "Je comprends qu'ai-vibes ne prend pas de commission, n'encaisse rien et n'est partie à aucun accord. / ai-vibes takes no fee and is not a party."
+          required: true
+        - label: "L'accord de confidentialité et le contrat se font directement entre nous et le relecteur. / NDA and contract are between us and the reviewer."
+          required: true
+        - label: "Cette annonce ne contient ni code, ni secret, ni information confidentielle. / This post holds no code, secret or confidential information."
+          required: true

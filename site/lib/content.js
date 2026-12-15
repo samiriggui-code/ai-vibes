@@ -12,6 +12,7 @@ export const T = {
       ["#github", "GitHub"],
       ["#signer", "Signer en un clic"],
       ["#fiche", "La fiche"],
+      ["/relecteurs/", "Relecteurs"],
     ],
     github: "GitHub",
     hero: {
@@ -240,6 +241,7 @@ export const T = {
       ["#github", "GitHub"],
       ["#signer", "One-click signing"],
       ["#fiche", "The card"],
+      ["/en/reviewers/", "Reviewers"],
     ],
     github: "GitHub",
     hero: {

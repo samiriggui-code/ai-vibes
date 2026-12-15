@@ -260,3 +260,12 @@ pre { background: rgba(11, 13, 22, 0.95); border: 1px solid var(--ligne); border
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Relecteurs ---------- */
+.titre-relecteurs { font-size: clamp(2rem, 5.5vw, 3.6rem); line-height: 1.1; max-width: 20ch; margin: 0 auto; }
+.principe { max-width: 42rem; margin: 0 auto 2.5rem; padding: 1rem 1.25rem; border-radius: 0.8rem; border: 1px solid var(--vert-sombre); background: rgba(61, 220, 151, 0.06); }
+.grille.deux { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+.boutons.gauche { justify-content: flex-start; margin-top: 1.2rem; }
+.paliers.quatre { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-top: 2rem; }
+.regles { list-style: none; max-width: 42rem; margin: 2rem auto 0; display: grid; gap: 0.8rem; text-align: left; }
+.regles li { padding: 0.9rem 1.1rem; border-radius: 0.8rem; border: 1px solid var(--ligne); background: rgba(11, 13, 22, 0.7); color: #c3c8d6; }
