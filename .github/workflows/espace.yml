@@ -1,0 +1,27 @@
+name: espace
+
+# Build and test the app in espace/ (sign-in, reading GitHub, signing), on a fake GitHub.
+on:
+  pull_request:
+    paths: ["espace/**", ".github/workflows/espace.yml"]
+  push:
+    branches: [main]
+    paths: ["espace/**", ".github/workflows/espace.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: espace
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

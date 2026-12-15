@@ -1,0 +1,69 @@
+spec: "0.2"
+id: 2026-12-15-espace-ecrans
+criticality: standard
+scope:
+  files:
+    - espace/lib/charger.js
+    - espace/lib/modele.js
+    - espace/lib/zip.js
+    - espace/lib/exemple.js
+    - espace/lib/equipe-yaml.js
+    - espace/lib/types.ts
+    - espace/components/Espace.tsx
+    - espace/components/Entete.tsx
+    - espace/components/Envoi.tsx
+    - espace/components/FormEquipe.tsx
+    - espace/components/Menu.tsx
+    - espace/app/globals.css
+    - espace/app/icon.svg
+    - espace/app/layout.tsx
+    - espace/app/page.tsx
+    - espace/app/error.tsx
+    - espace/app/not-found.tsx
+    - espace/app/projets/page.tsx
+    - espace/app/p/[owner]/[repo]/[[...vue]]/page.tsx
+    - espace/app/exemple/[mode]/[[...vue]]/page.tsx
+    - espace/package.json
+    - espace/package-lock.json
+    - espace/tsconfig.json
+    - espace/.gitignore
+    - espace/README.md
+    - .github/workflows/espace.yml
+    - CHANGELOG.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude
+  captured: false
+  date: "2026-12-15"
+purpose: The screens of the app - dashboard, review queue, checks, code and trust, solo or team
+why: >-
+  samir asked for the real app with its dashboard, solo or team, following the mockup
+  "Ma file de revue", instead of the static page first put on the site.
+how: >-
+  A separate Next.js app in espace/. With the person's token it reads open pull requests, their
+  cards and diffs, checks, and the validator's JSON report; levels and trust come from that
+  report. Team mode is on when .aivibes/team.yaml exists; the form only prepares that file and
+  opens it on GitHub. The two example pages use invented data through the same code. New
+  dependency: yaml (no dependency of its own) to read the cards. The role is named "Garant"
+  instead of "Relecteur", as samir asked.
+capabilities:
+  network: true
+  shell: false
+  filesystem: none
+risks:
+  - Without the JSON report (default workflow template), the trust screens stay empty and a team's seats are not shown
+  - Data is kept 20 seconds in memory, so a fresh change can show a little late
+not_checked:
+  - A real repository through the app, until the GitHub App exists
+  - More than 30 open pull requests, 20 cards or 100 files in one pull request (the rest is not shown)
+  - Screen readers
+  - The project assistant of the mockup, not built
+checks:
+  tests: "8 tests passed; screens looked at in Chrome at 390 and 1280 px"
+tests:
+  - espace/tests/espace.test.mjs
+review:
+  by: TODO
+  date: TODO
+  depth: none

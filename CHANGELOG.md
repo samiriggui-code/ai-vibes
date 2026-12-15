@@ -4,6 +4,11 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### The space: the real app (`espace/`)
+- Sign in with GitHub, solo or team: dashboard, review queue, checks, code and trust, team and rules. It follows the mockup and shows the validator's own report.
+- **Sign from the app**: "J'ai tout lu" / "J'ai survolé" posts that comment on the pull request in the connected person's name; the repository's workflow writes the card. If the code moved since the page was opened, nothing is signed.
+- No database and no password: an encrypted cookie, and GitHub decides who sees what.
+
 ### Sign inside the pull request
 - CI posts one "To sign" table in the pull request: each card, a link to read it on GitHub, and its two **Commit suggestion** buttons. Buttons of earlier commits are removed instead of piling up.
 - The **Lire et signer** page (`/lire/`) is gone from the site: signing has nothing to do on Vercel.
