@@ -37,23 +37,7 @@ Une fiche porte deux signatures au plus. Une même personne peut remplir plusieu
 - Un `team.yaml` mal écrit est une erreur (`team/schema`) et il est ignoré : il ne baisse ni ne monte aucun niveau en silence.
 - Le rapport (`--report rapport.json`) a une section `team` : niveau requis, niveau atteint et sièges de chaque fiche. 
 
-## L'appli d'équipe (bêta)
-
-La page [L'appli](https://ai-vibes-virid.vercel.app/app/) montre ce qui attend un humain, pour qui, et pourquoi. Elle ouvre un fichier que tu crées depuis ton projet :
-
-```bash
-python ai-vibes/scripts/export_app.py chemin/vers/ton-projet --code --out equipe.json
-```
-
-Choisis ensuite « Ouvrir mon fichier ». Il est lu dans ton navigateur et n'est envoyé nulle part. Avec `--code`, il contient le code des fichiers à relire : garde-le aussi privé que ton projet. Les fichiers qui semblent contenir un secret sont laissés de côté, par recherche de motifs : ce n'est pas une garantie.
-
-L'appli ne signe pas : la signature se fait sur GitHub, où elle est prouvée. Elle montre le projet au moment où le fichier a été créé.
-
-Une fiche « bloquée » est une fiche que deux signatures ne peuvent pas compléter (par exemple un responsable, un spécialiste et une première signature déjà donnée par quelqu'un d'autre). Donne deux rôles à une même personne, ou coupe le changement en deux.
-
 ## Ce qui n'est pas encore fait
-
-- La connexion directe de l'appli à GitHub.
 
 - Plus de deux signatures par fiche.
 - Les équipes GitHub (`@org/securite`) à la place des logins.

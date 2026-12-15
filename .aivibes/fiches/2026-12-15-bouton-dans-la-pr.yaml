@@ -4,8 +4,6 @@ criticality: standard
 scope:
   files:
     - scripts/aivibes/suggest.py
-    - site/components/AppEquipe.tsx
-    - site/lib/app-textes.js
     - site/app/globals.css
     - site/tests/test_site.py
     - tests/test_suggest.py

@@ -6,7 +6,7 @@
 | --- | --- |
 | [Getting started](getting-started.md) | You want ai-vibes in your project, with GitHub, another CI, or no CI at all |
 | [Sign with a comment](sign.md) | You want to sign a card from your phone, without editing a file |
-| [Find a reviewer](reviewers.md) | You need someone to review your code, or you want to offer your reviews |
+| [Find a Senior Approver](reviewers.md) | You need someone to review your code, or you want to offer your reviews |
 | [Team mode](team.md) | You are several people: owners per part of the code, specialists (security…), two signatures for critical code |
 | [The validator](validator.md) | You want to know exactly what is checked, how, and what is not |
 | [FAQ](faq.md) | You wonder whether this is for you, or how it compares to other tools |

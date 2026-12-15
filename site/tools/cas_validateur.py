@@ -136,5 +136,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import donnees_app  # the team app's examples, next to this file
-    sys.exit(main() or donnees_app.main())
+    sys.exit(main())

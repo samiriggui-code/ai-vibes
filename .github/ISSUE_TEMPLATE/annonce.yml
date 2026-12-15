@@ -1,5 +1,5 @@
-name: "Je cherche un relecteur / Looking for a reviewer"
-description: "Équipe ou entreprise : décris le besoin de relecture. Les relecteurs te contactent directement. / Team: describe the review you need."
+name: "Je cherche un Senior Approver / Looking for a Senior Approver"
+description: "Équipe ou entreprise : précise la stack, l'expérience et les spécialités. Les Senior Approvers te contactent directement. / Team: state the stack, experience and specialties."
 title: "[Annonce] "
 labels: [annonce]
 body:
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Cette annonce est **publique**. Ne colle ni code, ni secret, ni nom de client. Décris seulement le besoin.
-        ai-vibes ne prend aucune commission et n'est partie à aucun accord : les relecteurs te contactent par le lien que tu donnes.
+        ai-vibes ne prend aucune commission et n'est partie à aucun accord : les Senior Approvers te contactent par le lien que tu donnes.
 
         This post is **public**. Do not paste code, secrets or client names. ai-vibes takes no fee and is not a party to any agreement.
   - type: input
@@ -17,24 +17,129 @@ body:
       placeholder: "Application de réservation d'hôtels, écrite en grande partie avec l'IA"
     validations:
       required: true
+  - type: dropdown
+    id: langages
+    attributes:
+      label: "Langages du projet / Project languages"
+      description: "Ceux que le Senior Approver doit maîtriser. / The ones the Senior Approver must master."
+      multiple: true
+      options:
+        - "TypeScript / JavaScript"
+        - "Python"
+        - "PHP"
+        - "Go"
+        - "C"
+        - "C++"
+        - "C# / .NET"
+        - "Java"
+        - "Kotlin"
+        - "Swift / Objective-C"
+        - "Rust"
+        - "Ruby"
+        - "Dart"
+        - "Scala"
+        - "Elixir / Erlang"
+        - "SQL"
+        - "Shell / Bash"
+        - "Autre, à préciser / Other, specify below"
+    validations:
+      required: true
+  - type: dropdown
+    id: frameworks
+    attributes:
+      label: "Frameworks et outils / Frameworks and tools"
+      description: "Plusieurs choix possibles. / Several choices possible."
+      multiple: true
+      options:
+        - "Next.js"
+        - "React"
+        - "Vue / Nuxt"
+        - "Angular"
+        - "Svelte / SvelteKit"
+        - "Node.js (Express, NestJS…)"
+        - "Django"
+        - "FastAPI / Flask"
+        - "Laravel"
+        - "Symfony"
+        - "WordPress"
+        - "Spring"
+        - "Rails"
+        - "ASP.NET"
+        - "React Native / Expo"
+        - "Flutter"
+        - "iOS / Android natif"
+        - "Docker / Kubernetes"
+        - "Terraform / Cloud"
+        - "Autre, à préciser / Other, specify below"
+        - "Aucun en particulier / None in particular"
+    validations:
+      required: true
+  - type: textarea
+    id: stack
+    attributes:
+      label: "Précisions sur la stack / Stack details"
+      description: "Versions, base de données, hébergement, techno absente des listes. / Versions, database, hosting, anything not listed."
+      placeholder: |
+        Next.js 16, Postgres, Vercel
+  - type: dropdown
+    id: annees
+    attributes:
+      label: "Expérience minimum / Minimum experience"
+      description: "En développement professionnel. / In professional development."
+      options:
+        - "Peu importe, le niveau compte / Level matters more"
+        - "3 à 5 ans / 3 to 5 years"
+        - "5 à 10 ans / 5 to 10 years"
+        - "10 à 20 ans / 10 to 20 years"
+        - "Plus de 20 ans / More than 20 years"
+    validations:
+      required: true
+  - type: dropdown
+    id: maitrise
+    attributes:
+      label: "Niveau de maîtrise attendu / Expected level"
+      description: "Sur la stack du projet. / On the project's stack."
+      options:
+        - "Confirmé : livre seul en production / Proficient: ships to production alone"
+        - "Expert : repère les pièges, forme les autres / Expert: spots the traps, trains others"
+        - "Référence : a conçu ou fait évoluer des systèmes critiques / Authority: designed or evolved critical systems"
+    validations:
+      required: true
   - type: checkboxes
     id: besoin
     attributes:
       label: "Spécialités recherchées / Specialties needed"
+      description: "Coche seulement l'indispensable. / Tick only what you really need."
       options:
         - label: "Sécurité / Security"
+        - label: "Authentification et paiement / Authentication and payments"
         - label: "Données personnelles, RGPD / Personal data, GDPR"
+        - label: "Bases de données / Databases"
         - label: "Architecture"
         - label: "Performance"
+        - label: "API et intégrations / APIs and integrations"
+        - label: "Front-end et accessibilité / Front end and accessibility"
+        - label: "Mobile"
+        - label: "IA, agents et LLM / AI, agents and LLMs"
+        - label: "Systèmes embarqués / Embedded systems"
+        - label: "Tests et qualité / Tests and quality"
         - label: "Lisibilité et élégance du code / Readability"
         - label: "Infrastructure, CI, déploiement / Infrastructure, CI"
         - label: "Licences et code copié / Licences and copied code"
         - label: "Accompagner une équipe débutante / Mentoring a beginner team"
-  - type: input
-    id: langages
+  - type: dropdown
+    id: criticite
     attributes:
-      label: "Langages et frameworks / Languages and frameworks"
-      placeholder: "TypeScript, Next.js, Postgres…"
+      label: "Ce que le code touche / What the code touches"
+      description: "Pour que chacun sache ce qu'il engage en signant. / So everyone knows what their signature commits to."
+      multiple: true
+      options:
+        - "Rien de sensible / Nothing sensitive"
+        - "Données personnelles / Personal data"
+        - "Paiement / Payments"
+        - "Connexion et droits d'accès / Sign-in and access rights"
+        - "Santé, sécurité des personnes / Health, personal safety"
+        - "Agents IA avec des outils / AI agents with tools"
     validations:
       required: true
   - type: input
@@ -78,7 +183,7 @@ body:
       options:
         - label: "Je comprends qu'ai-vibes ne prend pas de commission, n'encaisse rien et n'est partie à aucun accord. / ai-vibes takes no fee and is not a party."
           required: true
-        - label: "L'accord de confidentialité et le contrat se font directement entre nous et le relecteur. / NDA and contract are between us and the reviewer."
+        - label: "L'accord de confidentialité et le contrat se font directement entre nous et le Senior Approver. / NDA and contract are between us and the Senior Approver."
           required: true
         - label: "Cette annonce ne contient ni code, ni secret, ni information confidentielle. / This post holds no code, secret or confidential information."
           required: true

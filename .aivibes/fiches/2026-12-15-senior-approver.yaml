@@ -1,0 +1,55 @@
+spec: "0.2"
+id: 2026-12-15-senior-approver
+criticality: standard
+scope:
+  files:
+    - .github/ISSUE_TEMPLATE/relecteur.yml
+    - .github/ISSUE_TEMPLATE/annonce.yml
+    - site/components/Relecteurs.tsx
+    - site/lib/content.js
+    - site/app/(fr)/relecteurs/page.tsx
+    - site/app/(en)/en/reviewers/page.tsx
+    - site/app/globals.css
+    - site/tools/cas_validateur.py
+    - site/tests/test_site.py
+    - site/.gitignore
+    - docs/fr/relecteurs.md
+    - docs/en/reviewers.md
+    - docs/fr/README.md
+    - docs/en/README.md
+    - docs/fr/equipe.md
+    - docs/en/team.md
+    - CHANGELOG.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude
+  captured: false
+  date: "2026-12-15"
+purpose: Call the person who signs a Senior Approver, ask for stack, experience and level in the forms, and remove the static app page
+why: >-
+  On 15 Dec samir found "relecteur" belittling for developers with twenty years of experience and
+  chose "Senior Approver". He asked that requests state the experience, the stack, the specialties
+  and the level. The static /app/ page was not the app he wanted.
+how: >-
+  Wording changed on the site, forms and guides; addresses, labels and file names stay the same so
+  existing links work. Both forms use required lists for languages and frameworks, years and level.
+  The static page, its export script, tests and two cards are deleted: the code they described is gone. The shell and file access declared here are those
+  site/tools/cas_validateur.py already had (it plays the validator at build time).
+capabilities:
+  network: false
+  filesystem: write
+  shell: true
+risks:
+  - Longer forms may discourage some people
+  - Years and level are self-declared; a team could trust them without checking
+not_checked:
+  - The forms as GitHub shows them (they are only visible once on main)
+checks:
+  tests: "validator and site tests passed"
+tests:
+  - site/tests/test_site.py
+review:
+  by: TODO
+  date: TODO
+  depth: none
