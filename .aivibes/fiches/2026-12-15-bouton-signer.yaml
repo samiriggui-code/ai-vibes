@@ -67,6 +67,6 @@ tests:
   - site/tests/test_site.py
 review:
   by: samiriggui-code
-  date: "2026-12-15 15:15"
-  depth: skimmed
+  date: "2026-12-15 15:31"
+  depth: full
 # 15 Dec: the /lire/ page was removed, see 2026-12-15-bouton-dans-la-pr.
