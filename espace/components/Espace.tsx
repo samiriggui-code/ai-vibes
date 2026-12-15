@@ -38,7 +38,7 @@ export function Espace(p: Props) {
           {Object.entries(VUES).map(([id, nom]) => (
             <a key={id} href={`${base}${id && `/${id}`}`} aria-current={id === vue ? "page" : undefined}>{nom}{id === "file" && mes.length > 0 && <span className="pastille attente">{mes.length}</span>}</a>
           ))}
-          <div className="poste"><b>{e.equipe ? "Mode équipe" : "Mode solo"}</b><br />{e.equipe ? (membre ? membre.specialites.join(", ") || "Garant" : "Tu n'es pas dans la liste de l'équipe.") : "Tu signes toi-même chaque fiche."}</div>
+          <div className="poste"><b>{e.equipe ? "Mode équipe" : "Mode solo"}</b><br />{e.equipe ? (membre ? membre.specialites.join(", ") || "Senior Approver" : "Tu n'es pas dans la liste de l'équipe.") : "Tu signes toi-même chaque fiche."}</div>
         </Menu>
         <main className="contenu">
           {!e.installe ? <PasInstalle /> : vue === "file" ? <File {...p} mes={mes} /> : vue === "controles" ? <Controles {...p} /> : vue === "code" ? <Code {...p} /> : vue === "equipe" ? <Equipe {...p} /> : <Tableau {...p} mes={mes} />}
@@ -223,7 +223,7 @@ function Equipe({ e, moi }: Props) {
         <div className="carte"><div className="tete"><b>Équipe</b>{t && <Pastille t={["Actif", "ok"]} />}</div><p className="doux">Chacun signe la partie du code dont il s&apos;occupe. Le sensible passe par un spécialiste.</p></div>
       </div>
       {!t ? <FormEquipe nom={e.nom} branche={e.branche} moi={moi} exemple={Boolean(e.exemple)} /> : t.membres.length === 0 ? <div className="avis echec">Le fichier <span className="mono">.aivibes/team.yaml</span> est vide ou illisible.</div> : <>
-        <section className="carte"><h2>Membres</h2><div>{t.membres.map((m) => <div className="ligne" key={m.login}><span>@{m.login}{m.externe && <span className="doux"> · externe</span>}</span><span className="doux">{m.specialites.join(", ") || "garant"}</span></div>)}</div></section>
+        <section className="carte"><h2>Membres</h2><div>{t.membres.map((m) => <div className="ligne" key={m.login}><span>@{m.login}{m.externe && <span className="doux"> · externe</span>}</span><span className="doux">{m.specialites.join(", ") || "Senior Approver"}</span></div>)}</div></section>
         <section className="carte"><h2>Parties du code</h2><div>{t.territoires.map((x) => <div className="ligne" key={x.nom}><span><b>{x.nom}</b><br /><span className="mono doux">{x.chemins.join(", ")}</span></span><span>{x.proprietaires.map((o) => `@${o}`).join(", ")} {x.critique && <Pastille t={["2 signatures", "echec"]} />}</span></div>)}</div></section>
         {t.specialites.length > 0 && <section className="carte"><h2>Spécialités</h2><div>{t.specialites.map((s) => <div className="ligne" key={s.nom}><b>{s.nom}</b><span className="mono doux">{[...s.capacites, ...s.chemins].join(", ")}</span></div>)}</div></section>}
         {!e.exemple && <div><a className="bouton" href={`https://github.com/${e.nom}/edit/${encodeURIComponent(e.branche)}/.aivibes/team.yaml`}>Modifier sur GitHub</a></div>}

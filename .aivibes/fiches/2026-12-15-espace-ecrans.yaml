@@ -45,7 +45,7 @@ how: >-
   cards and diffs, checks, and the validator's JSON report; levels and trust come from that
   report. Team mode is on when .aivibes/team.yaml exists; the form only prepares that file and
   opens it on GitHub. The two example pages use invented data through the same code. New
-  dependency: yaml (no dependency of its own) to read the cards. The role is named "Garant"
+  dependency: yaml (no dependency of its own) to read the cards. The role is named "Senior Approver"
   instead of "Relecteur", as samir asked.
 capabilities:
   network: true

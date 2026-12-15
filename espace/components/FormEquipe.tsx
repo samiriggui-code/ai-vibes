@@ -17,7 +17,7 @@ export function FormEquipe({ nom, branche, moi, exemple }: { nom: string; branch
         {membres.map((m, i) => (
           <div className="rang" key={i}>
             <label>Compte GitHub<input value={m.login} autoCapitalize="none" autoCorrect="off" onChange={(e) => setM(changer(membres, i, { login: e.target.value }))} /></label>
-            <label>Rôle<select value={m.securite ? "s" : "r"} onChange={(e) => setM(changer(membres, i, { securite: e.target.value === "s" }))}><option value="r">Garant</option><option value="s">Garant sécurité</option></select></label>
+            <label>Rôle<select value={m.securite ? "s" : "r"} onChange={(e) => setM(changer(membres, i, { securite: e.target.value === "s" }))}><option value="r">Senior Approver</option><option value="s">Senior Approver sécurité</option></select></label>
           </div>
         ))}
         <button type="button" className="lien" onClick={() => setM([...membres, { login: "", securite: false }])}>Ajouter une personne</button>

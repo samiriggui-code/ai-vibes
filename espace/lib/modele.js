@@ -30,13 +30,13 @@ function sieges(fiche, equipe, double) {
     const auteur = { role: "Auteur", niveau: 1, candidats: [], par: fiche.signatures[0]?.qui || "" };
     const autres = (equipe.seats || []).map((s) => {
       const [genre, ...nom] = texte(s.seat).split(":");
-      return { role: genre === "owner" ? `Propriétaire ${nom.join(":")}` : genre === "specialty" ? `Spécialiste ${nom.join(":")}` : "2e garant",
+      return { role: genre === "owner" ? `Propriétaire ${nom.join(":")}` : genre === "specialty" ? `Spécialiste ${nom.join(":")}` : "2e Senior Approver",
         niveau: Number(s.level) || 1, candidats: liste(s.candidates), par: texte(s.signed_by), second: genre === "second" };
     });
     return autres.length ? autres : [auteur];
   }
-  const s = [{ role: "Garant", niveau: 1, candidats: [], par: fiche.signatures[0]?.qui || "" }];
-  if (double) s.push({ role: "2e garant", niveau: 4, candidats: [], par: fiche.signatures[1]?.qui || "", second: true });
+  const s = [{ role: "Senior Approver", niveau: 1, candidats: [], par: fiche.signatures[0]?.qui || "" }];
+  if (double) s.push({ role: "2e Senior Approver", niveau: 4, candidats: [], par: fiche.signatures[1]?.qui || "", second: true });
   return s;
 }
 
