@@ -15,11 +15,11 @@ export default async function Projets() {
   const app = process.env.GITHUB_APP_SLUG;
   return (
     <>
-      <Entete login={v.login} />
+      <Entete />
       <main className="accueil" style={{ maxWidth: 720 }}>
         <h1>Tes projets</h1>
         {liste.length > 0 ? <div className="carte">{liste.map((d) => (
-          <a className="ligne pr" key={d.nom} href={`/p/${d.nom}`}><span><b>{d.nom}</b>{d.prive && <span className="doux"> · privé</span>}</span><span className={`pastille ${d.installe ? "ok" : ""}`}>{!d.installe ? "Sans ai-vibes" : d.equipe ? "Équipe" : "Solo"}</span></a>
+          <a className="ligne pr" key={d.nom} href={`/p/${d.nom}`}><span>{d.nom}{d.prive && <small>privé</small>}</span><span className={`pastille ${d.installe ? "ok" : ""}`}>{!d.installe ? "Sans ai-vibes" : d.equipe ? "Équipe" : "Solo"}</span></a>
         ))}</div> : <p>Aucun dépôt pour l&apos;instant : choisis ceux que l&apos;appli peut voir.</p>}
         {app && <a className="bouton" href={`https://github.com/apps/${app}/installations/new`}>Choisir les dépôts</a>}
       </main>

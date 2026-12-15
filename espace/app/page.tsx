@@ -14,7 +14,7 @@ export default async function Accueil({ searchParams }: { searchParams: Promise<
       <Entete />
       <main className="accueil">
         <h1>Relis et signe le code écrit par l&apos;IA</h1>
-        <p>Tes PR, ce qu&apos;elles changent, ce qui n&apos;a pas été vérifié, et le bouton pour signer. Seul ou en équipe.</p>
+        <p>Tes PR, et le bouton pour signer. Seul ou en équipe.</p>
         {erreur && ERREURS[erreur] && <div className="avis alerte" role="alert">{ERREURS[erreur]}</div>}
         {configure() ? <a className="bouton plein" href="/auth/login">Se connecter avec GitHub</a> : <p className="avis attente">La connexion GitHub arrive dès que l&apos;appli est reliée à GitHub.</p>}
         {PUBLIC && <a className="bouton" href={`/p/${PUBLIC}`}>Voir le projet {PUBLIC.split("/")[1]}</a>}

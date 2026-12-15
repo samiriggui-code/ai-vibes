@@ -12,7 +12,7 @@ scope:
     - espace/components/Entete.tsx
     - espace/components/Envoi.tsx
     - espace/components/FormEquipe.tsx
-    - espace/components/Menu.tsx
+    - espace/components/Cadre.tsx
     - espace/app/globals.css
     - espace/app/icon.svg
     - espace/app/layout.tsx
