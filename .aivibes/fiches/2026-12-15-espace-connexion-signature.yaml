@@ -1,0 +1,60 @@
+spec: "0.2"
+id: 2026-12-15-espace-connexion-signature
+criticality: critical
+scope:
+  files:
+    - espace/lib/session.js
+    - espace/lib/github.js
+    - espace/lib/visite.ts
+    - espace/app/auth/login/route.ts
+    - espace/app/auth/retour/route.ts
+    - espace/app/auth/sortie/route.ts
+    - espace/app/actions.ts
+    - espace/next.config.mjs
+    - espace/.env.example
+    - espace/tests/espace.test.mjs
+    - espace/tests/faux-github.mjs
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude
+  captured: false
+  date: "2026-12-15"
+purpose: Sign in with GitHub and sign a pull request from the app
+why: >-
+  On 15 Dec samir asked for the real app with authentication, and to sign from it the pull
+  requests Claude opens on GitHub.
+how: >-
+  GitHub App user sign-in (state and PKCE). The token lives in one httpOnly cookie encrypted
+  with AES-256-GCM, at most 8 hours; there is no database. Signing posts one of two fixed
+  phrases on the pull request with the person's own token, after checking that the pull request
+  is open, not from a fork, and still at the commit shown on screen. sign-by-comment.yml then
+  writes the card as it already does. Signing out revokes the token. Visitors can read one public
+  repository chosen on the server (PUBLIC_REPO) and can sign nothing; after signing in, people are
+  only sent back to a project page of the app. Built on Node's crypto and
+  fetch rather than an auth library, because a single provider and no user table are needed.
+capabilities:
+  network: true
+  filesystem: none
+  shell: false
+  secrets:
+    - GITHUB_CLIENT_SECRET
+    - SESSION_SECRET
+data:
+  - GitHub login
+risks:
+  - Whoever steals the cookie of a connected person can sign in their name until it expires
+  - Whoever reads SESSION_SECRET on the server can open any cookie they get hold of
+  - Code pushed in the second between the check and the comment could be signed unread; the workflow only refuses commits made after the comment
+  - The content security policy allows inline scripts, which Next.js needs on these pages
+not_checked:
+  - Sign-in and signing against the real GitHub (tested on a fake one, the GitHub App does not exist yet)
+  - Organizations that require SSO or approval of GitHub Apps
+checks:
+  tests: "10 tests passed; whole path played in Chrome, phone and desktop sizes"
+tests:
+  - espace/tests/espace.test.mjs
+review:
+  by: samiriggui-code
+  date: "2026-12-15 16:00"
+  depth: full

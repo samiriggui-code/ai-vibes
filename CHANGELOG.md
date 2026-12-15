@@ -4,6 +4,12 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### The space: the real app (`espace/`)
+- Sign in with GitHub, solo or team: dashboard, review queue, checks, code and trust, team and rules. It follows the mockup and shows the validator's own report.
+- **Sign from the app**: "J'ai tout lu" / "J'ai survolé" posts that comment on the pull request in the connected person's name; the repository's workflow writes the card. If the code moved since the page was opened, nothing is signed.
+- It opens on the project's real pull requests, readable without signing in when the repository is public. No invented data.
+- No database and no password: an encrypted cookie, and GitHub decides who sees what.
+
 ### Senior Approver
 - The person who signs AI-written code is now called a **Senior Approver** on the site, in the forms and in the guides, instead of "relecteur" / "reviewer".
 - Both forms ask for years of experience, languages, frameworks, level on the stack and more specialties; the request also says what the code touches. Experience is self-declared.
