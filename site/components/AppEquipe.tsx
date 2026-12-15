@@ -70,7 +70,6 @@ export default function AppEquipe({ lang, exemples }: { lang: Lang; exemples: Pr
   const [vue, setVue] = useState<"file" | "signees" | "equipe">("file");
   const [choix, setChoix] = useState("");
   const [erreur, setErreur] = useState("");
-  const [copie, setCopie] = useState(false);
   const detail = useRef<HTMLDivElement>(null);
   const p = projets[n];
 
@@ -83,7 +82,7 @@ export default function AppEquipe({ lang, exemples }: { lang: Lang; exemples: Pr
 
   const changer = (i: number) => { setN(i); setMoi(""); setChoix(""); setVue("file"); };
   const montrer = (file: string) => {
-    setChoix(file); setCopie(false);
+    setChoix(file);
     // On a phone the card replaces the list, so go to its top; beside the list, stay put.
     requestAnimationFrame(() => detail.current?.focus({ preventScroll: window.matchMedia("(min-width: 861px)").matches }));
   };
@@ -94,9 +93,6 @@ export default function AppEquipe({ lang, exemples }: { lang: Lang; exemples: Pr
     setErreur("");
     setProjets([...exemples, d]);
     changer(exemples.length);
-  }
-  async function copier() {
-    try { await navigator.clipboard.writeText(t.sign.words[0]); setCopie(true); } catch { setCopie(false); }
   }
 
   if (!p) return <p className="note">{t.empty.noData}</p>;
@@ -221,7 +217,6 @@ export default function AppEquipe({ lang, exemples }: { lang: Lang; exemples: Pr
                       <p>{t.sign.how}</p>
                       <div className="boutons gauche">
                         {lienSigner(p) ? <a className="bouton" href={lienSigner(p)}>{t.sign.go}</a> : <span className="note">{t.sign.demo}</span>}
-                        <button type="button" className="bouton fantome" onClick={copier}>{copie ? t.sign.copied : t.sign.copy}</button>
                       </div>
                       <p className="note">{t.sign.honest}</p>
                     </div>

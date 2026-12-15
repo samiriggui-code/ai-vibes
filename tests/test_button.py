@@ -13,7 +13,7 @@ sys.path.insert(0, str(REPO / "tests"))
 from aivibes import proofs  # noqa: E402
 from aivibes.comment_sign import BUTTON_MARK, run_id  # noqa: E402
 from aivibes.proofs import signed_by_button  # noqa: E402
-from aivibes.suggest import button_comment  # noqa: E402
+from aivibes.suggest import summary_comment  # noqa: E402
 import sign_by_button  # noqa: E402
 from sign_by_comment import sign_pr  # noqa: E402
 from test_comment_sign import FakeApi, HEAD, PARENT, gh_with  # noqa: E402
@@ -110,11 +110,15 @@ def test_approval_solo_takes_the_button_path(monkeypatch):
     assert proofs.approval_solo(gh_with(a), Path("."), "x.yaml", card).status == "ok"
 
 
-def test_button_comment_links_the_reading_page_and_both_workflows():
-    text = button_comment("o/r", "https://ai-vibes-git-x.vercel.app")
-    assert "https://ai-vibes-git-x.vercel.app/lire/" in text
-    assert "actions/workflows/sign-read.yml" in text and "actions/workflows/sign-skimmed.yml" in text
-    assert "/lire/" not in button_comment("o/r", None)
+def test_summary_keeps_everything_on_github():
+    rows = {"a.yaml": {"full": "https://github.com/o/r/pull/9#1", "skimmed": "https://github.com/o/r/pull/9#2"}}
+    text = summary_comment("o/r", "abc", rows, True)
+    assert "https://github.com/o/r/blob/abc/.aivibes/fiches/a.yaml" in text
+    assert "pull/9#1" in text and "pull/9#2" in text and "vercel" not in text
+    assert "sign-read.yml" not in text, "one card: its own button is enough"
+    both = summary_comment("o/r", "abc", {**rows, "b.yaml": rows["a.yaml"]}, True)
+    assert "sign-read.yml" in both and "sign-skimmed.yml" in both
+    assert "sign-read.yml" not in summary_comment("o/r", "abc", {**rows, "b.yaml": rows["a.yaml"]}, False)
 
 
 @pytest.mark.parametrize("wf", sorted((REPO / ".github" / "workflows").glob("sign-*.yml"))

@@ -15,9 +15,6 @@ scope:
     - scripts/aivibes/proofs.py
     - scripts/aivibes/suggest.py
     - scripts/install.py
-    - site/lib/lecture.js
-    - site/components/Signature.tsx
-    - site/app/(fr)/lire/page.tsx
     - site/app/globals.css
     - site/tests/test_site.py
     - docs/fr/signer.md
@@ -68,8 +65,8 @@ checks:
 tests:
   - tests/test_button.py
   - site/tests/test_site.py
-# Merged in PR 12 before a human signed it: to be read and signed in PR 11.
 review:
   by: samiriggui-code
-  date: "2026-12-15 15:15"
-  depth: skimmed
+  date: "2026-12-15 15:31"
+  depth: full
+# 15 Dec: the /lire/ page was removed, see 2026-12-15-bouton-dans-la-pr.

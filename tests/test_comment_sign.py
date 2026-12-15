@@ -191,25 +191,3 @@ def test_nothing_to_sign_when_the_card_is_signed(tmp_path):
     root = project(tmp_path, signed)
     api = FakeApi()
     assert sign_by_comment.run(api, event(), root, "main", "2026-12-15 09:06") == "nothing to sign"
-
-
-def test_suggestions_mention_comments_only_once_the_workflow_is_on_the_base(tmp_path, monkeypatch):
-    from aivibes import suggest
-    from test_suggest import Fake, setup
-    root = project(tmp_path)
-    wf = root / ".github" / "workflows" / "sign-by-comment.yml"
-    wf.parent.mkdir(parents=True)
-    wf.write_text("name: x\n")          # on the pull request only: not yet active
-    from test_v03 import git
-    git(root, "add", ".")
-    git(root, "commit", "-qm", "workflow")
-    fake = Fake()
-    suggest.post(setup(monkeypatch, fake), root, "main", now="2026-12-15 09:00")
-    assert not any("J'ai tout lu** ou" in b["comments"][0]["body"] for _, b in fake.sent)
-    git(root, "checkout", "-q", "main")
-    git(root, "checkout", "-q", "feature", "--", ".github")
-    git(root, "commit", "-qm", "workflow on main")
-    git(root, "checkout", "-q", "feature")
-    fake = Fake()
-    suggest.post(setup(monkeypatch, fake), root, "main", now="2026-12-15 09:00")
-    assert all("J'ai tout lu** ou" in b["comments"][0]["body"] for _, b in fake.sent)

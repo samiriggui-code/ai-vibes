@@ -4,6 +4,10 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### Sign inside the pull request
+- CI posts one "To sign" table in the pull request: each card, a link to read it on GitHub, and its two **Commit suggestion** buttons. Buttons of earlier commits are removed instead of piling up.
+- The **Lire et signer** page (`/lire/`) is gone from the site: signing has nothing to do on Vercel.
+
 ### Team app (beta)
 - Page **L'appli** (`/app/`, `/en/app/`): the review queue ("who am I" filter), one card at a time (level, seats, not checked, risks, code), and the team (members and their load, territories, specialties). No server and no account: it opens a file in the browser and sends nothing.
 - `scripts/export_app.py` makes that file from a project (`--code` adds the source of the files waiting for a review, except those that look like they hold a secret). It says who can move each card forward, and flags the cards two signatures can never complete.
@@ -11,7 +15,6 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 ### A real Sign button
 - Two workflows, `sign-read.yml` and `sign-skimmed.yml`, nothing to fill in: GitHub's green **Run workflow** button signs the cards of the pull request waiting for a signature, in the name of whoever pressed it (`scripts/sign_by_button.py`). Runs from the default branch only.
 - `github/approval` (`solo`) accepts these signatures: the run must be a manual run of the button for the card's depth, from the default branch, by `review.by`, after the code.
-- Site: a **Lire et signer** page (`/lire/`) shows the code of the cards waiting for a signature; its buttons light up once the code is scrolled to the end (skimmed) or every file stayed on screen long enough (read all). CI posts one comment per pull request with the page (Vercel preview) and both buttons.
 
 ### Team mode (v0.5 engine)
 - Optional `.aivibes/team.yaml` (schema `schema/team.schema.json`, example `examples/team.yaml`): members, territories with owners, specialties watching paths or capabilities.
