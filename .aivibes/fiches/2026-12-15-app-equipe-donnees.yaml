@@ -29,7 +29,7 @@ how: >-
 capabilities:
   network: false
   filesystem: write
-  shell: false
+  shell: true    # cas_validateur.py already ran git and the validator; the new files run nothing
 risks:
   - With --code the exported file holds source code; someone may share it without thinking
   - Secrets are found by patterns only; an unusual one would be exported with the code
