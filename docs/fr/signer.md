@@ -4,15 +4,17 @@
 
 ## Avec le bouton (le plus simple)
 
-Sur chaque pull request, la CI poste un commentaire **« Signer avec un bouton »**.
+Tout se passe dans la pull request. La CI y poste un tableau **« À signer »** : chaque fiche, avec un lien pour la lire sur GitHub et deux boutons.
 
-1. Appuie sur **📖 Lire et signer** : une page affiche le code de la pull request.
-2. Défile. **👀 J'ai survolé** s'allume en bas de la page ; **✅ J'ai tout lu** quand chaque fichier est resté assez longtemps à l'écran.
-3. Appuie sur le bouton allumé. GitHub s'ouvre : appuie sur **Run workflow**, puis sur le bouton vert **Run workflow**.
+1. Lis la fiche et le code (onglet *Files changed*).
+2. Dans le tableau, appuie sur **✅ J'ai tout lu** ou **👀 J'ai survolé**, celui qui dit vrai. Tu arrives sous la fiche, toujours dans la pull request.
+3. Appuie sur **Commit suggestion**, puis **Commit changes**.
 
-C'est signé à ton nom en moins d'une minute, et la CI répond « ✅ Signé par … » sur la pull request. GitHub enregistre qui a appuyé sur le bouton : c'est la preuve (`Signed-by-button:` dans le commit). Le défilement montre que tu as parcouru le code, pas que tu l'as compris : savoir ce qui est codé reste la responsabilité du dev.
+GitHub écrit la signature sous ton compte, marquée *Verified* : c'est la preuve. Quand du code change, la CI remplace les boutons par des nouveaux.
 
-Sur iPhone, ouvre les liens dans Safari (github.com) : le bouton **Run workflow** y est.
+S'il y a plusieurs fiches, le tableau donne aussi un lien pour tout signer d'un coup : appuie sur **Run workflow**, écris le numéro de la pull request, puis appuie sur le bouton vert. GitHub enregistre qui a appuyé (`Signed-by-button:` dans le commit).
+
+Si une fiche n'est pas visible dans *Files changed*, GitHub ne peut pas y poser de bouton : la CI donne alors le lien pour l'éditer.
 
 ## Avec un commentaire
 
@@ -42,7 +44,7 @@ GitHub attache chaque commentaire au compte qui l'a écrit : personne ne peut co
 - Un commentaire posté avant les derniers commits : la CI répond qu'il faut relire et recommenter.
 - Une pull request venant d'un fork.
 
-Les boutons « Commit suggestion » et la modification à la main restent possibles.
+La modification de la fiche à la main reste possible.
 
 ## Pour un autre projet
 

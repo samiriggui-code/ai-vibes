@@ -24,9 +24,9 @@ export const T = {
     },
     skipped: { absent: "Fichier absent du projet.", big: "Fichier trop gros pour être affiché ici.", binary: "Fichier binaire (image…).", secret: "Contenu masqué : il ressemble à un secret." },
     sign: {
-      title: "Signer", how: "La signature se fait sur GitHub, pour qu'elle soit prouvée. Dans la pull request, commente :",
-      words: ["J'ai tout lu", "J'ai survolé"], go: "Ouvrir sur GitHub", copy: "Copier « J'ai tout lu »", copied: "Copié ✓",
-      demo: "Exemple : pas de dépôt à ouvrir.", honest: "Si tu as seulement parcouru le code, écris « J'ai survolé ». Les deux sont acceptés, et affichés tels quels.",
+      title: "Signer", how: "La signature se fait sur GitHub, pour qu'elle soit prouvée. Dans la pull request, sous la fiche, appuie sur « Commit suggestion ».",
+      go: "Ouvrir la pull request",
+      demo: "Exemple : pas de dépôt à ouvrir.", honest: "Deux boutons : « J'ai tout lu » et « J'ai survolé ». Prends celui qui dit vrai, les deux sont acceptés.",
     },
     team: {
       members: "Membres", territories: "Territoires", specialties: "Spécialités", external: "externe", critical: "critique",
@@ -69,9 +69,9 @@ export const T = {
     },
     skipped: { absent: "File missing from the project.", big: "File too big to show here.", binary: "Binary file (image…).", secret: "Content hidden: it looks like a secret." },
     sign: {
-      title: "Sign", how: "Signing happens on GitHub, so that it is proven. In the pull request, comment (in French, the words the tool knows):",
-      words: ["J'ai tout lu", "J'ai survolé"], go: "Open on GitHub", copy: "Copy \"J'ai tout lu\"", copied: "Copied ✓",
-      demo: "Example: no repository to open.", honest: "If you only skimmed the code, write \"J'ai survolé\". Both are accepted, and shown as they are.",
+      title: "Sign", how: "Signing happens on GitHub, so that it is proven. In the pull request, under the card, press \"Commit suggestion\".",
+      go: "Open the pull request",
+      demo: "Example: no repository to open.", honest: "Two buttons: \"I read all of it\" and \"I skimmed it\". Take the true one, both are accepted.",
     },
     team: {
       members: "Members", territories: "Territories", specialties: "Specialties", external: "external", critical: "critical",

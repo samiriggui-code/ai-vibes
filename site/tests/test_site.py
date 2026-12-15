@@ -169,19 +169,11 @@ def test_forms_require_the_no_fee_and_public_agreements():
         assert any("commission" in o["label"] for o in options)
         contact = next(b for b in data["body"] if b.get("id") == "contact")
         assert "e-mail" in contact["attributes"]["description"]
-LIRE = OUT / "lire" / "index.html"
 
 
-def test_read_and_sign_page_buttons_start_grey_and_point_to_github():
-    html = LIRE.read_text(encoding="utf-8")
-    if 'data-testid="rien"' in html:
-        assert "Rien à signer" in html
-        return
-    # Server-rendered state: both buttons disabled until the reader scrolls.
-    assert re.search(r'<button[^>]*disabled[^>]*data-testid="survole"', html)
-    assert re.search(r'<button[^>]*disabled[^>]*data-testid="tout-lu"', html)
-    assert 'data-lignes="' in html and 'class="ligne"' in html
-    assert "Run workflow" in html and "sign-read.yml" in html and "sign-skimmed.yml" in html
+def test_signing_is_not_on_the_site():
+    # samir, 15 Dec: the button belongs in the pull request and the card on GitHub, not on Vercel.
+    assert not (OUT / "lire").exists()
 
 
 APP = {"fr": OUT / "app" / "index.html", "en": OUT / "en" / "app" / "index.html"}

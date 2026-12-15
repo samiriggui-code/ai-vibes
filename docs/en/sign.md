@@ -4,15 +4,17 @@
 
 ## With the button (simplest)
 
-On every pull request, CI posts a **"Sign with a button"** comment.
+Everything happens in the pull request. CI posts a **"To sign"** table there: each card, with a link to read it on GitHub and two buttons.
 
-1. Tap **📖 Lire et signer**: a page shows the pull request's code.
-2. Scroll. **👀 J'ai survolé** (skimmed) lights up at the bottom; **✅ J'ai tout lu** (read all) once every file stayed on screen long enough.
-3. Tap the lit button. GitHub opens: tap **Run workflow**, then the green **Run workflow** button.
+1. Read the card and the code (*Files changed* tab).
+2. In the table, tap **✅ Read all** or **👀 Skimmed**, whichever is true. You land under the card, still in the pull request.
+3. Tap **Commit suggestion**, then **Commit changes**.
 
-It is signed in your name within a minute, and CI answers "✅ Signé par …" on the pull request. GitHub records who pressed the button: that is the proof (`Signed-by-button:` in the commit). Scrolling shows the code was on screen, not that it was understood: knowing what is coded stays the developer's responsibility.
+GitHub writes the signature under your account, marked *Verified*: that is the proof. When code changes, CI replaces the buttons with new ones.
 
-On iPhone, open the links in Safari (github.com): the **Run workflow** button is there.
+With several cards, the table also has a link to sign them all at once: tap **Run workflow**, type the pull request's number, then tap the green button. GitHub records who pressed it (`Signed-by-button:` in the commit).
+
+If a card is not visible in *Files changed*, GitHub cannot put a button on it: CI gives the link to edit it instead.
 
 ## With a comment
 
