@@ -1,0 +1,47 @@
+spec: "0.2"
+id: 2026-12-15-film-landing
+criticality: standard
+scope:
+  files:
+    - site/components/Video.tsx
+    - site/components/Landing.tsx
+    - site/lib/content.js
+    - site/app/globals.css
+    - site/tools/video.sh
+    - site/tools/vercel_build.sh
+    - site/tests/test_site.py
+    - site/.gitignore
+    - CHANGELOG.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude
+  captured: false
+  date: "2026-12-15"
+purpose: Put the film at the top of the landing and link the landing to the app
+why: >-
+  samir asked for the film, in French and English, at the very top of the landing, and for a link
+  from the landing to the app.
+how: >-
+  Vercel's build downloads the two films and their posters from the account where they were made,
+  checks their SHA-256 and copies them into the site, so visitors load nothing from elsewhere. The
+  repository keeps no video file. The player waits for a press, because there is a narrator. The
+  films were made by Claude with AI video, voice and music; the app's screens in the English film
+  were translated for the film, the app itself is in French.
+capabilities:
+  network: true
+  filesystem: write
+  shell: true
+risks:
+  - If the source files disappear, the next build shows no film (the page still works)
+  - The film says the app is coming soon while a test version is already linked
+not_checked:
+  - Playing the film on a real iPhone and on a slow connection (12 MB each)
+checks:
+  tests: "validator and site tests passed"
+tests:
+  - site/tests/test_site.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

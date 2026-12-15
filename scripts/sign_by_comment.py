@@ -91,7 +91,8 @@ def to_sign(root: Path, base: str, who: str | None = None, team: dict | None = N
             out[rel] = text
         elif who and not (card["review"].get("second") or {}).get("by"):
             p = plan(card, team, ctx.second_review_required(card))
-            if can_fill(p, who, str(card["review"]["by"])):
+            # Alone, nobody else has to sign; a senior who was asked for an opinion still can.
+            if can_fill(p, who, str(card["review"]["by"])) or (ctx.solo and who != str(card["review"]["by"])):
                 seconds[rel] = text
     return out, seconds
 

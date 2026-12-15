@@ -157,6 +157,20 @@ def test_first_signer_cannot_also_be_the_second(tmp_path):
     assert out == "nothing to sign"
 
 
+def test_alone_a_senior_invited_on_github_adds_a_second_opinion(tmp_path):
+    (tmp_path / "p").mkdir()
+    (tmp_path / "trusted").mkdir()
+    root = git_project(tmp_path / "p", critical_signed_card())
+    api = FakeApi(permission="write")
+    out = sign_by_comment.run(api, event(who="senior"), root, "main", "2026-12-15 09:06", trusted=tmp_path / "trusted")
+    assert "(2e signature) (full) for senior" in out
+    added = api.sent[0][1]["variables"]["input"]["fileChanges"]["additions"][0]
+    review = yaml.safe_load(base64.b64decode(added["contents"]))["review"]
+    assert review["by"] == "samiriggui-code" and review["second"]["by"] == "senior"
+    out = sign_by_comment.run(FakeApi(permission="write"), event(), root, "main", "2026-12-15 09:07", trusted=tmp_path / "trusted")
+    assert out == "nothing to sign"
+
+
 # --------------------------------------------------------------------------- proofs of both signatures
 
 def test_both_signatures_are_proven(monkeypatch):

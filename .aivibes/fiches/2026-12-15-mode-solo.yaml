@@ -1,0 +1,47 @@
+spec: "0.2"
+id: 2026-12-15-mode-solo
+criticality: standard
+scope:
+  files:
+    - scripts/aivibes/core.py
+    - scripts/aivibes/builtin.py
+    - scripts/sign_by_comment.py
+    - examples/demo-project/.aivibes/config.yaml
+    - tests/test_rules.py
+    - tests/test_team.py
+    - SPEC.md
+    - AGENTS.md
+    - CHANGELOG.md
+origin:
+  type: ai
+  model: claude-opus-5-5
+  tool: Claude
+  captured: false
+  date: "2026-12-15"
+purpose: Solo by default - alone, you are your own Senior Approver; a second opinion is a choice
+why: >-
+  On 15 Dec samir said he works alone and is his own Senior Approver, and that a second expertise
+  is for beginners who have a doubt and ask a senior, invited on GitHub. The rule of two people
+  blocked his own pull requests for good.
+how: >-
+  Without a team file, one signature is enough; on a critical card it must be a full read. With a
+  team file, even a broken one, or with critical_cards set to two, two different people sign as
+  before. An invited senior who comments after the owner is added as the second signature.
+capabilities:
+  network: true
+  filesystem: read
+  shell: true
+risks:
+  - The default is looser for every project without a team file - critical code can pass with one reader
+  - Sign-in code of this repository, written by an AI, is now read by one person only
+  - A pull request that deletes the team file would get the solo rule
+not_checked:
+  - An invited senior signing on a real repository
+checks:
+  tests: "validator and site tests passed"
+tests:
+  - tests/test_rules.py
+review:
+  by: TODO
+  date: TODO
+  depth: none

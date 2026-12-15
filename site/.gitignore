@@ -6,3 +6,4 @@ validation.txt
 __pycache__/
 *.tsbuildinfo
 cas-validateur.json
+public/video/

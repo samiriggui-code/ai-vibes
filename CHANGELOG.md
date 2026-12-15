@@ -4,6 +4,14 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 
 ## Unreleased
 
+### Landing
+- The film opens the page, in French or in English, with a narrator. No autoplay.
+- "L'appli" / "The app" in the menu and at the top of the page.
+
+### Solo projects
+- **Changes the default.** Without `.aivibes/team.yaml`, one person is their own Senior Approver: their signature is enough, even on critical cards, if they read everything (`builtin/solo-critical` refuses a skim). With a team file, two people as before. `second_review.critical_cards: two` keeps the old rule without a team file.
+- A second opinion is a choice: a senior invited on GitHub comments "J'ai tout lu", and their signature is added to the cards next to the owner's.
+
 ### Senior Approver
 - The person who signs AI-written code is now called a **Senior Approver** on the site, in the forms and in the guides, instead of "relecteur" / "reviewer".
 - Both forms ask for years of experience, languages, frameworks, level on the stack and more specialties; the request also says what the code touches. Experience is self-declared.

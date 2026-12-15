@@ -4,5 +4,6 @@ rules:
 
 # Counter-review by a second developer
 second_review:
+  critical_cards: two             # two people on critical cards, even without a team file
   project_criticality: standard   # "critical": every card needs two reviewers
   large_change_files: 10          # more files than this in one card: two reviewers

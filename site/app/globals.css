@@ -98,6 +98,8 @@ a:focus-visible { outline: 2px solid var(--ambre); outline-offset: 3px; border-r
 
 .heros-contenu { position: relative; z-index: 2; padding: 6rem 1.25rem 4rem; max-width: 60rem; animation: apparait 1.4s ease-out both; }
 @keyframes apparait { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+.film { display: block; width: 100%; max-width: 54rem; height: auto; aspect-ratio: 16 / 9; margin: 0 auto 2.6rem; border-radius: 1.2rem; background: #05060a; box-shadow: 0 0 0 1px rgba(255, 179, 107, 0.45), 0 30px 90px -20px rgba(255, 74, 28, 0.5); }
+@media (max-width: 760px) { .film { width: calc(100% + 1.5rem); margin-inline: -0.75rem; } }
 .marque { letter-spacing: 0.5em; color: var(--ambre); font-size: clamp(0.75rem, 1.6vw, 1rem); margin-bottom: 1.5rem; }
 h1 { font-size: clamp(2.4rem, 7.5vw, 5.6rem); line-height: 1.05; font-weight: 700; text-shadow: 0 0 40px rgba(255, 74, 28, 0.35); }
 h1 em {
