@@ -5,6 +5,8 @@ scope:
   files:
     - .github/workflows/sign-read.yml
     - .github/workflows/sign-skimmed.yml
+    - .github/workflows/sign-by-comment.yml
+    - templates/github/workflows/sign-by-comment.yml
     - templates/github/workflows/sign-read.yml
     - templates/github/workflows/sign-skimmed.yml
     - scripts/sign_by_button.py
@@ -55,6 +57,7 @@ capabilities:
 risks:
   - Scrolling proves the code was on screen, not that it was read or understood; GitHub proves who pressed
   - Without a number, the button signs the most recently updated pull request waiting for a signature; with two waiting, the wrong one could be signed (the answer on the pull request says which)
+  - Signing by comment never worked on main before this fix (the workflow did not install jsonschema); fixed here, so it works only after the merge
   - The Run workflow button only exists once these workflows are on the default branch, so this pull request is signed the old way
 not_checked:
   - The Run workflow button in the GitHub iPhone app (Safari on github.com is the tested path in the docs)

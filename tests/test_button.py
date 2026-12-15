@@ -115,3 +115,13 @@ def test_button_comment_links_the_reading_page_and_both_workflows():
     assert "https://ai-vibes-git-x.vercel.app/lire/" in text
     assert "actions/workflows/sign-read.yml" in text and "actions/workflows/sign-skimmed.yml" in text
     assert "/lire/" not in button_comment("o/r", None)
+
+
+@pytest.mark.parametrize("wf", sorted((REPO / ".github" / "workflows").glob("sign-*.yml"))
+                         + sorted((REPO / "templates" / "github" / "workflows").glob("sign-*.yml")),
+                         ids=lambda p: f"{p.parent.parent.name}/{p.name}")
+def test_signing_workflows_install_what_the_scripts_import(wf):
+    # sign_by_comment.py imports the validator engine, which needs jsonschema (missed on 15 Dec:
+    # every comment signature failed with ModuleNotFoundError).
+    text = wf.read_text(encoding="utf-8")
+    assert "pip install pyyaml jsonschema" in text
