@@ -1,4 +1,5 @@
 import Flux from "./Flux";
+import Video from "./Video";
 import Menu from "./Menu";
 import { T } from "@/lib/content";
 import { extrait, taille, cas } from "@/lib/repo";
@@ -93,12 +94,14 @@ export default function Landing({ lang }: { lang: Lang }) {
       <header className="heros">
         <Flux />
         <div className="heros-contenu">
+          <Video lang={lang} titre={t.hero.video} />
           <p className="marque">AI-VIBES</p>
           <h1>{titre} <em>{accent}</em></h1>
           <p className="sous-titre">{t.hero.lead}</p>
           <p className="preuve-ligne">{t.hero.proof}</p>
           <div className="boutons">
-            <a href="#verifications" className="bouton">{t.hero.cta[0]}</a>
+            <a href="https://ai-vibes-espace.vercel.app/" className="bouton">{t.hero.app}</a>
+            <a href="#verifications" className="bouton fantome">{t.hero.cta[0]}</a>
             <a href="#adopter" className="bouton fantome">{t.hero.cta[1]}</a>
           </div>
           <ul className="puces" aria-label={t.checks.title}>

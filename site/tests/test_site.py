@@ -195,3 +195,18 @@ def test_forms_ask_for_stack_experience_and_level():
             o = b["attributes"].get("options") or []
             o = [x["label"] if isinstance(x, dict) else x for x in o]
             assert len(o) == len(set(o))
+
+
+@pytest.mark.parametrize("lang", sorted(PAGES))
+def test_landing_leads_to_the_app_from_the_menu_and_the_top(lang):
+    page = PAGES[lang].read_text()
+    top = page[:page.index('id="comparaison"')]
+    assert top.count('href="https://ai-vibes-espace.vercel.app/"') == 2
+
+
+def test_film_is_served_by_the_site_and_only_if_it_is_the_approved_file():
+    component = (SITE / "components" / "Video.tsx").read_text()
+    assert "https://" not in component and "autoPlay" not in component
+    script = (SITE / "tools" / "video.sh").read_text()
+    lines = [x for x in script.splitlines() if x.startswith("film ")]
+    assert len(lines) == 4 and all(re.fullmatch(r"film \S+ \S+ [0-9a-f]{64}", x) for x in lines)
