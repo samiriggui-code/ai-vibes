@@ -62,6 +62,7 @@ checks:
 tests:
   - tests/test_team.py
   - tests/test_comment_sign.py
+# Merged in PR 12 before a human signed it: to be read and signed in PR 11.
 review:
   by: TODO
   date: TODO

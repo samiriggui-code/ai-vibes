@@ -68,6 +68,7 @@ checks:
 tests:
   - tests/test_button.py
   - site/tests/test_site.py
+# Merged in PR 12 before a human signed it: to be read and signed in PR 11.
 review:
   by: TODO
   date: TODO
