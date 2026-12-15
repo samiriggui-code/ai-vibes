@@ -5,8 +5,10 @@ scope:
   files:
     - scripts/aivibes/core.py
     - scripts/aivibes/builtin.py
-    - .aivibes/config.yaml
+    - scripts/sign_by_comment.py
+    - examples/demo-project/.aivibes/config.yaml
     - tests/test_rules.py
+    - tests/test_team.py
     - SPEC.md
     - AGENTS.md
     - CHANGELOG.md
@@ -16,24 +18,25 @@ origin:
   tool: Claude
   captured: false
   date: "2026-12-15"
-purpose: Solo mode - someone who works alone signs critical cards alone, after a full read
+purpose: Solo by default - alone, you are your own Senior Approver; a second opinion is a choice
 why: >-
-  On 15 Dec samir said he works alone on this project and validates everything himself. The rule
-  of two people blocked his own pull requests for good, since nobody else can sign.
+  On 15 Dec samir said he works alone and is his own Senior Approver, and that a second expertise
+  is for beginners who have a doubt and ask a senior, invited on GitHub. The rule of two people
+  blocked his own pull requests for good.
 how: >-
-  New setting second_review.critical_cards: solo, off by default, turned on for this repository.
-  With it, a critical card needs one signature, and a new rule refuses a skim. Files of critical
-  cards can then reach the green trust level after one full read. Projects without the setting
-  keep the rule of two people.
+  Without a team file, one signature is enough; on a critical card it must be a full read. With a
+  team file, even a broken one, or with critical_cards set to two, two different people sign as
+  before. An invited senior who comments after the owner is added as the second signature.
 capabilities:
   network: true
   filesystem: read
   shell: true
 risks:
-  - Sign-in and other critical code of this repository is now read by one person only, and an AI wrote it
-  - If someone joins and the setting stays, critical cards still pass with one signature
+  - The default is looser for every project without a team file - critical code can pass with one reader
+  - Sign-in code of this repository, written by an AI, is now read by one person only
+  - A pull request that deletes the team file would get the solo rule
 not_checked:
-  - Projects that combine this setting with a team file
+  - An invited senior signing on a real repository
 checks:
   tests: "validator and site tests passed"
 tests:

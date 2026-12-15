@@ -123,12 +123,17 @@ class Context:
 
     @property
     def solo(self) -> bool:
-        """One person owns this project and answers for everything (config: second_review.critical_cards: solo).
+        """No team file: one person owns the project and is their own Senior Approver.
 
-        Their single signature is enough on critical cards, but only a full read counts
-        (builtin/solo-critical). Any other value keeps the rule: two different people.
+        Their signature is enough, even on critical cards, if they read everything
+        (builtin/solo-critical). A second opinion is a choice: anyone with access may add their
+        signature. A team file, even a broken one, or `second_review.critical_cards: two`, asks for
+        two different people; `critical_cards: solo` says one is enough whatever the files.
         """
-        return str((self.config.get("second_review") or {}).get("critical_cards", "two")) == "solo"
+        choice = str((self.config.get("second_review") or {}).get("critical_cards", ""))
+        if choice in ("solo", "two"):
+            return choice == "solo"
+        return self.team is None and not (self.root / ".aivibes" / "team.yaml").exists()
 
     def second_review_required(self, card: dict) -> str | None:
         """Why a counter-review by a second developer is required, or None.
@@ -143,7 +148,7 @@ class Context:
             return "project declared critical"
         if card.get("criticality") == "critical" and not self.solo:
             return "critical card"
-        limit = cfg.get("large_change_files", 10)
+        limit = cfg.get("large_change_files", "off" if self.solo else 10)
         if limit in (None, False, "off"):
             return None  # no size threshold in this project: only critical cards need two
         limit = int(limit)

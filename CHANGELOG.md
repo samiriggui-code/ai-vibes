@@ -9,7 +9,8 @@ All notable changes to ai-vibes. The card format version (`spec`) is tracked sep
 - "L'appli" / "The app" in the menu and at the top of the page.
 
 ### Solo projects
-- `second_review.critical_cards: solo` in `.aivibes/config.yaml`: one person working alone can sign critical cards alone, if they read everything (`builtin/solo-critical` refuses a skim). Without it, nothing changes: two different people. This repository uses it.
+- **Changes the default.** Without `.aivibes/team.yaml`, one person is their own Senior Approver: their signature is enough, even on critical cards, if they read everything (`builtin/solo-critical` refuses a skim). With a team file, two people as before. `second_review.critical_cards: two` keeps the old rule without a team file.
+- A second opinion is a choice: a senior invited on GitHub comments "J'ai tout lu", and their signature is added to the cards next to the owner's.
 
 ### Senior Approver
 - The person who signs AI-written code is now called a **Senior Approver** on the site, in the forms and in the guides, instead of "relecteur" / "reviewer".

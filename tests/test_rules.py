@@ -95,6 +95,7 @@ def test_unknown_origin_needs_not_checked(project):
 
 
 def test_critical_card_needs_second_reviewer(project):
+    (project / ".aivibes" / "config.yaml").write_text("second_review: {critical_cards: two}\n")
     full = {"by": "alice", "date": "2026-12-11", "depth": "full"}
     project.add(card(criticality="critical", review=full))
     assert "builtin/second-review" in {f.rule for f in run(project).errors}
@@ -107,10 +108,16 @@ def test_critical_card_needs_second_reviewer(project):
 
 
 def test_solo_project_signs_critical_cards_alone_but_only_after_a_full_read(project):
-    (project / ".aivibes" / "config.yaml").write_text("second_review: {critical_cards: solo}\n")
     for depth, expected in (("full", set()), ("skimmed", {"builtin/solo-critical"})):
         project.add(card(criticality="critical", review={"by": "alice", "date": "2026-12-11", "depth": depth}))
         assert {f.rule for f in run(project).errors} == expected
+
+
+def test_a_team_file_even_broken_brings_back_the_two_people_rule(project):
+    project.add(card(criticality="critical", review={"by": "alice", "date": "2026-12-11", "depth": "full"}))
+    for text in ("members: [{login: alice}, {login: bob}]\n", "members: 3\n"):
+        (project / ".aivibes" / "team.yaml").write_text(text)
+        assert "builtin/second-review" in {f.rule for f in run(project).errors}
 
 
 def test_large_change_needs_second_reviewer(project):

@@ -69,13 +69,15 @@ A **card** (*fiche*) documents one change to a codebase: one commit, or a small 
 
 ## Counter-review by a second developer
 
-One reviewer is enough in most cases. A second developer must also review (`review.second`, a different person) when:
+**Alone** (no `.aivibes/team.yaml`), you are your own Senior Approver: your signature is enough, and on a `critical` card it must be a full read (`depth: full`). A second opinion is a choice. If you have a doubt, invite a senior on GitHub: they comment "J'ai tout lu" and their signature is added in `review.second`.
+
+**In a team**, a second developer must also review (`review.second`, a different person) when:
 
 - the card is `criticality: critical`, or
 - the change is large: more code files in `scope.files` than `second_review.large_change_files` (default 10; `off` turns this check off), or
 - the whole project is declared critical (`second_review.project_criticality: critical` in `.aivibes/config.yaml`).
 
-Someone who works alone can set `second_review.critical_cards: solo`: one signature is then enough on a critical card, but only with `depth: full`. The choice is written in the repository, where everyone can see it. With a team, leave it out.
+`second_review.critical_cards` in `.aivibes/config.yaml` settles it whatever the files: `two` asks for two people even without a team file, `solo` for one.
 
 This applies to cards in spec 0.2 or later. Cards signed under v0.1 are not failed after the fact.
 
