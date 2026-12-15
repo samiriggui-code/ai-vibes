@@ -24,9 +24,25 @@ ai-vibes computes the level itself, from the card's files and declared capabilit
 - Both signatures are proven by GitHub (`proofs.approval: solo`): the last one comes from the second person, the one before from the first.
 - Members listed in `team.yaml` can sign by comment even with the Read role. The file is read from the default branch, never from the pull request: a pull request cannot add its author to the team.
 - A broken `team.yaml` is an error (`team/schema`) and is ignored: it never lowers or raises a level silently.
-- The report (`--report report.json`) has a `team` section: required level, reached level and seats per card. The team app will display it.
+- The report (`--report report.json`) has a `team` section: required level, reached level and seats per card.
+
+## The team app (beta)
+
+The page [The app](https://ai-vibes-virid.vercel.app/en/app/) shows what waits for a human, for whom, and why. It opens a file you make from your project:
+
+```bash
+python ai-vibes/scripts/export_app.py path/to/your-project --code --out equipe.json
+```
+
+Then choose "Open my file". It is read in your browser and sent nowhere. With `--code` it holds the code of the files to review: keep it as private as your project. Files that look like they hold a secret are left out, by pattern search: this is not a guarantee.
+
+The app does not sign: signing happens on GitHub, where it is proven. It shows the project as it was when the file was made.
+
+A "blocked" card is one that two signatures can never complete (for instance an owner, a specialist, and a first signature already given by someone else). Give two roles to one person, or split the change in two.
 
 ## Not done yet
+
+- A direct connection between the app and GitHub.
 
 - More than two signatures per card.
 - GitHub teams (`@org/security`) instead of logins.
