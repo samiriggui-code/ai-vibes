@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import subprocess
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -84,11 +85,16 @@ def build(root: Path, base: str, name: str, signer: str, now: str) -> Suggestion
     return Suggestion(name, reason, at + 1, at + len(block), blocks)
 
 
-def body(s: Suggestion, depth: str, label: str, sha: str) -> str:
+COMMENT_TIP = ("💬 Plus simple, partout (appli iPhone comprise) : écrivez juste **J'ai tout lu** ou "
+               "**J'ai survolé** en commentaire de la pull request. Simpler, anywhere: comment "
+               "**I read all of it** or **I skimmed it**.\n\n")
+
+
+def body(s: Suggestion, depth: str, label: str, sha: str, by_comment: bool = False) -> str:
     why = ("this card waits for a human review" if s.reason == "pending"
            else "code changed after the signature: read the new commits, then sign again")
     return (f"{MARKER.format(card=s.card, sha=sha, depth=depth)}\n"
-            f"**ai-vibes · {label}** ({why})\n\n"
+            f"**ai-vibes · {label}** ({why})\n\n" + (COMMENT_TIP if by_comment else "") +
             "Cliquez **Commit suggestion** pour signer cette fiche sous votre propre compte GitHub. "
             "Click **Commit suggestion** to sign this card under your own GitHub account.\n\n"
             "```suggestion\n" + "\n".join(s.blocks[depth]) + "\n```")
@@ -98,6 +104,9 @@ def post(gh, root: Path, base: str, signer: str | None = None, now: str | None =
     """Post the missing suggestions on the pull request. Returns what was done, for the log."""
     from .engine import changed_paths   # late import: engine imports proofs, not this module
     signer = signer or gh.author
+    # Comment workflows run from the base branch: only mention signing by comment once it is there.
+    by_comment = subprocess.run(["git", "cat-file", "-e", f"{base}:.github/workflows/sign-by-comment.yml"],
+                                cwd=root, capture_output=True).returncode == 0
     now = now or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
     api = f"{gh.api}/repos/{gh.repo}"
     existing = " ".join(c.get("body") or "" for c in gh.get(f"pulls/{gh.pr}/comments"))
@@ -113,7 +122,7 @@ def post(gh, root: Path, base: str, signer: str | None = None, now: str | None =
         for depth, label in DEPTHS:
             if MARKER.format(card=name, sha=gh.sha, depth=depth) in existing:
                 continue
-            comment = {"path": rel, "line": s.end, "side": "RIGHT", "body": body(s, depth, label, gh.sha)}
+            comment = {"path": rel, "line": s.end, "side": "RIGHT", "body": body(s, depth, label, gh.sha, by_comment)}
             if s.start < s.end:
                 comment.update(start_line=s.start, start_side="RIGHT")
             try:
@@ -127,7 +136,8 @@ def post(gh, root: Path, base: str, signer: str | None = None, now: str | None =
                 edit = f"https://github.com/{gh.repo}/edit/{gh.head_ref or gh.sha}/{rel}"
                 text = (f"{MARKER.format(card=name, sha=gh.sha, depth=depth)}\n"
                         f"**ai-vibes · {label}**: [edit {name}]({edit}) and replace lines "
-                        f"{s.start}-{s.end} with:\n\n```yaml\n" + "\n".join(s.blocks[depth]) + "\n```")
+                        f"{s.start}-{s.end} with:\n\n```yaml\n" + "\n".join(s.blocks[depth]) + "\n```"
+                        + ("\n\n" + COMMENT_TIP.strip() if by_comment else ""))
                 http_send("POST", f"{api}/issues/{gh.pr}/comments", gh.token, {"body": text})
                 done.append(f"posted signature instructions ({depth}) for {name}")
     return done

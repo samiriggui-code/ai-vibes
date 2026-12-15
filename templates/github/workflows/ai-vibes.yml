@@ -2,6 +2,8 @@ name: ai-vibes
 
 on:
   pull_request:
+  # Started again by sign-by-comment.yml after a signature by comment.
+  workflow_dispatch:
 
 # The validator asks GitHub for proofs (checks, Vercel, signatures) when
 # .aivibes/config.yaml has a proofs: section. pull-requests: write is only used to
@@ -31,14 +33,14 @@ jobs:
       - name: Validate ai-vibes cards
         # Passed through env and quoted: a branch name is never pasted into the shell.
         env:
-          BASE_REF: ${{ github.base_ref }}
+          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/validate_fiches.py --base "origin/$BASE_REF" --report ai-vibes-report.md
 
       - name: Suggest one-click signatures
         if: always()
         env:
-          BASE_REF: ${{ github.base_ref }}
+          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/suggest_signatures.py --base "origin/$BASE_REF"
 

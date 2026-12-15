@@ -1,0 +1,55 @@
+name: sign-by-comment
+
+# Sign the cards of a pull request by commenting "J'ai tout lu" or "J'ai survolé".
+# No setup, no file to edit, works in the GitHub iPhone app. GitHub ties the comment
+# to its author's account: that is the proof. This workflow writes the review block
+# for them (verified commit linking the comment) and restarts the ai-vibes checks.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write        # the signing commit on the pull request's branch
+  pull-requests: write   # the answer on the pull request
+  issues: write          # the 👍 on the comment
+  actions: write         # restart the "site" workflow after signing
+
+concurrency:
+  group: sign-${{ github.event.issue.number }}
+
+jobs:
+  sign:
+    # Cheap filter; scripts/aivibes/comment_sign.py decides exactly what signs.
+    if: >-
+      github.event.issue.pull_request &&
+      (contains(github.event.comment.body, 'tout lu') || contains(github.event.comment.body, 'survol') ||
+       contains(github.event.comment.body, 'read all') || contains(github.event.comment.body, 'read it all') ||
+       contains(github.event.comment.body, 'skimmed'))
+    runs-on: ubuntu-latest
+    steps:
+      # The scripts come from the default branch, never from the pull request.
+      - uses: actions/checkout@v4
+        with:
+          path: trusted
+          persist-credentials: false
+
+      # The pull request is only read as data (its cards and its git history).
+      - uses: actions/checkout@v4
+        with:
+          path: pr
+          ref: refs/pull/${{ github.event.issue.number }}/head
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml
+
+      - name: Sign
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.event.repository.default_branch }}
+          AIVIBES_RERUN_WORKFLOW: ai-vibes.yml   # the workflow that checks the cards
+        run: python trusted/scripts/sign_by_comment.py --pr-root pr --base "origin/$BASE_REF"
