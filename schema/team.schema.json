@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ai-vibes team (.aivibes/team.yaml, optional)",
+  "type": "object",
+  "properties": {
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["login"],
+        "properties": {
+          "login": {"type": "string", "pattern": "^[A-Za-z0-9-]+$"},
+          "specialties": {"type": "array", "items": {"type": "string"}},
+          "external": {"type": "boolean"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "territories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "paths", "owners"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "paths": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "owners": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "criticality": {"enum": ["light", "standard", "critical"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "specialties": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "paths": {"type": "array", "items": {"type": "string"}},
+          "capabilities": {
+            "type": "array",
+            "items": {"enum": ["network", "shell", "secrets", "database", "filesystem-write"]}
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

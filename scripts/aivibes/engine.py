@@ -18,8 +18,10 @@ from .core import (
     yaml_rules,
 )
 from .proofs import GitHub, run_proofs
+from .team import LEVEL_LABELS, level_of, load_team, plan as team_plan
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schema" / "fiche.schema.json"
+TEAM_SCHEMA_PATH = SCHEMA_PATH.with_name("team.schema.json")
 
 SECRET_PATTERNS = [
     r"sk-[A-Za-z0-9_-]{20,}", r"ghp_[A-Za-z0-9]{30,}", r"AKIA[0-9A-Z]{16}",
@@ -44,6 +46,7 @@ class Result:
     files: list[FileStatus] = field(default_factory=list)
     rules: list[str] = field(default_factory=list)
     proofs: list = field(default_factory=list)   # proofs.Proof, filled when proofs run
+    team: dict = field(default_factory=dict)     # card name -> escalation plan (team mode only)
 
     @property
     def errors(self):
@@ -109,11 +112,24 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
     """github: pull request context for the github/* proofs (None: not checked)."""
     root = root.resolve()
     config = load_config(root)
-    ctx = Context(root, config, allow_pending_review)
+    team_findings: list[Finding] = []
+    try:
+        team = load_team(root)
+    except (ValueError, yaml.YAMLError) as exc:
+        team, team_findings = None, [Finding("error", f"invalid team file ({exc})", "team/schema", "team.yaml")]
+    if team is not None:
+        team_schema = Draft202012Validator(json.loads(TEAM_SCHEMA_PATH.read_text(encoding="utf-8")))
+        for err in team_schema.iter_errors(team):
+            where = "/".join(str(x) for x in err.path) or "(root)"
+            team_findings.append(Finding("error", f"{where}: {err.message}", "team/schema", "team.yaml"))
+        if team_findings:
+            team = None   # a broken team file never lowers or raises a level silently
+    ctx = Context(root, config, allow_pending_review, team)
     rules = builtin_rules() + yaml_rules(root) + (python_rules(root) if load_python_rules else [])
     rules = apply_config(rules, config)
     validator = Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
     result = Result(rules=[r.id for r in rules])
+    result.findings.extend(team_findings)
 
     repo_files = all_files(root)
     cards_dir = root / ".aivibes" / "fiches"
@@ -164,6 +180,13 @@ def run(root: Path, base: str | None = None, allow_pending_review: bool = False,
             continue
         valid_cards[name] = card
         card_findings[name] = findings
+        if team is not None:
+            p = team_plan(card, team, ctx.second_review_required(card))
+            result.team[name] = {
+                "level_required": p.level, "level_reached": level_of(card, p),
+                "seats": [{"seat": s.id, "level": s.level, "reason": s.reason,
+                           "candidates": s.candidates, "signed_by": s.filled_by} for s in p.seats],
+            }
         # tests listed by a card are covered by that card too
         for rel in card["scope"]["files"] + list(card.get("tests") or []):
             if rel not in latest or card["id"] >= latest[rel][1]["id"]:
@@ -271,6 +294,15 @@ def to_markdown(result: Result) -> str:
         for p in result.proofs:
             detail = f"[{p.detail}]({p.url})" if p.url else p.detail
             out.append(f"| `{p.name}` | {PROOF_LABELS.get(p.status, p.status)} | {detail} |")
+    if result.team:
+        out += ["", "## Qui doit relire (mode équipe)", "",
+                "Niveaux : 0 robots, 1 une personne, 2 responsable du territoire, 3 spécialiste, 4 deux personnes.", "",
+                "| Fiche | Niveau atteint / requis | Signatures attendues |", "| --- | --- | --- |"]
+        for name, t in sorted(result.team.items()):
+            seats = "<br>".join(
+                f"{'✅' if s['signed_by'] else '⏳'} {s['seat']} : {s['signed_by'] or ', '.join(s['candidates']) or 'une 2e personne'}"
+                for s in t["seats"]) or "une signature suffit"
+            out.append(f"| {name} | {t['level_reached']} / {LEVEL_LABELS[t['level_required']]} | {seats} |")
     if result.findings:
         out += ["", "## Constats", "", "| Gravité | Règle | Fiche | Fichier | Message |",
                 "| --- | --- | --- | --- | --- |"]
@@ -289,4 +321,5 @@ def to_json(result: Result) -> str:
         "files": [asdict(f) for f in result.files],
         "findings": [asdict(f) for f in result.findings],
         "proofs": [asdict(p) for p in result.proofs],
+        "team": result.team,
     }, ensure_ascii=False, indent=2)

@@ -20,6 +20,8 @@ PHRASES = {
     "i skimmed it": "skimmed", "skimmed": "skimmed",
 }
 MARK = "Signed-by-comment:"
+BUTTON_MARK = "Signed-by-button:"
+BUTTON_WORKFLOWS = {"full": ".github/workflows/sign-read.yml", "skimmed": ".github/workflows/sign-skimmed.yml"}
 BOT = "github-actions[bot]"
 
 
@@ -35,4 +37,10 @@ def depth_of(comment: str) -> str | None:
 def comment_id(message: str) -> int | None:
     """The comment id from a signing commit message ("Signed-by-comment: <url>"), if any."""
     m = re.search(re.escape(MARK) + r"\s*\S*#issuecomment-(\d+)", message or "")
+    return int(m.group(1)) if m else None
+
+
+def run_id(message: str) -> int | None:
+    """The workflow run id from a commit made by the Sign button ("Signed-by-button: <run url>")."""
+    m = re.search(re.escape(BUTTON_MARK) + r"\s*\S*/actions/runs/(\d+)", message or "")
     return int(m.group(1)) if m else None

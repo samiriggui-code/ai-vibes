@@ -35,13 +35,18 @@ FILES = [
     ("scripts/aivibes/signing.py", "scripts/aivibes/signing.py"),
     ("scripts/aivibes/suggest.py", "scripts/aivibes/suggest.py"),
     ("scripts/aivibes/comment_sign.py", "scripts/aivibes/comment_sign.py"),
+    ("scripts/aivibes/team.py", "scripts/aivibes/team.py"),
     ("scripts/sign_fiches.py", "scripts/sign_fiches.py"),
     ("scripts/suggest_signatures.py", "scripts/suggest_signatures.py"),
     ("scripts/sign_by_comment.py", "scripts/sign_by_comment.py"),
+    ("scripts/sign_by_button.py", "scripts/sign_by_button.py"),
     ("scripts/requirements.txt", "scripts/requirements-ai-vibes.txt"),
     ("schema/fiche.schema.json", "schema/fiche.schema.json"),
+    ("schema/team.schema.json", "schema/team.schema.json"),
     ("templates/github/workflows/ai-vibes.yml", ".github/workflows/ai-vibes.yml"),
     ("templates/github/workflows/sign-by-comment.yml", ".github/workflows/sign-by-comment.yml"),
+    ("templates/github/workflows/sign-read.yml", ".github/workflows/sign-read.yml"),
+    ("templates/github/workflows/sign-skimmed.yml", ".github/workflows/sign-skimmed.yml"),
     (".github/PULL_REQUEST_TEMPLATE.md", ".github/PULL_REQUEST_TEMPLATE.md"),
 ]
 CARDS_DIR = ".aivibes/fiches"
@@ -59,9 +64,11 @@ scope:
     - scripts/aivibes/signing.py
     - scripts/aivibes/suggest.py
     - scripts/aivibes/comment_sign.py
+    - scripts/aivibes/team.py
     - scripts/sign_fiches.py
     - scripts/suggest_signatures.py
     - scripts/sign_by_comment.py
+    - scripts/sign_by_button.py
 origin:
   type: copied
   copied_from: https://github.com/samiriggui-code/ai-vibes

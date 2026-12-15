@@ -100,14 +100,14 @@ def test_unverified_or_deleted_comment_fails():
 
 def test_approval_solo_takes_the_comment_path_for_a_ci_commit(monkeypatch):
     g = gh_with({f"commits/{HEAD}": bot_commit(), **answers()})
-    monkeypatch.setattr(proofs, "signature_commit", lambda root, rel: HEAD)
+    monkeypatch.setattr(proofs, "signature_commit", lambda root, rel, skip=0: HEAD)
     assert proofs.approval_solo(g, Path("."), "x.yaml", SIGNED).status == "ok"
 
 
 def test_a_ci_commit_without_comment_link_is_not_the_signer(monkeypatch):
     c = bot_commit()
     c["commit"]["message"] = "sign: by the bot"
-    monkeypatch.setattr(proofs, "signature_commit", lambda root, rel: HEAD)
+    monkeypatch.setattr(proofs, "signature_commit", lambda root, rel, skip=0: HEAD)
     p = proofs.approval_solo(gh_with({f"commits/{HEAD}": c}), Path("."), "x.yaml", SIGNED)
     assert p.status == "failed" and "github-actions[bot]" in p.detail
 

@@ -98,6 +98,7 @@ class Context:
     root: Path
     config: dict = field(default_factory=dict)
     allow_pending_review: bool = False
+    team: dict | None = None      # .aivibes/team.yaml, None when the project has none
 
     def path(self, rel: str) -> Path:
         return self.root / rel
@@ -312,8 +313,11 @@ def apply_config(rules: list[Rule], config: dict) -> list[Rule]:
 REVIEW_LINE = re.compile(r"^[+-]\s+(by|date|depth):")
 
 
-def signature_commit(root: Path, card_path: str) -> str | None:
+def signature_commit(root: Path, card_path: str, skip: int = 0) -> str | None:
     """The last commit that changed a review line (by, date or depth) of this card.
+
+    skip=1 gives the one before it: with a second signature (review.second), the last
+    commit is the second reviewer's and the one before is the first reviewer's.
 
     Read from the diff, line by line: a commit that only puts back a lost `review:`
     key does not count as a signature, the commit that wrote the values does.
@@ -325,7 +329,9 @@ def signature_commit(root: Path, card_path: str) -> str | None:
     for chunk in proc.stdout.decode("utf-8", "replace").split("\0")[1:]:
         sha, _, diff = chunk.partition("\n")
         if any(REVIEW_LINE.match(line) for line in diff.splitlines()):
-            return sha.strip()
+            if skip == 0:
+                return sha.strip()
+            skip -= 1
     return None
 
 

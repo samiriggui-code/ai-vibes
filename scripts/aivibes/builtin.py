@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from .core import DOC_SUFFIXES, Finding, rule, suffix
+from . import team as team_mode
 
 NETWORK_PATTERNS = [
     r"\bfetch\s*\(", r"\baxios\b", r"\brequests\.(get|post|put|delete|patch)\b",
@@ -123,3 +124,20 @@ def tests_exist(card, ctx):
     for t in card.get("tests") or []:
         if not ctx.path(t).is_file():
             yield Finding.warning(f"listed test not found: {t}")
+
+
+@rule("team/escalation",
+      "With .aivibes/team.yaml: the territory owners, specialists and second reviewer the card needs have signed")
+def escalation(card, ctx):
+    if ctx.team is None or str(card.get("spec", "0.1")) == "0.1":
+        return
+    review = card["review"]
+    if not _review_done(review):
+        return  # the first review is already reported as pending
+    plan = team_mode.plan(card, ctx.team, ctx.second_review_required(card))
+    for seat in plan.missing:
+        if seat.id == "second" and ctx.second_review_required(card):
+            continue  # already reported by builtin/second-review
+        who = ", ".join(seat.candidates) if seat.candidates else "another person than " + str(review["by"])
+        yield Finding.error(f"level {seat.level} needs a signature for {seat.id} ({seat.reason}): {who}. "
+                            "They comment \"J'ai tout lu\" on the pull request.")
