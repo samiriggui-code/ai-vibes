@@ -1,0 +1,34 @@
+spec: "0.2"
+id: 2026-12-16-starship-cockpit
+criticality: light
+scope:
+  files:
+    - examples/starship-cockpit/index.html
+    - examples/starship-cockpit/style.css
+    - examples/starship-cockpit/script.js
+    - examples/starship-cockpit/README.md
+origin:
+  type: ai
+  model: composer-2.5
+  tool: Cursor
+  captured: false
+purpose: Maquette cockpit Starship LCARS en vanilla HTML/CSS/JS pour démo navigation, dialogue IA et survie
+why: Besoin d'un exemple visuel interactif dans le dépôt ai-vibes illustrant un tableau de bord futuriste sans framework
+how: >-
+  Grille CSS responsive, canvas 2D pour orbites Terre-Mars, timers setInterval 1s,
+  routage de commandes par mots-clés et tags simulés. Rejeté React/Three.js (hors spec)
+  et dépendances externes pour garder l'exemple ouvrable en statique.
+capabilities:
+  network: false
+  filesystem: none
+  shell: false
+risks:
+  - Lecteur pourrait croire que les prédictions sont réelles alors que tout est simulé côté client
+not_checked:
+  - Tests automatisés navigateur (Playwright)
+  - Accessibilité WCAG complète
+  - Rendu sur navigateurs très anciens
+review:
+  by: TODO
+  date: 2026-12-16
+  depth: none
